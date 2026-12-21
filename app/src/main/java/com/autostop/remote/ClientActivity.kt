@@ -19,6 +19,7 @@ import com.autostop.remote.service.ClientService
 
 class ClientActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        CrashHandler.install(applicationContext)
         super.onCreate(savedInstanceState)
         val prefs = getSharedPreferences("autostop", Context.MODE_PRIVATE)
         val savedPin = prefs.getString("pin", "")
