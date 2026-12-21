@@ -4,6 +4,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -27,8 +30,21 @@ jobs:
       - name: List APKs
         run: ls -la app/build/outputs/apk/release/
 
-      - name: Upload APKs
+      - name: Upload APKs as artifact
         uses: actions/upload-artifact@v4
         with:
           name: autostop-apks
           path: app/build/outputs/apk/release/*.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AutoStop v1.0.${{ github.run_number }}
+          body: |
+            AutoStop remote control app
+            - arm64-v8a APK
+            - armeabi-v7a APK
+          files: app/build/outputs/apk/release/*.apk
+          draft: false
+          prerelease: false
