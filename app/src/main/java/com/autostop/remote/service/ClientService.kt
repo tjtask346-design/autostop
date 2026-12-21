@@ -27,7 +27,7 @@ class ClientService : Service() {
     private fun startLoop() = scope.launch {
         val prefs = getSharedPreferences("autostop", Context.MODE_PRIVATE)
         val pin = prefs.getString("pin", "") ?: ""
-        while (isActive) {
+        while (kotlinx.coroutines.currentCoroutineContext().isActive) {
             if (!connected && pin.isNotEmpty()) {
                 var foundIp: String? = null
                 val job = Discovery.discover(scope, this@ClientService) { ip -> foundIp = ip }
@@ -50,7 +50,7 @@ class ClientService : Service() {
             socket = s; writer = w; connected = true
             updateNotif("Connected to Author ($ip)")
             val exec = CommandExecutor(this@ClientService)
-            while (isActive) {
+            while (kotlinx.coroutines.currentCoroutineContext().isActive) {
                 val line = r.readLine() ?: break
                 if (line == Protocol.CMD_OFF) {
                     exec.executeOff()
