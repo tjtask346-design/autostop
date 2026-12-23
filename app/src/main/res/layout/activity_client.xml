@@ -20,7 +20,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="সেটআপ সম্পন্ন করুন"
+            android:text="Complete the setup below"
             android:textSize="14sp"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:layout_marginTop="4dp"/>
@@ -40,7 +40,7 @@
                     android:id="@+id/tvStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="⏸️ Service বন্ধ"
+                    android:text="Service stopped"
                     android:textSize="16sp"
                     android:textStyle="bold"
                     android:textColor="?attr/colorOnSurface"/>
@@ -73,12 +73,28 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:text="▶️ Service চালু করুন"/>
+            android:text="Start Service"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnStop"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:text="Stop Service"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:text="Back to Home"/>
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="সেটআপ চেকলিস্ট"
+            android:text="Setup Checklist"
             android:textSize="16sp"
             android:textStyle="bold"
             android:textColor="?attr/colorOnSurface"
@@ -91,7 +107,7 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:text="🔑 Shizuku Permission"/>
+            android:text="Shizuku Permission"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdmin"
@@ -99,13 +115,13 @@
             android:layout_height="wrap_content"
             android:layout_marginBottom="8dp"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:text="🔒 Device Admin (Screen Lock)"/>
+            android:text="Device Admin (Screen Lock)"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBattery"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:text="🔋 Battery Optimization বন্ধ"/>
+            android:text="Disable Battery Optimization"/>
     </LinearLayout>
 </ScrollView>

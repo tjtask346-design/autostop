@@ -20,15 +20,6 @@ class AuthorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_author)
-
-        // ব্যাক বাটন → মোড সিলেকশন স্ক্রিনে ফেরা
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() {
-                getSharedPreferences("autostop_mode", MODE_PRIVATE).edit().remove("mode").apply()
-                startActivity(android.content.Intent(this@AuthorActivity, MainActivity::class.java))
-                finish()
-            }
-        })
         CrashHandler.install(applicationContext)
 
         tvStatus = findViewById(R.id.tvStatus)
@@ -42,16 +33,29 @@ class AuthorActivity : AppCompatActivity() {
         tvPin.text = pin
 
         server = AuthorServer(scope, pin,
-            onConnected = { ip -> tvStatus.text = "✅ সংযুক্ত"; tvIp.text = "Client: $ip" },
-            onDisconnected = { tvStatus.text = "⏳ অপেক্ষা করছে..."; tvIp.text = "" }
+            onConnected = { ip -> tvStatus.text = "Connected"; tvIp.text = "Client: $ip" },
+            onDisconnected = { tvStatus.text = "Waiting for Victim..."; tvIp.text = "" }
         )
         server.start()
         Discovery.announce(scope, applicationContext, android.os.Build.MODEL ?: "phone")
 
         findViewById<MaterialButton>(R.id.btnOff).setOnClickListener {
-            if (server.sendOff()) Toast.makeText(this, "✅ OFF পাঠানো হয়েছে", Toast.LENGTH_SHORT).show()
-            else Toast.makeText(this, "❌ Client সংযুক্ত নয়", Toast.LENGTH_SHORT).show()
+            if (server.sendOff()) Toast.makeText(this, "OFF sent", Toast.LENGTH_SHORT).show()
+            else Toast.makeText(this, "Client not connected", Toast.LENGTH_SHORT).show()
         }
+
+        findViewById<MaterialButton>(R.id.btnHome).setOnClickListener { goHome() }
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() { goHome() }
+        })
+    }
+
+    private fun goHome() {
+        server.stop()
+        getSharedPreferences("autostop_mode", MODE_PRIVATE).edit().remove("mode").apply()
+        startActivity(android.content.Intent(this, MainActivity::class.java))
+        finish()
     }
 
     override fun onDestroy() {

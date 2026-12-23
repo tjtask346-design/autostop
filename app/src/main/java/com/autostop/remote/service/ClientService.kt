@@ -17,23 +17,36 @@ class ClientService : Service() {
     private var writer: BufferedWriter? = null
     private var connected = false
 
+    companion object {
+        @Volatile var isRunning = false
+        var statusListener: ((String, String) -> Unit)? = null
+    }
+
     override fun onCreate() {
         super.onCreate()
+        isRunning = true
         createChannel()
         startForeground(1, notif("AutoStop running"))
+        notifyStatus("Searching for Author...", "")
         startLoop()
+    }
+
+    private fun notifyStatus(status: String, conn: String) {
+        Handler(Looper.getMainLooper()).post {
+            statusListener?.invoke(status, conn)
+        }
     }
 
     private fun startLoop() = scope.launch {
         val prefs = getSharedPreferences("autostop", Context.MODE_PRIVATE)
         val pin = prefs.getString("pin", "") ?: ""
-        while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+        while (isActive && isRunning) {
             if (!connected && pin.isNotEmpty()) {
                 var foundIp: String? = null
                 val job = Discovery.discover(scope, this@ClientService) { ip -> foundIp = ip }
                 delay(5000)
                 job.cancel()
-                if (foundIp != null) connectAndListen(foundIp!!, pin)
+                if (foundIp != null && isActive && isRunning) connectAndListen(foundIp!!, pin)
             }
             delay(2000)
         }
@@ -49,6 +62,7 @@ class ClientService : Service() {
             if (resp != Protocol.AUTH_OK) { s.close(); return }
             socket = s; writer = w; connected = true
             updateNotif("Connected to Author ($ip)")
+            notifyStatus("Connected", "Author: $ip")
             val exec = CommandExecutor(this@ClientService)
             while (kotlinx.coroutines.currentCoroutineContext().isActive) {
                 val line = r.readLine() ?: break
@@ -62,7 +76,10 @@ class ClientService : Service() {
             try { writer?.close() } catch (_: Exception) {}
             try { socket?.close() } catch (_: Exception) {}
             writer = null; socket = null
-            updateNotif("AutoStop running — waiting for Author")
+            if (isRunning) {
+                updateNotif("AutoStop running — waiting for Author")
+                notifyStatus("Searching for Author...", "Disconnected")
+            }
         }
     }
 
@@ -88,9 +105,11 @@ class ClientService : Service() {
     }
 
     override fun onDestroy() {
+        isRunning = false
         connected = false
         try { socket?.close() } catch (_: Exception) {}
         scope.cancel()
+        notifyStatus("Service stopped", "")
         super.onDestroy()
     }
 

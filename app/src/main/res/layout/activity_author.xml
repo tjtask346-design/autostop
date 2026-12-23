@@ -30,7 +30,7 @@
                 android:id="@+id/tvStatus"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="⏳ অপেক্ষা করছে..."
+                android:text="Waiting for Victim..."
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSurface"/>
@@ -61,7 +61,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Victim-এ দিন"
+                android:text="Enter this PIN on Victim"
                 android:textSize="14sp"
                 android:textColor="?attr/colorOnPrimaryContainer"/>
             <TextView
@@ -86,9 +86,17 @@
         android:id="@+id/btnOff"
         android:layout_width="match_parent"
         android:layout_height="80dp"
-        android:text="🔴 OFF"
+        android:text="OFF"
         android:textSize="28sp"
         android:textStyle="bold"
         app:cornerRadius="16dp"
         app:backgroundTint="?attr/colorError"/>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnHome"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:text="Back to Home"/>
 </LinearLayout>

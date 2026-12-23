@@ -50,14 +50,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="🎮 Admin Mode"
+                android:text="Admin Mode"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnPrimaryContainer"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="এই ফোন থেকে অন্য ফোন নিয়ন্ত্রণ করুন"
+                android:text="Control another phone from this device"
                 android:textSize="14sp"
                 android:textColor="?attr/colorOnPrimaryContainer"
                 android:layout_marginTop="4dp"/>
@@ -81,14 +81,14 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="📱 Victim Mode"
+                android:text="Victim Mode"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSecondaryContainer"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="এই ফোন নিয়ন্ত্রিত হবে (নিরাপদে)"
+                android:text="This phone will be controlled remotely"
                 android:textSize="14sp"
                 android:textColor="?attr/colorOnSecondaryContainer"
                 android:layout_marginTop="4dp"/>
