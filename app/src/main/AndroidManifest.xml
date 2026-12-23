@@ -18,9 +18,9 @@
 
     <application
         android:allowBackup="false"
-        android:icon="@android:drawable/sym_def_app_icon"
+        android:icon="@mipmap/ic_launcher"
         android:label="AutoStop"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        android:theme="@style/Theme.AutoStop">
 
         <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
