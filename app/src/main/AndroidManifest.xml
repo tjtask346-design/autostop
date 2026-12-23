@@ -57,7 +57,7 @@
             </intent-filter>
         </receiver>
 
-        <!-- ShizukuProvider: tools:node="merge" দিয়ে manifest conflict এড়ানো -->
+        <!-- ShizukuProvider — exported="true" অবশ্যই লাগবে -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
