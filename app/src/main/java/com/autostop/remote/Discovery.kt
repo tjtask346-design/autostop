@@ -22,15 +22,33 @@ object Discovery {
         multicastLock = null
     }
 
+    // স্ট্যান্ডার্ড API দিয়ে সাবনেট ব্রডকাস্ট ঠিকানা বের করা
+    private fun getBroadcastAddress(): InetAddress? {
+        try {
+            val interfaces = NetworkInterface.getNetworkInterfaces() ?: return null
+            for (iface in interfaces) {
+                if (!iface.isUp || iface.isLoopback) continue
+                for (addr in iface.interfaceAddresses) {
+                    // IPv4 ব্রডকাস্ট ঠিকানা থাকলে সেটাই ব্যবহার করব
+                    val broadcast = addr.broadcast
+                    if (broadcast != null && broadcast.address.size == 4) {
+                        return broadcast
+                    }
+                }
+            }
+        } catch (_: Exception) {}
+        return null
+    }
+
     fun announce(scope: CoroutineScope, ctx: Context, deviceName: String) {
         scope.launch(Dispatchers.IO) {
             val sock = DatagramSocket().apply { broadcast = true }
             val msg = "${Protocol.MAGIC}|${Protocol.TCP_PORT}|$deviceName".toByteArray()
+            val broadcastAddr = getBroadcastAddress() ?: InetAddress.getByName("255.255.255.255")
             try {
                 while (isActive) {
                     try {
-                        sock.send(DatagramPacket(msg, msg.size,
-                            (getSubnetBroadcastAddress(ctx) ?: InetAddress.getByName("255.255.255.255")), Protocol.UDP_PORT))
+                        sock.send(DatagramPacket(msg, msg.size, broadcastAddr, Protocol.UDP_PORT))
                     } catch (_: Exception) {}
                     delay(1500)
                 }
@@ -69,29 +87,4 @@ object Discovery {
             releaseLock()
         }
     }
-
-    private fun getSubnetBroadcastAddress(ctx: Context): InetAddress? {
-        try {
-            val wm = ctx.applicationContext.getSystemService(Context.WIFI_SERVICE) as WifiManager
-            val ipInt = wm.connectionInfo.ipAddress
-            if (ipInt == 0) return null
-            val ipBytes = byteArrayOf(
-                (ipInt and 0xff).toByte(),
-                (ipInt shr 8 and 0xff).toByte(),
-                (ipInt shr 16 and 0xff).toByte(),
-                (ipInt shr 24 and 0xff).toByte()
-            )
-            val ip = InetAddress.getByAddress(ipBytes)
-            val netmask = wm.connectionInfo.getNetworkMask()
-            val maskBytes = byteArrayOf(
-                (netmask and 0xff).toByte(),
-                (netmask shr 8 and 0xff).toByte(),
-                (netmask shr 16 and 0xff).toByte(),
-                (netmask shr 24 and 0xff).toByte()
-            )
-            val broadcast = ByteArray(4) { i -> (ipBytes[i].toInt() or maskBytes[i].toInt().inv()).toByte() }
-            return InetAddress.getByAddress(broadcast)
-        } catch (_: Exception) { return null }
-    }
-
 }
