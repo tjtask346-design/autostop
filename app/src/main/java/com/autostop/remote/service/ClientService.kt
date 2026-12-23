@@ -69,7 +69,8 @@ class ClientService : Service() {
                 val job = Discovery.discover(scope, this@ClientService) { ip -> foundIp = ip }
                 delay(5000)
                 job.cancel()
-                if (foundIp != null && isActive && isRunning) connectAndListen(foundIp, pin)
+                val ip = foundIp
+                if (ip != null && isActive && isRunning) connectAndListen(ip, pin)
             }
             delay(2000)
         }
@@ -94,7 +95,7 @@ class ClientService : Service() {
             notifyStatus("Connected", "Author: $ip")
 
             val exec = CommandExecutor(this@ClientService)
-            while (isActive && connected) {
+            while (kotlinx.coroutines.currentCoroutineContext().isActive && connected) {
                 val line = try {
                     r.readLine()
                 } catch (_: SocketTimeoutException) {
