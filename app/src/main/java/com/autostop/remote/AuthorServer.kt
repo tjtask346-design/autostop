@@ -3,16 +3,21 @@ package com.autostop.remote
 import kotlinx.coroutines.*
 import java.io.*
 import java.net.*
+import java.util.concurrent.ConcurrentHashMap
 
 class AuthorServer(
     private val scope: CoroutineScope,
     private val pin: String,
     private val onConnected: (String) -> Unit,
-    private val onDisconnected: () -> Unit
+    private val onDisconnected: () -> Unit,
+    private val onOffResult: (String) -> Unit = {}
 ) {
     private var server: ServerSocket? = null
     private var writer: BufferedWriter? = null
     private var socket: Socket? = null
+    private val lock = Any()
+    private val failedAttempts = ConcurrentHashMap<String, MutableList<Long>>()
+    private var offResultDeferred: CompletableDeferred<String>? = null
 
     fun start() {
         scope.launch(Dispatchers.IO) {
@@ -26,35 +31,117 @@ class AuthorServer(
         }
     }
 
+    private fun isRateLimited(ip: String): Boolean = synchronized(lock) {
+        val attempts = failedAttempts.getOrPut(ip) { mutableListOf() }
+        val now = System.currentTimeMillis()
+        attempts.removeAll { now - it > 60_000 }
+        attempts.size >= 5
+    }
+
+    private fun recordFailure(ip: String) = synchronized(lock) {
+        failedAttempts.getOrPut(ip) { mutableListOf() }.add(System.currentTimeMillis())
+    }
+
     private fun handle(s: Socket) = scope.launch(Dispatchers.IO) {
-        val r = s.getInputStream().bufferedReader()
-        val w = s.getOutputStream().bufferedWriter()
-        val line = r.readLine() ?: run { s.close(); return@launch }
+        val ip = s.inetAddress?.hostAddress ?: "unknown"
+        try { s.soTimeout = 15000 } catch (_: Exception) {}
+
+        val busy = synchronized(lock) {
+            val active = socket
+            if (active != null && !active.isClosed) true else false
+        }
+        if (busy) {
+            try { s.getOutputStream().bufferedWriter().use { it.write("${Protocol.AUTH_BUSY}\n"); it.flush() } } catch (_: Exception) {}
+            try { s.close() } catch (_: Exception) {}
+            return@launch
+        }
+
+        if (isRateLimited(ip)) {
+            try { s.getOutputStream().bufferedWriter().use { it.write("${Protocol.AUTH_FAIL}\n"); it.flush() } } catch (_: Exception) {}
+            try { s.close() } catch (_: Exception) {}
+            return@launch
+        }
+
+        val r: BufferedReader
+        val w: BufferedWriter
+        try {
+            r = s.getInputStream().bufferedReader()
+            w = s.getOutputStream().bufferedWriter()
+        } catch (_: Exception) { try { s.close() } catch (_: Exception) {}; return@launch }
+
+        val line = try { r.readLine() } catch (_: Exception) { null }
+        if (line == null) { try { s.close() } catch (_: Exception) {}; return@launch }
+
         val parts = line.split("|")
         if (parts.size < 2 || parts[1] != pin) {
+            recordFailure(ip)
             try { w.write("${Protocol.AUTH_FAIL}\n"); w.flush() } catch (_: Exception) {}
-            s.close(); return@launch
+            try { s.close() } catch (_: Exception) {}
+            return@launch
         }
+
+        synchronized(lock) { writer = w; socket = s }
         try { w.write("${Protocol.AUTH_OK}\n"); w.flush() } catch (_: Exception) {}
-        writer = w; socket = s
-        withContext(Dispatchers.Main) { onConnected(s.inetAddress.hostAddress ?: "") }
+        try { s.soTimeout = 90000 } catch (_: Exception) {}
+        withContext(Dispatchers.Main) { onConnected(ip) }
+
         try {
-            while (isActive) { if (r.readLine() == null) break }
+            while (isActive) {
+                val l = try {
+                    r.readLine()
+                } catch (_: SocketTimeoutException) {
+                    try { w.write("${Protocol.PING}\n"); w.flush() } catch (_: Exception) { break }
+                    continue
+                } catch (_: Exception) { null } ?: break
+                when {
+                    l.startsWith("${Protocol.CMD_OFF_RESULT}|") -> {
+                        val p = l.split("|", limit = 3)
+                        val details = p.getOrNull(2) ?: p.getOrNull(1) ?: ""
+                        val d = synchronized(lock) { offResultDeferred }
+                        d?.complete(details)
+                        withContext(Dispatchers.Main) { onOffResult(details) }
+                    }
+                    l == Protocol.PING -> { /* keepalive */ }
+                    l == Protocol.PONG -> { /* keepalive */ }
+                }
+            }
         } catch (_: Exception) {}
-        writer = null; socket = null
+
+        synchronized(lock) {
+            if (socket === s) { writer = null; socket = null }
+        }
         withContext(Dispatchers.Main) { onDisconnected() }
         try { s.close() } catch (_: Exception) {}
     }
 
-    fun sendOff(): Boolean {
-        val w = writer ?: return false
-        return try {
-            w.write("${Protocol.CMD_OFF}\n"); w.flush(); true
-        } catch (_: Exception) { false }
+    suspend fun sendOff(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        synchronized(lock) {
+            val w = writer ?: return@withContext Pair(false, "Client not connected")
+            offResultDeferred = CompletableDeferred()
+            try {
+                w.write("${Protocol.CMD_OFF}\n"); w.flush()
+                Pair(true, "OFF sent")
+            } catch (e: Exception) {
+                offResultDeferred = null
+                Pair(false, "Send failed: ${e.message}")
+            }
+        }
+    }
+
+    suspend fun awaitOffResult(timeoutMs: Long = 30000): String? {
+        val d = synchronized(lock) { offResultDeferred } ?: return null
+        val result = withTimeoutOrNull(timeoutMs) { d.await() }
+        synchronized(lock) { if (offResultDeferred === d) offResultDeferred = null }
+        return result
     }
 
     fun stop() {
-        try { socket?.close() } catch (_: Exception) {}
-        try { server?.close() } catch (_: Exception) {}
+        synchronized(lock) {
+            try { socket?.close() } catch (_: Exception) {}
+            try { server?.close() } catch (_: Exception) {}
+            socket = null; writer = null; server = null
+        }
+        offResultDeferred?.cancel()
+        offResultDeferred = null
     }
 }

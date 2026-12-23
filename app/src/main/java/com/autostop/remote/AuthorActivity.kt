@@ -6,6 +6,7 @@ import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.*
 import kotlin.random.Random
 
@@ -16,11 +17,11 @@ class AuthorActivity : AppCompatActivity() {
     private lateinit var tvPin: TextView
     private lateinit var tvIp: TextView
     private lateinit var pin: String
+    private var isConnected = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_author)
-        CrashHandler.install(applicationContext)
 
         tvStatus = findViewById(R.id.tvStatus)
         tvPin = findViewById(R.id.tvPin)
@@ -33,15 +34,40 @@ class AuthorActivity : AppCompatActivity() {
         tvPin.text = pin
 
         server = AuthorServer(scope, pin,
-            onConnected = { ip -> tvStatus.text = "Connected"; tvIp.text = "Client: $ip" },
-            onDisconnected = { tvStatus.text = "Waiting for Victim..."; tvIp.text = "" }
+            onConnected = { ip -> isConnected = true; tvStatus.text = "Connected"; tvIp.text = "Client: $ip" },
+            onDisconnected = { isConnected = false; tvStatus.text = "Waiting for Victim..."; tvIp.text = "" },
+            onOffResult = { details -> Toast.makeText(this, "Client: $details", Toast.LENGTH_LONG).show() }
         )
         server.start()
         Discovery.announce(scope, applicationContext, android.os.Build.MODEL ?: "phone")
 
         findViewById<MaterialButton>(R.id.btnOff).setOnClickListener {
-            if (server.sendOff()) Toast.makeText(this, "OFF sent", Toast.LENGTH_SHORT).show()
-            else Toast.makeText(this, "Client not connected", Toast.LENGTH_SHORT).show()
+            if (!isConnected) {
+                Toast.makeText(this, "Client not connected", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Send OFF command?")
+                .setMessage("This will force-stop all apps on the client and lock its screen.")
+                .setPositiveButton("Send OFF") { _, _ ->
+                    scope.launch {
+                        val (ok, msg) = server.sendOff()
+                        if (!ok) {
+                            Toast.makeText(this@AuthorActivity, msg, Toast.LENGTH_LONG).show()
+                            return@launch
+                        }
+                        tvStatus.text = "OFF sent, waiting..."
+                        val result = server.awaitOffResult(30000)
+                        tvStatus.text = if (isConnected) "Connected" else "Waiting for Victim..."
+                        if (result != null) {
+                            Toast.makeText(this@AuthorActivity, "Client: $result", Toast.LENGTH_LONG).show()
+                        } else {
+                            Toast.makeText(this@AuthorActivity, "No response from client", Toast.LENGTH_LONG).show()
+                        }
+                    }
+                }
+                .setNegativeButton("Cancel", null)
+                .show()
         }
 
         findViewById<MaterialButton>(R.id.btnHome).setOnClickListener { goHome() }

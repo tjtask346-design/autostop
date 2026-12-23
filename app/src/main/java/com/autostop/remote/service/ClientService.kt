@@ -3,11 +3,13 @@ package com.autostop.remote.service
 import android.app.*
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
 import com.autostop.remote.*
 import kotlinx.coroutines.*
 import java.io.*
@@ -22,54 +24,95 @@ class ClientService : Service() {
     companion object {
         @Volatile var isRunning = false
         var statusListener: ((String, String) -> Unit)? = null
+        var eventListener: ((String) -> Unit)? = null
     }
 
     override fun onCreate() {
         super.onCreate()
         isRunning = true
         createChannel()
-        startForeground(1, notif("AutoStop running"))
+        startForegroundCompat("AutoStop running")
         notifyStatus("Searching for Author...", "")
         startLoop()
     }
 
-    private fun notifyStatus(status: String, conn: String) {
-        Handler(Looper.getMainLooper()).post {
-            statusListener?.invoke(status, conn)
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int = START_STICKY
+
+    private fun startForegroundCompat(text: String) {
+        val n = notif(text)
+        try {
+            if (Build.VERSION.SDK_INT >= 34) {
+                ServiceCompat.startForeground(this, 1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
+            } else {
+                startForeground(1, n)
+            }
+        } catch (_: Exception) {
+            try { startForeground(1, n) } catch (_: Exception) {}
         }
+    }
+
+    private fun notifyStatus(status: String, conn: String) {
+        Handler(Looper.getMainLooper()).post { statusListener?.invoke(status, conn) }
+    }
+
+    private fun notifyEvent(event: String) {
+        Handler(Looper.getMainLooper()).post { eventListener?.invoke(event) }
     }
 
     private fun startLoop() = scope.launch {
         val prefs = getSharedPreferences("autostop", Context.MODE_PRIVATE)
         val pin = prefs.getString("pin", "") ?: ""
+        if (pin.isEmpty()) { notifyStatus("No PIN configured", ""); return@launch }
         while (isActive && isRunning) {
-            if (!connected && pin.isNotEmpty()) {
+            if (!connected) {
                 var foundIp: String? = null
                 val job = Discovery.discover(scope, this@ClientService) { ip -> foundIp = ip }
                 delay(5000)
                 job.cancel()
-                if (foundIp != null && isActive && isRunning) connectAndListen(foundIp!!, pin)
+                if (foundIp != null && isActive && isRunning) connectAndListen(foundIp, pin)
             }
             delay(2000)
         }
     }
 
     private suspend fun connectAndListen(ip: String, pin: String) {
+        var s: Socket? = null
         try {
-            val s = Socket(ip, Protocol.TCP_PORT)
+            s = Socket()
+            s.connect(InetSocketAddress(ip, Protocol.TCP_PORT), 5000)
+            try { s.soTimeout = 15000 } catch (_: Exception) {}
             val w = s.getOutputStream().bufferedWriter()
             val r = s.getInputStream().bufferedReader()
             w.write("AUTH|$pin\n"); w.flush()
             val resp = r.readLine() ?: return
-            if (resp != Protocol.AUTH_OK) { s.close(); return }
+            if (resp == Protocol.AUTH_BUSY) { notifyStatus("Author busy", ""); return }
+            if (resp != Protocol.AUTH_OK) { notifyStatus("Auth failed", ""); return }
+
             socket = s; writer = w; connected = true
+            try { s.soTimeout = 60000 } catch (_: Exception) {}
             updateNotif("Connected to Author ($ip)")
             notifyStatus("Connected", "Author: $ip")
+
             val exec = CommandExecutor(this@ClientService)
-            while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-                val line = r.readLine() ?: break
-                if (line == Protocol.CMD_OFF) {
-                    exec.executeOff()
+            while (isActive && connected) {
+                val line = try {
+                    r.readLine()
+                } catch (_: SocketTimeoutException) {
+                    try { w.write("${Protocol.PING}\n"); w.flush() } catch (_: Exception) { break }
+                    continue
+                } catch (_: Exception) { null } ?: break
+                when {
+                    line == Protocol.CMD_OFF -> {
+                        val result = exec.executeOff()
+                        try {
+                            w.write("${Protocol.CMD_OFF_RESULT}|1|${result.replace("\n", " ")}\n")
+                            w.flush()
+                        } catch (_: Exception) {}
+                        notifyEvent("OFF executed: $result")
+                    }
+                    line == Protocol.PING -> {
+                        try { w.write("${Protocol.PONG}\n"); w.flush() } catch (_: Exception) {}
+                    }
                 }
             }
         } catch (_: Exception) {
@@ -77,6 +120,7 @@ class ClientService : Service() {
             connected = false
             try { writer?.close() } catch (_: Exception) {}
             try { socket?.close() } catch (_: Exception) {}
+            try { s?.close() } catch (_: Exception) {}
             writer = null; socket = null
             if (isRunning) {
                 updateNotif("AutoStop running — waiting for Author")
@@ -89,8 +133,7 @@ class ClientService : Service() {
         if (Build.VERSION.SDK_INT >= 26) {
             val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
             nm.createNotificationChannel(
-                NotificationChannel("autostop", "AutoStop",
-                    NotificationManager.IMPORTANCE_LOW))
+                NotificationChannel("autostop", "AutoStop", NotificationManager.IMPORTANCE_LOW))
         }
     }
 
@@ -102,8 +145,10 @@ class ClientService : Service() {
             .setOngoing(true).build()
 
     private fun updateNotif(text: String) {
-        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
-        nm.notify(1, notif(text))
+        try {
+            val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+            nm.notify(1, notif(text))
+        } catch (_: Exception) {}
     }
 
     override fun onDestroy() {

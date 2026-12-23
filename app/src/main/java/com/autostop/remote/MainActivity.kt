@@ -9,7 +9,6 @@ import com.google.android.material.card.MaterialCardView
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        CrashHandler.install(applicationContext)
 
         val prefs = getSharedPreferences("autostop_mode", Context.MODE_PRIVATE)
         when (prefs.getString("mode", null)) {
