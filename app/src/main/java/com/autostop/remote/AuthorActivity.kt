@@ -3,6 +3,7 @@ package com.autostop.remote
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.*
@@ -19,6 +20,15 @@ class AuthorActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_author)
+
+        // ব্যাক বাটন → মোড সিলেকশন স্ক্রিনে ফেরা
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                getSharedPreferences("autostop_mode", MODE_PRIVATE).edit().remove("mode").apply()
+                startActivity(android.content.Intent(this@AuthorActivity, MainActivity::class.java))
+                finish()
+            }
+        })
         CrashHandler.install(applicationContext)
 
         tvStatus = findViewById(R.id.tvStatus)
@@ -36,7 +46,7 @@ class AuthorActivity : AppCompatActivity() {
             onDisconnected = { tvStatus.text = "⏳ অপেক্ষা করছে..."; tvIp.text = "" }
         )
         server.start()
-        Discovery.announce(scope, android.os.Build.MODEL ?: "phone")
+        Discovery.announce(scope, applicationContext, android.os.Build.MODEL ?: "phone")
 
         findViewById<MaterialButton>(R.id.btnOff).setOnClickListener {
             if (server.sendOff()) Toast.makeText(this, "✅ OFF পাঠানো হয়েছে", Toast.LENGTH_SHORT).show()
