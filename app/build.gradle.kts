@@ -19,10 +19,14 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("../autostop-release.keystore")
-            // Read from env vars (GitHub Actions secrets) with local fallback
-            storePassword = System.getenv("AUTOSTOP_STORE_PASSWORD") ?: "autostop123"
+            // Read from env vars (GitHub Actions secrets) with local fallback.
+            // takeIf { isNotBlank() } — karon GitHub Actions empty string পাঠায়
+            // যখন secret সেট করা না থাকে (null নয়), তাই elvis কাজ করে না।
+            storePassword = System.getenv("AUTOSTOP_STORE_PASSWORD")
+                ?.takeIf { it.isNotBlank() } ?: "autostop123"
             keyAlias = "autostop"
-            keyPassword = System.getenv("AUTOSTOP_KEY_PASSWORD") ?: "autostop123"
+            keyPassword = System.getenv("AUTOSTOP_KEY_PASSWORD")
+                ?.takeIf { it.isNotBlank() } ?: "autostop123"
         }
     }
 
