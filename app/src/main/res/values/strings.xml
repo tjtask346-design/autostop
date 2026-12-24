@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="accessibility_desc">AutoStop uses accessibility to return to home screen and close recent apps when the admin sends OFF command.</string>
+</resources>

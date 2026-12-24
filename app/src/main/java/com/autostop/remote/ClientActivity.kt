@@ -85,6 +85,12 @@ class ClientActivity : AppCompatActivity() {
             finish()
         }
 
+        findViewById<MaterialButton>(R.id.btnAccessibility).setOnClickListener {
+            val i = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)
+            try { startActivity(i) } catch (_: Exception) {}
+            Toast.makeText(this, "Enable 'AutoStop' in Accessibility list", Toast.LENGTH_LONG).show()
+        }
+
         findViewById<MaterialButton>(R.id.btnShizuku).setOnClickListener {
             if (!ShizukuHelper.isBinderAlive()) {
                 Toast.makeText(this, "Shizuku app not running", Toast.LENGTH_LONG).show()
