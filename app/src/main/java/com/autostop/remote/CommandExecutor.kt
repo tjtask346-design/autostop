@@ -9,8 +9,6 @@ class CommandExecutor(private val ctx: Context) {
 
     fun executeOff(): String {
         val parts = mutableListOf<String>()
-        val self = ctx.packageName
-        val selfEscaped = self.replace(".", "\\.")
 
         if (!ShizukuHelper.isReady()) {
             val reason = when {
@@ -18,51 +16,36 @@ class CommandExecutor(private val ctx: Context) {
                 !ShizukuHelper.isPermissionGranted() -> "Shizuku permission not granted"
                 else -> "Shizuku not ready"
             }
-            parts.add("FSTOP_SKIP($reason)")
+            parts.add("SKIP($reason)")
             val locked = lockScreen()
             parts.add("lock=${if (locked) "ok" else "fail"}")
             return parts.joinToString(" | ")
         }
 
-        // Force-stop থেকে বাদ: AutoStop + Shizuku + SystemUI + Launcher
-        val excluded = listOf(
-            selfEscaped,
-            "moe\\.shizuku\\.privileged\\.api",
-            "moe\\.shizuku\\.privileged\\.api\\.debug",
-            "com\\.android\\.systemui",
-            "com\\.android\\.launcher.*",
-            "com\\.oppo\\.launcher.*",
-            "com\\.oplus\\.launcher.*"
-        ).joinToString("|")
+        // 1. Non-home task IDs collect (launcher/home বাদ দিয়ে)
+        val listCmd = "am stack list 2>/dev/null | awk '/^Stack #/ { isHome = (\$0 ~ /type=home/) } /taskId=[0-9]/ && !isHome { if (match(\$0, /taskId=[0-9][0-9]*/)) { print substr(\$0, RSTART+7, RLENGTH-7) } }'"
+        val rList = ShizukuHelper.runShell(listCmd, 10)
+        val taskIds = rList.stdout.lines()
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it.all { c -> c.isDigit() } }
+        parts.add("tasks=${taskIds.size}")
 
-        // সব 3rd-party app + Recents/Foreground-এ থাকা app (Gallery/Videos/Photos সহ)
-        // বাদে: AutoStop, Shizuku, SystemUI, Launcher
-        val cmdForceStop =
-            "{" +
-            " pm list packages -3 | sed 's/package://';" +
-            " am stack list 2>/dev/null | grep -o 'realActivity=[^/ ]*' | sed 's/realActivity=//';" +
-            " dumpsys window 2>/dev/null | grep -E 'mCurrentFocus|mFocusedApp' | sed -n 's/.* \\([a-zA-Z0-9_.]*\\)\\/.*/\\1/p';" +
-            "} | sort -u | grep -vE '^($excluded)\$' | while read -r pkg; do [ -n \"\$pkg\" ] && am force-stop --user 0 \"\$pkg\"; done"
+        // 2. HOME — কোনো app-এ থাকলে home screen-এ ফেরত
+        val rHome = ShizukuHelper.runShell("input keyevent 3", 5)
+        parts.add("home=${if (rHome.ok) "ok" else "fail"}")
 
-        val r1 = ShizukuHelper.runShell(cmdForceStop, 45)
-        parts.add("force-stop=${if (r1.ok) "ok" else "FAIL(${r1.stderr.take(60).trim()})"}")
+        // 3. প্রতিটি task recents থেকে সরাও (force-stop নয়!)
+        if (taskIds.isNotEmpty()) {
+            val removeCmd = taskIds.joinToString("; ") { id ->
+                "(am task remove $id || cmd activity task remove $id) >/dev/null 2>&1"
+            }
+            ShizukuHelper.runShell(removeCmd, 20)
+            parts.add("removed=${taskIds.size}")
+        } else {
+            parts.add("removed=0")
+        }
 
-        // Recents/Minimize থেকে task card সরাও (AutoStop ও Shizuku বাদে)
-        val cmdClearRecents =
-            "am stack list 2>/dev/null | awk -v self=\"$self\" '" +
-            "/taskId=/ { tid=\$0; sub(/.*taskId=/, \"\", tid); sub(/[^0-9].*/, \"\", tid); }" +
-            "/realActivity=/ { p=\$0; sub(/.*realActivity=/, \"\", p); sub(/\\/.*/, \"\", p);" +
-            " if (tid != \"\" && p != self && p !~ /^moe\\.shizuku\\.privileged\\.api/) { print tid; tid=\"\"; } }" +
-            "' | while read -r tid; do am task remove \"\$tid\" 2>/dev/null; done"
-
-        ShizukuHelper.runShell(cmdClearRecents, 15)
-        parts.add("recents=cleared")
-
-        // Home screen-এ যাও
-        val r3 = ShizukuHelper.runShell("input keyevent 3", 5)
-        parts.add("home=${if (r3.ok) "ok" else "fail"}")
-
-        // Screen lock
+        // 4. Screen lock
         val locked = lockScreen()
         parts.add("lock=${if (locked) "ok" else "fail"}")
 
