@@ -52,32 +52,36 @@ class DeviceRepository(private val context: Context) {
     val uid: String get() = auth.currentUser?.uid ?: ""
     val email: String get() = auth.currentUser?.email ?: ""
 
-    suspend fun registerDevice(): Result<DeviceDoc> = try {
-        val uid = uid
-        if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
-        val fcmToken = try {
-            com.google.firebase.messaging.FirebaseMessaging.getInstance().token.await()
-        } catch (_: Exception) { prefs.getString("fcm_token", "") ?: "" }
+    suspend fun registerDevice(): Result<DeviceDoc> {
+        return try {
+            val uid = uid
+            if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
+            val fcmToken = try {
+                com.google.firebase.messaging.FirebaseMessaging.getInstance().token.await()
+            } catch (_: Exception) { prefs.getString("fcm_token", "") ?: "" }
 
-        val doc = DeviceDoc(
-            deviceId = deviceId,
-            deviceName = "${Build.MANUFACTURER} ${Build.MODEL}",
-            model = Build.MODEL,
-            androidVersion = Build.VERSION.SDK_INT,
-            fcmToken = fcmToken,
-            role = "both",
-            batteryPercent = readBattery(),
-            accessibilityEnabled = isAccessibilityEnabled(),
-            deviceAdminEnabled = isAdminActive(),
-            lastSeen = System.currentTimeMillis(),
-            registeredAt = System.currentTimeMillis(),
-            ownerUid = uid,
-            ownerEmail = email
-        )
-        firestore.collection("users").document(uid)
-            .collection("devices").document(deviceId).set(doc).await()
-        Result.success(doc)
-    } catch (e: Exception) { Result.failure(e) }
+            val doc = DeviceDoc(
+                deviceId = deviceId,
+                deviceName = "${Build.MANUFACTURER} ${Build.MODEL}",
+                model = Build.MODEL,
+                androidVersion = Build.VERSION.SDK_INT,
+                fcmToken = fcmToken,
+                role = "both",
+                batteryPercent = readBattery(),
+                accessibilityEnabled = isAccessibilityEnabled(),
+                deviceAdminEnabled = isAdminActive(),
+                lastSeen = System.currentTimeMillis(),
+                registeredAt = System.currentTimeMillis(),
+                ownerUid = uid,
+                ownerEmail = email
+            )
+            firestore.collection("users").document(uid)
+                .collection("devices").document(deviceId).set(doc).await()
+            Result.success(doc)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     suspend fun heartbeat() {
         try {
@@ -116,119 +120,151 @@ class DeviceRepository(private val context: Context) {
         } catch (_: Exception) {}
     }
 
-    suspend fun createPairingCode(): Result<String> = try {
-        val uid = uid
-        if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
-        val code = generateCode()
-        val expiresAt = System.currentTimeMillis() + 5 * 60 * 1000L
-        firestore.collection("pairingCodes").document(code).set(
-            mapOf(
-                "code" to code,
-                "targetUid" to uid,
-                "targetDeviceId" to deviceId,
-                "deviceName" to "${Build.MANUFACTURER} ${Build.MODEL}",
-                "ownerEmail" to email,
-                "expiresAt" to expiresAt,
-                "used" to false,
-                "createdAt" to System.currentTimeMillis()
-            )
-        ).await()
-        Result.success(code)
-    } catch (e: Exception) { Result.failure(e) }
+    suspend fun createPairingCode(): Result<String> {
+        return try {
+            val uid = uid
+            if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
+            val code = generateCode()
+            val expiresAt = System.currentTimeMillis() + 5 * 60 * 1000L
+            firestore.collection("pairingCodes").document(code).set(
+                mapOf(
+                    "code" to code,
+                    "targetUid" to uid,
+                    "targetDeviceId" to deviceId,
+                    "deviceName" to "${Build.MANUFACTURER} ${Build.MODEL}",
+                    "ownerEmail" to email,
+                    "expiresAt" to expiresAt,
+                    "used" to false,
+                    "createdAt" to System.currentTimeMillis()
+                )
+            ).await()
+            Result.success(code)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
     private fun generateCode(): String {
         val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         return (1..6).map { chars[Random.nextInt(chars.length)] }.joinToString("")
     }
 
-    suspend fun redeemPairingCode(code: String): Result<String> = try {
-        val controllerUid = uid
-        if (controllerUid.isEmpty()) return Result.failure(Exception("Not signed in"))
-        val codeDoc = firestore.collection("pairingCodes").document(code.toUpperCase()).get().await()
-        if (!codeDoc.exists()) return Result.failure(Exception("Invalid code"))
+    suspend fun redeemPairingCode(code: String): Result<String> {
+        return try {
+            val controllerUid = uid
+            if (controllerUid.isEmpty()) return Result.failure(Exception("Not signed in"))
+            val codeDoc = firestore.collection("pairingCodes").document(code.toUpperCase()).get().await()
+            if (!codeDoc.exists()) return Result.failure(Exception("Invalid code"))
 
-        val targetUid = codeDoc.getString("targetUid") ?: return Result.failure(Exception("Bad code doc"))
-        val targetDeviceId = codeDoc.getString("targetDeviceId") ?: ""
-        val deviceName = codeDoc.getString("deviceName") ?: "Unknown"
-        val ownerEmail = codeDoc.getString("ownerEmail") ?: ""
-        val expiresAt = codeDoc.getLong("expiresAt") ?: 0L
-        val used = codeDoc.getBoolean("used") ?: false
+            val targetUid = codeDoc.getString("targetUid") ?: return Result.failure(Exception("Bad code doc"))
+            val targetDeviceId = codeDoc.getString("targetDeviceId") ?: ""
+            val deviceName = codeDoc.getString("deviceName") ?: "Unknown"
+            val ownerEmail = codeDoc.getString("ownerEmail") ?: ""
+            val expiresAt = codeDoc.getLong("expiresAt") ?: 0L
+            val used = codeDoc.getBoolean("used") ?: false
 
-        if (used) return Result.failure(Exception("Code already used"))
-        if (System.currentTimeMillis() > expiresAt) return Result.failure(Exception("Code expired"))
-        if (targetUid == controllerUid) return Result.failure(Exception("Cannot pair with self"))
+            if (used) return Result.failure(Exception("Code already used"))
+            if (System.currentTimeMillis() > expiresAt) return Result.failure(Exception("Code expired"))
+            if (targetUid == controllerUid) return Result.failure(Exception("Cannot pair with self"))
 
-        val pairingId = UUID.randomUUID().toString()
-        val pairing = PairingDoc(
-            pairingId = pairingId,
-            controllerUid = controllerUid,
-            controllerDeviceId = deviceId,
-            controllerEmail = email,
-            targetUid = targetUid,
-            targetDeviceId = targetDeviceId,
-            targetDeviceName = deviceName,
-            targetEmail = ownerEmail,
-            status = "PENDING",
-            createdAt = System.currentTimeMillis()
-        )
-        firestore.collection("pairings").document(pairingId).set(pairing).await()
-        firestore.collection("pairingCodes").document(code.toUpperCase()).update("used", true).await()
-        Result.success(pairingId)
-    } catch (e: Exception) { Result.failure(e) }
+            val pairingId = UUID.randomUUID().toString()
+            val pairing = PairingDoc(
+                pairingId = pairingId,
+                controllerUid = controllerUid,
+                controllerDeviceId = deviceId,
+                controllerEmail = email,
+                targetUid = targetUid,
+                targetDeviceId = targetDeviceId,
+                targetDeviceName = deviceName,
+                targetEmail = ownerEmail,
+                status = "PENDING",
+                createdAt = System.currentTimeMillis()
+            )
+            firestore.collection("pairings").document(pairingId).set(pairing).await()
+            firestore.collection("pairingCodes").document(code.toUpperCase()).update("used", true).await()
+            Result.success(pairingId)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
-    suspend fun approvePairing(pairingId: String): Result<Unit> = try {
-        firestore.collection("pairings").document(pairingId).update(
-            mapOf("status" to "APPROVED", "approvedAt" to System.currentTimeMillis())
-        ).await()
-        Result.success(Unit)
-    } catch (e: Exception) { Result.failure(e) }
+    suspend fun approvePairing(pairingId: String): Result<Unit> {
+        return try {
+            firestore.collection("pairings").document(pairingId).update(
+                mapOf("status" to "APPROVED", "approvedAt" to System.currentTimeMillis())
+            ).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
-    suspend fun revokePairing(pairingId: String): Result<Unit> = try {
-        firestore.collection("pairings").document(pairingId).update(
-            mapOf("status" to "REVOKED", "revokedAt" to System.currentTimeMillis())
-        ).await()
-        Result.success(Unit)
-    } catch (e: Exception) { Result.failure(e) }
+    suspend fun revokePairing(pairingId: String): Result<Unit> {
+        return try {
+            firestore.collection("pairings").document(pairingId).update(
+                mapOf("status" to "REVOKED", "revokedAt" to System.currentTimeMillis())
+            ).await()
+            Result.success(Unit)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
-    suspend fun getControllerPairings(): Result<List<PairingDoc>> = try {
-        val uid = uid
-        if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
-        val approved = firestore.collection("pairings")
-            .whereEqualTo("controllerUid", uid)
-            .whereEqualTo("status", "APPROVED")
-            .get().await().toObjects(PairingDoc::class.java)
-        val pending = firestore.collection("pairings")
-            .whereEqualTo("controllerUid", uid)
-            .whereEqualTo("status", "PENDING")
-            .get().await().toObjects(PairingDoc::class.java)
-        Result.success(approved + pending)
-    } catch (e: Exception) { Result.failure(e) }
+    suspend fun getControllerPairings(): Result<List<PairingDoc>> {
+        return try {
+            val uid = uid
+            if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
+            val approved = firestore.collection("pairings")
+                .whereEqualTo("controllerUid", uid)
+                .whereEqualTo("status", "APPROVED")
+                .get().await().toObjects(PairingDoc::class.java)
+            val pending = firestore.collection("pairings")
+                .whereEqualTo("controllerUid", uid)
+                .whereEqualTo("status", "PENDING")
+                .get().await().toObjects(PairingDoc::class.java)
+            Result.success(approved + pending)
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
-    suspend fun getTargetPairings(): Result<List<PairingDoc>> = try {
-        val uid = uid
-        if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
-        val snapshot = firestore.collection("pairings")
-            .whereEqualTo("targetUid", uid)
-            .whereEqualTo("status", "APPROVED")
-            .get().await()
-        Result.success(snapshot.toObjects(PairingDoc::class.java))
-    } catch (e: Exception) { Result.failure(e) }
+    suspend fun getTargetPairings(): Result<List<PairingDoc>> {
+        return try {
+            val uid = uid
+            if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
+            val snapshot = firestore.collection("pairings")
+                .whereEqualTo("targetUid", uid)
+                .whereEqualTo("status", "APPROVED")
+                .get().await()
+            Result.success(snapshot.toObjects(PairingDoc::class.java))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
-    suspend fun getPendingPairings(): Result<List<PairingDoc>> = try {
-        val uid = uid
-        if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
-        val snapshot = firestore.collection("pairings")
-            .whereEqualTo("targetUid", uid)
-            .whereEqualTo("status", "PENDING")
-            .get().await()
-        Result.success(snapshot.toObjects(PairingDoc::class.java))
-    } catch (e: Exception) { Result.failure(e) }
+    suspend fun getPendingPairings(): Result<List<PairingDoc>> {
+        return try {
+            val uid = uid
+            if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
+            val snapshot = firestore.collection("pairings")
+                .whereEqualTo("targetUid", uid)
+                .whereEqualTo("status", "PENDING")
+                .get().await()
+            Result.success(snapshot.toObjects(PairingDoc::class.java))
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+    }
 
-    suspend fun getDeviceDoc(ownerUid: String, deviceId: String): DeviceDoc? = try {
-        firestore.collection("users").document(ownerUid)
-            .collection("devices").document(deviceId).get().await()
-            .toObject(DeviceDoc::class.java)
-    } catch (_: Exception) { null }
+    suspend fun getDeviceDoc(ownerUid: String, deviceId: String): DeviceDoc? {
+        return try {
+            firestore.collection("users").document(ownerUid)
+                .collection("devices").document(deviceId).get().await()
+                .toObject(DeviceDoc::class.java)
+        } catch (_: Exception) {
+            null
+        }
+    }
 
     private fun readBattery(): Int = try {
         val bm = context.getSystemService(Context.BATTERY_SERVICE) as android.os.BatteryManager
