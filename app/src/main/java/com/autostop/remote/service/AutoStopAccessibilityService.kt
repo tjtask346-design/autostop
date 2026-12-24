@@ -39,30 +39,20 @@ class AutoStopAccessibilityService : AccessibilityService() {
         isConnected = false
     }
 
-    /**
-     * OFF sequence: open recents → try to click "Clear all" → go home.
-     * All callbacks on main thread. Calls onComplete(cleared).
-     */
     fun performOffSequence(onComplete: (Boolean) -> Unit) {
         handler.post {
-            // Step 1: Open recents (leaves current app - e.g., Facebook)
             performGlobalAction(GLOBAL_ACTION_RECENTS)
 
             handler.postDelayed({
-                // Step 2: Try to find and click "Clear all"
                 var clicked = false
-                try {
-                    clicked = tryClickClearAll()
-                } catch (_: Exception) {}
+                try { clicked = tryClickClearAll() } catch (_: Exception) {}
 
                 handler.postDelayed({
-                    // Step 3: Go HOME regardless (so we're not stuck in Recents)
                     performGlobalAction(GLOBAL_ACTION_HOME)
-
                     handler.postDelayed({
                         onComplete(clicked)
                     }, 300)
-                }, 500)
+                }, 600)
             }, 800)
         }
     }
@@ -77,14 +67,26 @@ class AutoStopAccessibilityService : AccessibilityService() {
     private fun tryClickClearAll(): Boolean {
         val root = getActiveRoot() ?: return false
 
-        // Method 1: find by view ID (system/ColorOS launchers)
+        // ---- Method 1: known view IDs ----
+        // Realme UI launcher: com.android.launcher / com.oppo.launcher / com.coloros.launcher
         val ids = listOf(
+            // Realme UI / ColorOS launchers
+            "com.android.launcher:id/clear_all_button",
+            "com.android.launcher:id/clear_all",
+            "com.android.launcher:id/task_close_all",
+            "com.android.launcher:id/clear_button",
+            "com.oppo.launcher:id/clear_all_button",
+            "com.oppo.launcher:id/clear_all",
+            "com.oppo.launcher:id/clear_button",
+            "com.oppo.launcher:id/task_close_all",
+            "com.coloros.launcher:id/clear_all_button",
+            "com.coloros.launcher:id/clear_all",
+            "com.coloros.launcher:id/task_close_all",
+            // SystemUI (older versions)
             "com.android.systemui:id/clear_all_button",
             "com.android.systemui:id/clear_all",
             "com.android.systemui:id/recents_clear_all",
-            "com.oppo.launcher:id/clear_all_button",
-            "com.oppo.launcher:id/clear_button",
-            "com.oppo.launcher:id/task_close_all"
+            "com.android.systemui:id/recent_clear_all"
         )
         for (id in ids) {
             try {
@@ -107,10 +109,10 @@ class AutoStopAccessibilityService : AccessibilityService() {
             } catch (_: Exception) {}
         }
 
-        // Method 2: find by text/description
+        // ---- Method 2: text/description ----
         val keywords = listOf(
-            "clear all", "close all", "remove all",
-            "全部关闭", "全部清除", "清除全部", "关闭全部"
+            "clear all", "close all", "remove all", "clear everything", "clean all",
+            "全部关闭", "全部清除", "清除全部", "关闭全部", "清理全部"
         )
         val btn = findClickableByText(root, keywords)
         if (btn != null) {
@@ -126,17 +128,14 @@ class AutoStopAccessibilityService : AccessibilityService() {
     ): AccessibilityNodeInfo? {
         val text = node.text?.toString() ?: ""
         val desc = node.contentDescription?.toString() ?: ""
-
-        // Only match short labels (button-like)
         val combined = "$text $desc".lowercase()
-        if (combined.length in 1..40) {
-            if (keywords.any { combined.contains(it) }) {
-                if (node.isClickable) return node
-                var p = node.parent
-                while (p != null) {
-                    if (p.isClickable) return p
-                    p = p.parent
-                }
+
+        if (combined.length in 1..40 && keywords.any { combined.contains(it) }) {
+            if (node.isClickable) return node
+            var p = node.parent
+            while (p != null) {
+                if (p.isClickable) return p
+                p = p.parent
             }
         }
 
