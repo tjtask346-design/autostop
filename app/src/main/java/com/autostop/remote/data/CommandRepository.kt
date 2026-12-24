@@ -1,0 +1,76 @@
+package com.autostop.remote.data
+
+import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.tasks.await
+import java.util.UUID
+
+data class CommandDoc(
+    val commandId: String = "",
+    val pairingId: String = "",
+    val controllerUid: String = "",
+    val targetUid: String = "",
+    val commandType: String = "",
+    val status: String = "PENDING",
+    val createdAt: Long = 0L,
+    val expiresAt: Long = 0L,
+    val executedAt: Long = 0L,
+    val executionResult: String = ""
+)
+
+object CommandTypes {
+    const val EXIT_CURRENT_APP = "EXIT_CURRENT_APP"
+    const val LOCK_SCREEN = "LOCK_SCREEN"
+    const val CLEAR_RECENTS = "CLEAR_RECENTS"
+    const val GET_DEVICE_STATUS = "GET_DEVICE_STATUS"
+    const val FULL_OFF = "FULL_OFF"
+}
+
+object CommandStatus {
+    const val PENDING = "PENDING"
+    const val EXECUTING = "EXECUTING"
+    const val SUCCESS = "SUCCESS"
+    const val FAILED = "FAILED"
+    const val EXPIRED = "EXPIRED"
+    const val REJECTED = "REJECTED"
+}
+
+class CommandRepository {
+    private val firestore = FirebaseFirestore.getInstance()
+
+    suspend fun sendCommand(pairing: PairingDoc, commandType: String): Result<String> = try {
+        val commandId = UUID.randomUUID().toString()
+        val now = System.currentTimeMillis()
+        val doc = CommandDoc(
+            commandId = commandId,
+            pairingId = pairing.pairingId,
+            controllerUid = pairing.controllerUid,
+            targetUid = pairing.targetUid,
+            commandType = commandType,
+            status = CommandStatus.PENDING,
+            createdAt = now,
+            expiresAt = now + 30_000L
+        )
+        firestore.collection("commands").document(commandId).set(doc).await()
+        Result.success(commandId)
+    } catch (e: Exception) { Result.failure(e) }
+
+    suspend fun updateStatus(commandId: String, status: String, result: String? = null): Result<Unit> = try {
+        val updates = mutableMapOf<String, Any>(
+            "status" to status,
+            "executedAt" to System.currentTimeMillis()
+        )
+        if (result != null) updates["executionResult"] = result
+        firestore.collection("commands").document(commandId).update(updates).await()
+        Result.success(Unit)
+    } catch (e: Exception) { Result.failure(e) }
+
+    suspend fun getLatestCommand(targetUid: String, controllerUid: String): CommandDoc? = try {
+        val snapshot = firestore.collection("commands")
+            .whereEqualTo("targetUid", targetUid)
+            .whereEqualTo("controllerUid", controllerUid)
+            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
+            .limit(1)
+            .get().await()
+        snapshot.documents.firstOrNull()?.toObject(CommandDoc::class.java)
+    } catch (_: Exception) { null }
+}

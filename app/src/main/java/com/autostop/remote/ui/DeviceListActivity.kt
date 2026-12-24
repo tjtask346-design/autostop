@@ -1,0 +1,180 @@
+package com.autostop.remote.ui
+
+import android.content.Intent
+import android.graphics.Typeface
+import android.os.Bundle
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.autostop.remote.R
+import com.autostop.remote.data.CommandRepository
+import com.autostop.remote.data.CommandTypes
+import com.autostop.remote.data.DeviceRepository
+import com.autostop.remote.data.PairingDoc
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlinx.coroutines.launch
+
+class DeviceListActivity : AppCompatActivity() {
+    private lateinit var repo: DeviceRepository
+    private lateinit var cmdRepo: CommandRepository
+    private lateinit var container: LinearLayout
+    private lateinit var swipeRefresh: SwipeRefreshLayout
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_device_list)
+
+        repo = DeviceRepository(this)
+        cmdRepo = CommandRepository()
+        container = findViewById(R.id.deviceContainer)
+        swipeRefresh = findViewById(R.id.swipeRefresh)
+        swipeRefresh.setOnRefreshListener { loadDevices() }
+
+        findViewById<MaterialButton>(R.id.btnPair).setOnClickListener {
+            startActivity(Intent(this, PairingActivity::class.java))
+        }
+    }
+
+    override fun onResume() { super.onResume(); loadDevices() }
+
+    private fun loadDevices() {
+        swipeRefresh.isRefreshing = true
+        lifecycleScope.launch {
+            val r = repo.getControllerPairings()
+            swipeRefresh.isRefreshing = false
+            container.removeAllViews()
+            if (r.isFailure) {
+                addError("Failed: ${r.exceptionOrNull()?.message}")
+                return@launch
+            }
+            val list = r.getOrDefault(emptyList())
+            if (list.isEmpty()) {
+                addError("No paired devices. Tap 'Pair' to add one.")
+                return@launch
+            }
+            list.forEach { addDeviceCard(it) }
+        }
+    }
+
+    private fun addError(text: String) {
+        val tv = TextView(this).apply {
+            this.text = text; setPadding(32, 32, 32, 32); alpha = 0.7f
+        }
+        container.addView(tv)
+    }
+
+    private fun addDeviceCard(pairing: PairingDoc) {
+        val card = MaterialCardView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { setMargins(0, 0, 0, 24) }
+            radius = 16f; cardElevation = 4f
+        }
+        val inner = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL; setPadding(28, 28, 28, 28)
+        }
+
+        val name = TextView(this).apply {
+            text = pairing.targetDeviceName.ifEmpty { "Unknown Device" }
+            textSize = 18f; setTypeface(typeface, Typeface.BOLD)
+        }
+        val emailTv = TextView(this).apply {
+            text = pairing.targetEmail.ifEmpty { pairing.targetUid.take(12) }
+            textSize = 12f; alpha = 0.7f
+        }
+
+        inner.addView(name)
+        inner.addView(emailTv)
+
+        if (pairing.status != "APPROVED") {
+            val wait = TextView(this).apply {
+                text = "⏳ Waiting for target to approve..."
+                textSize = 13f
+                setPadding(0, 12, 0, 0)
+            }
+            inner.addView(wait)
+            card.addView(inner)
+            container.addView(card)
+            return
+        }
+
+        val statusTv = TextView(this).apply {
+            val bat = if (pairing.targetBattery > 0) "${pairing.targetBattery}%" else "?"
+            val age = if (pairing.targetLastSeen > 0) {
+                val sec = (System.currentTimeMillis() - pairing.targetLastSeen) / 1000
+                when {
+                    sec < 60 -> "${sec}s ago"
+                    sec < 3600 -> "${sec/60}m ago"
+                    else -> "${sec/3600}h ago"
+                }
+            } else "never"
+            text = "Battery: $bat · Last seen: $age"
+            textSize = 12f; alpha = 0.7f; setPadding(0, 6, 0, 0)
+        }
+        inner.addView(statusTv)
+
+        // BIG RED "Close" button
+        val btnClose = MaterialButton(this).apply {
+            text = "Close"
+            textSize = 18f
+            setOnClickListener { sendOff(pairing) }
+        }
+        inner.addView(btnClose)
+
+        // Small row: Lock, Exit App, Clear Recents, Status
+        val row = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; setPadding(0, 12, 0, 0)
+        }
+        row.addView(MaterialButton(this).apply {
+            text = "Lock"
+            setOnClickListener { doSend(pairing, CommandTypes.LOCK_SCREEN) }
+        })
+        row.addView(MaterialButton(this).apply {
+            text = "Exit"
+            setOnClickListener { doSend(pairing, CommandTypes.EXIT_CURRENT_APP) }
+        })
+        row.addView(MaterialButton(this).apply {
+            text = "Recents"
+            setOnClickListener { doSend(pairing, CommandTypes.CLEAR_RECENTS) }
+        })
+        row.addView(MaterialButton(this).apply {
+            text = "Status"
+            setOnClickListener { doSend(pairing, CommandTypes.GET_DEVICE_STATUS) }
+        })
+        inner.addView(row)
+
+        card.addView(inner)
+        container.addView(card)
+    }
+
+    private fun sendOff(pairing: PairingDoc) {
+        MaterialAlertDialogBuilder(this)
+            .setTitle("Send Close?")
+            .setMessage("Victim: ${pairing.targetDeviceName}\n\nThis will go to home screen, clear recents, and lock the screen.")
+            .setPositiveButton("Send") { _, _ ->
+                lifecycleScope.launch {
+                    val r = cmdRepo.sendCommand(pairing, CommandTypes.FULL_OFF)
+                    Toast.makeText(this@DeviceListActivity,
+                        if (r.isSuccess) "Close command sent" else "Failed: ${r.exceptionOrNull()?.message}",
+                        Toast.LENGTH_SHORT).show()
+                }
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun doSend(pairing: PairingDoc, type: String) {
+        lifecycleScope.launch {
+            val r = cmdRepo.sendCommand(pairing, type)
+            Toast.makeText(this@DeviceListActivity,
+                if (r.isSuccess) "Sent: $type" else "Failed: ${r.exceptionOrNull()?.message}",
+                Toast.LENGTH_SHORT).show()
+        }
+    }
+}

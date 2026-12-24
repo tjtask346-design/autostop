@@ -9,69 +9,36 @@
     android:background="?attr/colorSurface">
 
     <ImageView
-        android:id="@+id/ivLogo"
         android:layout_width="96dp"
         android:layout_height="96dp"
         android:src="@drawable/autostop_icon"
-        android:layout_marginBottom="24dp"/>
+        android:layout_marginBottom="16dp"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="AutoStop"
-        android:textSize="32sp"
+        android:textSize="28sp"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"
-        android:layout_marginBottom="8dp"/>
+        android:textColor="?attr/colorOnSurface"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Remote Control &amp; Auto Lock"
+        android:text="Choose connection mode"
         android:textSize="14sp"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:layout_marginBottom="48dp"/>
+        android:layout_marginBottom="32dp"/>
 
     <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardAuthor"
+        android:id="@+id/cardSameNet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
         android:clickable="true"
         android:focusable="true"
         app:cardCornerRadius="16dp"
-        app:cardElevation="2dp"
-        app:cardBackgroundColor="?attr/colorPrimaryContainer">
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Admin Mode"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnPrimaryContainer"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Control another phone from this device"
-                android:textSize="14sp"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:layout_marginTop="4dp"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardClient"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clickable="true"
-        android:focusable="true"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="2dp"
+        app:cardElevation="3dp"
         app:cardBackgroundColor="?attr/colorSecondaryContainer">
         <LinearLayout
             android:layout_width="match_parent"
@@ -81,17 +48,56 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Victim Mode"
+                android:text="📶  SameNet"
                 android:textSize="20sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSecondaryContainer"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="This phone will be controlled remotely"
-                android:textSize="14sp"
+                android:text="Both phones on the SAME WiFi — no account needed"
+                android:textSize="13sp"
                 android:textColor="?attr/colorOnSecondaryContainer"
                 android:layout_marginTop="4dp"/>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/cardDifNet"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:clickable="true"
+        android:focusable="true"
+        app:cardCornerRadius="16dp"
+        app:cardElevation="3dp"
+        app:cardBackgroundColor="?attr/colorPrimaryContainer">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="20dp">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="🌐  DifNet"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="?attr/colorOnPrimaryContainer"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Different networks — anywhere with internet"
+                android:textSize="13sp"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:layout_marginTop="4dp"/>
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Requires Google Sign-In"
+                android:textSize="11sp"
+                android:textColor="?attr/colorOnPrimaryContainer"
+                android:alpha="0.75"
+                android:layout_marginTop="6dp"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 </LinearLayout>

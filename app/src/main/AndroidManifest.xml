@@ -3,11 +3,12 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET"/>
-    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC"/>
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS"/>
@@ -23,14 +24,24 @@
         android:label="AutoStop"
         android:theme="@style/Theme.AutoStop">
 
-        <activity android:name=".MainActivity" android:exported="true">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
+
+        <activity android:name=".LocalModeActivity" android:exported="false"/>
         <activity android:name=".AuthorActivity" android:exported="false"/>
         <activity android:name=".ClientActivity" android:exported="false"/>
+
+        <activity android:name=".ui.LoginActivity" android:exported="false"/>
+        <activity android:name=".ui.DifNetModeActivity" android:exported="false"/>
+        <activity android:name=".ui.DifNetVictimActivity" android:exported="false"/>
+        <activity android:name=".ui.DeviceListActivity" android:exported="false"/>
+        <activity android:name=".ui.PairingActivity" android:exported="false"/>
 
         <service
             android:name=".service.ClientService"
@@ -38,9 +49,17 @@
             android:exported="false">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Remote control listener for AutoStop"/>
+                android:value="Local WiFi remote control"/>
         </service>
 
+        <service
+            android:name=".service.FirebaseCommandListenerService"
+            android:foregroundServiceType="dataSync|specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Listens for remote commands via Firestore"/>
+        </service>
 
         <service
             android:name=".service.AutoStopAccessibilityService"
@@ -52,6 +71,14 @@
             <meta-data
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config"/>
+        </service>
+
+        <service
+            android:name=".service.AutoStopFCMService"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+            </intent-filter>
         </service>
 
         <receiver
@@ -71,7 +98,6 @@
             </intent-filter>
         </receiver>
 
-        <!-- ShizukuProvider — exported="true" অবশ্যই লাগবে -->
         <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
@@ -79,6 +105,5 @@
             android:enabled="true"
             android:exported="true"
             tools:node="merge"/>
-
     </application>
 </manifest>

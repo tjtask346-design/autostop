@@ -3,59 +3,80 @@ package com.autostop.remote
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
+import android.os.BatteryManager
+import android.os.Build
 import com.autostop.remote.admin.AdminReceiver
 import com.autostop.remote.service.AutoStopAccessibilityService
-import java.util.concurrent.CountDownLatch
-import java.util.concurrent.TimeUnit
 
 class CommandExecutor(private val ctx: Context) {
 
-    fun executeOff(): String {
-        val parts = mutableListOf<String>()
-
-        // ---- PRIMARY: Accessibility Service ----
+    fun executeExitApp(): String {
         val acc = AutoStopAccessibilityService.instance
         if (acc != null && AutoStopAccessibilityService.isConnected) {
-            val latch = CountDownLatch(1)
-            var cleared = false
-            acc.performOffSequence { success ->
-                cleared = success
-                latch.countDown()
-            }
-            val done = try { latch.await(5, TimeUnit.SECONDS) } catch (_: Exception) { false }
-            if (done) {
-                parts.add("home=ok")
-                parts.add("recents=${if (cleared) "cleared" else "attempted"}")
-            } else {
-                parts.add("accessibility=timeout")
-            }
-        } else {
-            parts.add("accessibility=not-enabled")
+            val ok = acc.performGoHome()
+            return if (ok) "OK: home" else "FAIL: home action rejected"
         }
-
-        // ---- OPTIONAL: Shizuku (only if available, extra cleanup) ----
         if (ShizukuHelper.isReady()) {
-            try {
-                val rEnum = ShizukuHelper.runShell(
-                    "am stack list 2>/dev/null | grep -oE 'taskId=[0-9]+' | sed 's/taskId=//' | sort -un",
-                    8
-                )
-                val ids = rEnum.stdout.lines()
-                    .map { it.trim() }
-                    .filter { it.isNotEmpty() && it.all { c -> c.isDigit() } }
-                if (ids.isNotEmpty()) {
-                    val cmd = ids.joinToString("; ") { "(am task remove $it || cmd activity task remove $it) 2>/dev/null" }
-                    ShizukuHelper.runShell(cmd, 15)
-                    parts.add("shizuku_tasks=${ids.size}")
-                }
-            } catch (_: Exception) {}
+            val r = ShizukuHelper.runShell("input keyevent 3", 5)
+            return if (r.ok) "OK: home (shizuku)" else "FAIL: ${r.stderr.take(50)}"
         }
+        return "FAIL: accessibility not enabled"
+    }
 
-        // ---- LOCK (Device Admin, always) ----
-        parts.add("lock=${if (lockScreen()) "ok" else "fail"}")
+    fun executeLockOnly(): String {
+        return if (lockScreen()) "OK: locked" else "FAIL: device admin not active"
+    }
 
+    fun executeClearRecents(): String {
+        val acc = AutoStopAccessibilityService.instance
+        if (acc != null && AutoStopAccessibilityService.isConnected) {
+            val cleared = acc.performClearRecents()
+            acc.performGoHome()
+            if (cleared) return "OK: recents cleared"
+            if (ShizukuHelper.isReady()) {
+                ShizukuHelper.runShell(
+                    "am stack list 2>/dev/null | grep -oE 'taskId=[0-9]+' | sed 's/taskId=//' | sort -un | " +
+                    "while read -r id; do am task remove \"\$id\" 2>/dev/null; done", 15
+                )
+                return "OK: recents cleared (shizuku)"
+            }
+            return "PARTIAL: attempted"
+        }
+        if (ShizukuHelper.isReady()) {
+            ShizukuHelper.runShell(
+                "am stack list 2>/dev/null | grep -oE 'taskId=[0-9]+' | sed 's/taskId=//' | sort -un | " +
+                "while read -r id; do am task remove \"\$id\" 2>/dev/null; done", 15
+            )
+            return "OK: recents (shizuku)"
+        }
+        return "FAIL: accessibility not enabled"
+    }
+
+    fun executeGetStatus(): String {
+        val battery = readBattery()
+        val acc = AutoStopAccessibilityService.isConnected
+        val admin = isAdminActive()
+        return "OK: battery=$battery% accessibility=$acc admin=$admin android=${Build.VERSION.SDK_INT}"
+    }
+
+    fun executeOff(): String {
+        val parts = mutableListOf<String>()
+        parts.add("home=${executeExitApp()}")
+        parts.add("recents=${executeClearRecents()}")
+        parts.add("lock=${executeLockOnly()}")
         return parts.joinToString(" | ")
     }
+
+    private fun readBattery(): Int = try {
+        val bm = ctx.getSystemService(Context.BATTERY_SERVICE) as BatteryManager
+        bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+    } catch (_: Exception) { 0 }
+
+    private fun isAdminActive(): Boolean = try {
+        val dpm = ctx.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager
+        val admin = ComponentName(ctx, AdminReceiver::class.java)
+        dpm.isAdminActive(admin)
+    } catch (_: Exception) { false }
 
     private fun lockScreen(): Boolean {
         try {
@@ -66,6 +87,9 @@ class CommandExecutor(private val ctx: Context) {
                 return true
             }
         } catch (_: Exception) {}
+        if (ShizukuHelper.isReady()) {
+            return ShizukuHelper.runShell("input keyevent 223", 5).ok
+        }
         return false
     }
 }

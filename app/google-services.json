@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "404711977973",
+    "project_id": "autostopremote",
+    "storage_bucket": "autostopremote.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:404711977973:android:382996ea7ca7171fd926bc",
+        "android_client_info": {
+          "package_name": "com.autostop.remote"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "404711977973-7qeaq73urt6v2mr86sosek60tspk9q0c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDAd4rE3n0zhn3l3EAje0Yz--7fGcaycJ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "404711977973-7qeaq73urt6v2mr86sosek60tspk9q0c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

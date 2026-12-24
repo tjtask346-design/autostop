@@ -13,44 +13,39 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Victim Mode"
-            android:textSize="24sp"
+            android:text="Victim (SameNet)"
+            android:textSize="22sp"
             android:textStyle="bold"
             android:textColor="?attr/colorOnSurface"/>
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Complete the setup below"
-            android:textSize="14sp"
-            android:textColor="?attr/colorOnSurfaceVariant"
-            android:layout_marginTop="4dp"/>
+            android:text="Both phones must be on the same WiFi"
+            android:textSize="13sp"
+            android:textColor="?attr/colorOnSurfaceVariant"/>
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardCornerRadius="16dp"
-            app:cardElevation="2dp">
+            app:cardCornerRadius="12dp">
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="20dp">
+                android:padding="16dp">
                 <TextView
                     android:id="@+id/tvStatus"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Service stopped"
                     android:textSize="16sp"
-                    android:textStyle="bold"
-                    android:textColor="?attr/colorOnSurface"/>
+                    android:textStyle="bold"/>
                 <TextView
                     android:id="@+id/tvConnection"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text=""
                     android:textSize="12sp"
-                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:layout_marginTop="4dp"/>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
@@ -59,7 +54,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            android:hint="Author PIN (4 digits)">
+            android:hint="Admin PIN (4 digits)">
             <com.google.android.material.textfield.TextInputEditText
                 android:id="@+id/etPin"
                 android:layout_width="match_parent"
@@ -83,54 +78,53 @@
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:text="Stop Service"/>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnHome"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:text="Back to Home"/>
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Setup Checklist"
+            android:text="Permissions"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="20dp"
             android:layout_marginBottom="8dp"/>
-
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAccessibility"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="6dp"
             style="@style/Widget.Material3.Button.OutlinedButton"
-            android:text="Accessibility Service (Required)"/>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/btnShizuku"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
-            android:text="Shizuku Permission"/>
+            android:text="Accessibility Service"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdmin"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="8dp"
+            android:layout_marginBottom="6dp"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:text="Device Admin (Screen Lock)"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnShizuku"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:text="Shizuku Permission (optional)"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBattery"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginBottom="6dp"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:text="Disable Battery Optimization"/>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnHome"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:text="Back"/>
     </LinearLayout>
 </ScrollView>
