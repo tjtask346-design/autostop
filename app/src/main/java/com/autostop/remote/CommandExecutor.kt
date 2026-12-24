@@ -11,23 +11,40 @@ class CommandExecutor(private val ctx: Context) {
         val parts = mutableListOf<String>()
         val self = ctx.packageName
 
-        if (ShizukuHelper.isReady()) {
-            val safeSelf = self.replace(".", "\\.").replace("-", "\\-")
-            val r1 = ShizukuHelper.runShell(
-                "pm list packages -3 | sed 's/package://' | grep -v '^${safeSelf}$' | xargs -P 8 -r am force-stop",
-                20
-            )
-            parts.add("force-stop: ${if (r1.ok) "ok" else "fail(${r1.stderr.take(60).trim()})"}")
-
-            val r2 = ShizukuHelper.runShell("input keyevent 3", 5)
-            parts.add("home: ${if (r2.ok) "ok" else "fail"}")
-        } else {
-            parts.add("force-stop: skipped(shizuku not ready)")
+        // ---- Step 0: Shizuku readiness check with clear reason ----
+        if (!ShizukuHelper.isReady()) {
+            val reason = when {
+                !ShizukuHelper.isBinderAlive() -> "Shizuku not running"
+                !ShizukuHelper.isPermissionGranted() -> "Shizuku permission not granted"
+                else -> "Shizuku not ready"
+            }
+            parts.add("force-stop: skipped($reason)")
             parts.add("home: skipped")
+            val locked = lockScreen()
+            parts.add("lock: ${if (locked) "ok" else "failed"}")
+            return parts.joinToString("; ")
         }
 
+        val safeSelf = self.replace(".", "\\.").replace("-", "\\-")
+
+        // ---- Step 1: force-stop all 3rd-party packages (loop, --user 0) ----
+        // xargs -P 8 ColorOS/Android shell-এ কাজ করে না, তাই simple for-loop
+        val cmdForceStop = "for pkg in \$(pm list packages -3 | sed 's/package://' | grep -v '^${safeSelf}\$'); do am force-stop --user 0 \"\$pkg\"; done"
+        val r1 = ShizukuHelper.runShell(cmdForceStop, 30)
+        parts.add("force-stop: ${if (r1.ok) "ok" else "fail(${r1.stderr.take(80).trim()})"}")
+
+        // ---- Step 2: kill remaining background processes ----
+        val r2 = ShizukuHelper.runShell("am kill-all", 10)
+        parts.add("kill-all: ${if (r2.ok) "ok" else "fail"}")
+
+        // ---- Step 3: go home ----
+        val r3 = ShizukuHelper.runShell("input keyevent 3", 5)
+        parts.add("home: ${if (r3.ok) "ok" else "fail"}")
+
+        // ---- Step 4: lock screen ----
         val locked = lockScreen()
         parts.add("lock: ${if (locked) "ok" else "failed"}")
+
         return parts.joinToString("; ")
     }
 
