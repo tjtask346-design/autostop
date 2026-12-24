@@ -6,6 +6,9 @@ import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.coroutines.resume
 
 class AutoStopAccessibilityService : AccessibilityService() {
 
@@ -31,6 +34,7 @@ class AutoStopAccessibilityService : AccessibilityService() {
     override fun onInterrupt() {}
 
     override fun onDestroy() {
+        handler.removeCallbacksAndMessages(null)
         super.onDestroy()
         if (instance === this) instance = null
         isConnected = false
@@ -40,13 +44,23 @@ class AutoStopAccessibilityService : AccessibilityService() {
         performGlobalAction(GLOBAL_ACTION_HOME)
     } catch (_: Exception) { false }
 
-    fun performClearRecents(): Boolean = try {
-        performGlobalAction(GLOBAL_ACTION_RECENTS)
-        handler.postDelayed({
-            try { tryClickClearAll() } catch (_: Exception) {}
-        }, 500)
-        true
-    } catch (_: Exception) { false }
+    // Suspends until the click-all action completes (or 2s timeout).
+    // Performs home action internally after the click.
+    suspend fun performClearRecentsAndWait(): Boolean = withTimeoutOrNull(2000) {
+        suspendCancellableCoroutine { cont ->
+            try {
+                performGlobalAction(GLOBAL_ACTION_RECENTS)
+            } catch (_: Exception) {
+                if (cont.isActive) cont.resume(false)
+                return@suspendCancellableCoroutine
+            }
+            handler.postDelayed({
+                val ok = try { tryClickClearAll() } catch (_: Exception) { false }
+                try { performGlobalAction(GLOBAL_ACTION_HOME) } catch (_: Exception) {}
+                if (cont.isActive) cont.resume(ok)
+            }, 700)
+        }
+    } ?: false
 
     private fun getActiveRoot(): AccessibilityNodeInfo? {
         rootInActiveWindow?.let { return it }

@@ -27,11 +27,10 @@ class CommandExecutor(private val ctx: Context) {
         return if (lockScreen()) "OK: locked" else "FAIL: device admin not active"
     }
 
-    fun executeClearRecents(): String {
+    suspend fun executeClearRecents(): String {
         val acc = AutoStopAccessibilityService.instance
         if (acc != null && AutoStopAccessibilityService.isConnected) {
-            val cleared = acc.performClearRecents()
-            acc.performGoHome()
+            val cleared = acc.performClearRecentsAndWait()
             if (cleared) return "OK: recents cleared"
             if (ShizukuHelper.isReady()) {
                 ShizukuHelper.runShell(
@@ -40,7 +39,7 @@ class CommandExecutor(private val ctx: Context) {
                 )
                 return "OK: recents cleared (shizuku)"
             }
-            return "PARTIAL: attempted"
+            return "PARTIAL: click failed"
         }
         if (ShizukuHelper.isReady()) {
             ShizukuHelper.runShell(
@@ -59,12 +58,12 @@ class CommandExecutor(private val ctx: Context) {
         return "OK: battery=$battery% accessibility=$acc admin=$admin android=${Build.VERSION.SDK_INT}"
     }
 
-    fun executeOff(): String {
-        val parts = mutableListOf<String>()
-        parts.add("home=${executeExitApp()}")
-        parts.add("recents=${executeClearRecents()}")
-        parts.add("lock=${executeLockOnly()}")
-        return parts.joinToString(" | ")
+    suspend fun executeOff(): String {
+        val home = executeExitApp()
+        val recents = executeClearRecents()
+        val lock = executeLockOnly()
+        val allOk = home.startsWith("OK") && recents.startsWith("OK") && lock.startsWith("OK")
+        return "${if (allOk) "OK" else "FAIL"}: home=$home | recents=$recents | lock=$lock"
     }
 
     private fun readBattery(): Int = try {

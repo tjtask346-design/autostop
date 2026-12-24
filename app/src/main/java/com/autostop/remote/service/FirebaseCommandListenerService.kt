@@ -154,7 +154,7 @@ class FirebaseCommandListenerService : Service() {
             }
         } catch (e: Exception) { "Exception: ${e.message}" }
 
-        val success = !result.startsWith("FAIL") && !result.startsWith("Exception")
+        val success = result.startsWith("OK")
         cmdRepo.updateStatus(cmd.commandId,
             if (success) CommandStatus.SUCCESS else CommandStatus.FAILED, result)
 
