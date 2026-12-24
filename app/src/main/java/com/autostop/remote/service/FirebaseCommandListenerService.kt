@@ -48,6 +48,8 @@ class FirebaseCommandListenerService : Service() {
     override fun onCreate() {
         super.onCreate()
         isRunning = true
+        getSharedPreferences("autostop", android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean("difnet_listener", true).apply()
         createChannel()
         startForegroundCompat()
         startListening()
@@ -188,6 +190,8 @@ class FirebaseCommandListenerService : Service() {
 
     override fun onDestroy() {
         isRunning = false
+        getSharedPreferences("autostop", android.content.Context.MODE_PRIVATE)
+            .edit().putBoolean("difnet_listener", false).apply()
         listenerReg?.remove(); listenerReg = null
         heartbeatJob?.cancel(); scope.cancel()
         super.onDestroy()

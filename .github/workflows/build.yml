@@ -25,6 +25,9 @@ jobs:
           gradle-version: '8.4'
 
       - name: Build release APKs
+        env:
+          AUTOSTOP_STORE_PASSWORD: ${{ secrets.AUTOSTOP_STORE_PASSWORD }}
+          AUTOSTOP_KEY_PASSWORD: ${{ secrets.AUTOSTOP_KEY_PASSWORD }}
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: List APKs

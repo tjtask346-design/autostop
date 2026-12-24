@@ -19,9 +19,10 @@ android {
     signingConfigs {
         create("release") {
             storeFile = file("../autostop-release.keystore")
-            storePassword = "autostop123"
+            // Read from env vars (GitHub Actions secrets) with local fallback
+            storePassword = System.getenv("AUTOSTOP_STORE_PASSWORD") ?: "autostop123"
             keyAlias = "autostop"
-            keyPassword = "autostop123"
+            keyPassword = System.getenv("AUTOSTOP_KEY_PASSWORD") ?: "autostop123"
         }
     }
 
