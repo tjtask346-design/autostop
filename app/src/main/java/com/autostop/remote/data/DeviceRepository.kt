@@ -271,13 +271,18 @@ class DeviceRepository(private val context: Context) {
         bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
     } catch (_: Exception) { 0 }
 
-    private fun isAccessibilityEnabled(): Boolean = try {
-        val enabled = android.provider.Settings.Secure.getString(
-            context.contentResolver,
-            android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-        ) ?: return false
-        enabled.contains("AutoStopAccessibilityService")
-    } catch (_: Exception) { false }
+    private fun isAccessibilityEnabled(): Boolean {
+        return try {
+            val enabled = android.provider.Settings.Secure.getString(
+                context.contentResolver,
+                android.provider.Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+            )
+            if (enabled == null) false
+            else enabled.contains("AutoStopAccessibilityService")
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     private fun isAdminActive(): Boolean = try {
         val dpm = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as android.app.admin.DevicePolicyManager
