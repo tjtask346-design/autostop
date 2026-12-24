@@ -53,7 +53,12 @@ class LoginActivity : AppCompatActivity() {
         tvError = findViewById(R.id.tvError)
         findViewById<MaterialButton>(R.id.btnGoogleSignIn).setOnClickListener {
             tvError.visibility = View.GONE
-            signInLauncher.launch(authManager.signInIntent())
+            try {
+                signInLauncher.launch(authManager.signInIntent())
+            } catch (e: Exception) {
+                tvError.text = "Google Play Services unavailable: ${e.message}"
+                tvError.visibility = View.VISIBLE
+            }
         }
     }
 }

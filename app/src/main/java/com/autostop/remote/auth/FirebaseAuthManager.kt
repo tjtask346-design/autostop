@@ -31,6 +31,7 @@ class FirebaseAuthManager(private val context: Context) {
 
     suspend fun handleSignInResult(data: android.content.Intent?): Result<FirebaseUser> {
         return try {
+            if (data == null) return Result.failure(Exception("Sign-in cancelled"))
             val task = GoogleSignIn.getSignedInAccountFromIntent(data)
             val account = task.getResult(ApiException::class.java)
             val idToken = account.idToken ?: return Result.failure(Exception("No ID token"))
