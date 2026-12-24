@@ -153,36 +153,41 @@ class DeviceRepository(private val context: Context) {
         return try {
             val controllerUid = uid
             if (controllerUid.isEmpty()) return Result.failure(Exception("Not signed in"))
-            val codeDoc = firestore.collection("pairingCodes").document(code.toUpperCase()).get().await()
-            if (!codeDoc.exists()) return Result.failure(Exception("Invalid code"))
-
-            val targetUid = codeDoc.getString("targetUid") ?: return Result.failure(Exception("Bad code doc"))
-            val targetDeviceId = codeDoc.getString("targetDeviceId") ?: ""
-            val deviceName = codeDoc.getString("deviceName") ?: "Unknown"
-            val ownerEmail = codeDoc.getString("ownerEmail") ?: ""
-            val expiresAt = codeDoc.getLong("expiresAt") ?: 0L
-            val used = codeDoc.getBoolean("used") ?: false
-
-            if (used) return Result.failure(Exception("Code already used"))
-            if (System.currentTimeMillis() > expiresAt) return Result.failure(Exception("Code expired"))
-            if (targetUid == controllerUid) return Result.failure(Exception("Cannot pair with self"))
-
+            val upper = code.toUpperCase()
+            val codeRef = firestore.collection("pairingCodes").document(upper)
             val pairingId = UUID.randomUUID().toString()
-            val pairing = PairingDoc(
-                pairingId = pairingId,
-                controllerUid = controllerUid,
-                controllerDeviceId = deviceId,
-                controllerEmail = email,
-                targetUid = targetUid,
-                targetDeviceId = targetDeviceId,
-                targetDeviceName = deviceName,
-                targetEmail = ownerEmail,
-                status = "PENDING",
-                createdAt = System.currentTimeMillis()
-            )
-            firestore.collection("pairings").document(pairingId).set(pairing).await()
-            firestore.collection("pairingCodes").document(code.toUpperCase()).update("used", true).await()
-            Result.success(pairingId)
+            var error: String? = null
+
+            firestore.runTransaction { txn ->
+                val codeDoc = txn.get(codeRef)
+                if (!codeDoc.exists()) { error = "Invalid code"; return@runTransaction null }
+                val targetUid = codeDoc.getString("targetUid") ?: ""
+                if (targetUid.isEmpty()) { error = "Bad code doc"; return@runTransaction null }
+                val used = codeDoc.getBoolean("used") ?: false
+                if (used) { error = "Code already used"; return@runTransaction null }
+                val expiresAt = codeDoc.getLong("expiresAt") ?: 0L
+                if (System.currentTimeMillis() > expiresAt) { error = "Code expired"; return@runTransaction null }
+                if (targetUid == controllerUid) { error = "Cannot pair with self"; return@runTransaction null }
+
+                val pairing = PairingDoc(
+                    pairingId = pairingId,
+                    controllerUid = controllerUid,
+                    controllerDeviceId = deviceId,
+                    controllerEmail = email,
+                    targetUid = targetUid,
+                    targetDeviceId = codeDoc.getString("targetDeviceId") ?: "",
+                    targetDeviceName = codeDoc.getString("deviceName") ?: "Unknown",
+                    targetEmail = codeDoc.getString("ownerEmail") ?: "",
+                    status = "PENDING",
+                    createdAt = System.currentTimeMillis()
+                )
+                txn.set(firestore.collection("pairings").document(pairingId), pairing)
+                txn.update(codeRef, "used", true)
+                null
+            }.await()
+
+            if (error != null) Result.failure(Exception(error))
+            else Result.success(pairingId)
         } catch (e: Exception) {
             Result.failure(e)
         }

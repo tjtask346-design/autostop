@@ -38,6 +38,9 @@ class CommandRepository {
     private val firestore = FirebaseFirestore.getInstance()
 
     suspend fun sendCommand(pairing: PairingDoc, commandType: String): Result<String> = try {
+        if (pairing.status != "APPROVED") {
+            return Result.failure(Exception("Pairing is not approved"))
+        }
         val commandId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
         val doc = CommandDoc(
@@ -65,12 +68,14 @@ class CommandRepository {
     } catch (e: Exception) { Result.failure(e) }
 
     suspend fun getLatestCommand(targetUid: String, controllerUid: String): CommandDoc? = try {
+        // Avoid composite index: equality filters only, sort client-side
         val snapshot = firestore.collection("commands")
             .whereEqualTo("targetUid", targetUid)
             .whereEqualTo("controllerUid", controllerUid)
-            .orderBy("createdAt", com.google.firebase.firestore.Query.Direction.DESCENDING)
-            .limit(1)
+            .limit(50)
             .get().await()
-        snapshot.documents.firstOrNull()?.toObject(CommandDoc::class.java)
+        snapshot.documents
+            .mapNotNull { it.toObject(CommandDoc::class.java) }
+            .maxByOrNull { it.createdAt }
     } catch (_: Exception) { null }
 }

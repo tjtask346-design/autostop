@@ -75,17 +75,45 @@ class FirebaseCommandListenerService : Service() {
         val uid = deviceRepo.uid
         if (uid.isEmpty()) { stopSelf(); return }
 
+        // Recover any commands stuck in EXECUTING from a previous crash/restart
+        scope.launch {
+            try {
+                val stuck = FirebaseFirestore.getInstance().collection("commands")
+                    .whereEqualTo("targetUid", uid)
+                    .whereEqualTo("status", CommandStatus.EXECUTING)
+                    .get().await()
+                for (doc in stuck.documents) {
+                    val cmd = doc.toObject(CommandDoc::class.java) ?: continue
+                    if (System.currentTimeMillis() > cmd.expiresAt) {
+                        cmdRepo.updateStatus(cmd.commandId, CommandStatus.EXPIRED, "Stuck, expired")
+                    } else {
+                        cmdRepo.updateStatus(cmd.commandId, CommandStatus.PENDING, "Retry after restart")
+                    }
+                }
+            } catch (_: Exception) {}
+        }
+
+        // NOTE: removing orderBy avoids needing a Firestore composite index.
+        // We filter PENDING + sort by createdAt client-side instead.
         val query = FirebaseFirestore.getInstance().collection("commands")
             .whereEqualTo("targetUid", uid)
-            .whereEqualTo("status", CommandStatus.PENDING)
-            .orderBy("createdAt", Query.Direction.ASCENDING)
-            .limit(20)
+            .limit(50)
 
         listenerReg = query.addSnapshotListener { snapshot, error ->
-            if (error != null) { Log.e(TAG, "Listener error", error); return@addSnapshotListener }
+            if (error != null) {
+                Log.e(TAG, "Listener error", error)
+                scope.launch {
+                    delay(5000)
+                    if (isRunning) { listenerReg?.remove(); startListening() }
+                }
+                return@addSnapshotListener
+            }
             if (snapshot == null) return@addSnapshotListener
-            for (doc in snapshot.documents) {
-                val cmd = doc.toObject(CommandDoc::class.java) ?: continue
+            val pending = snapshot.documents
+                .mapNotNull { it.toObject(CommandDoc::class.java) }
+                .filter { it.status == CommandStatus.PENDING }
+                .sortedBy { it.createdAt }
+            for (cmd in pending) {
                 if (cmd.commandId in processedCommands) continue
                 processedCommands.add(cmd.commandId)
                 if (processedCommands.size > 100) {
