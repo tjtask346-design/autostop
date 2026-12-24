@@ -18,9 +18,10 @@ class AuthorServer(
     private val lock = Any()
     private val failedAttempts = ConcurrentHashMap<String, MutableList<Long>>()
     private var offResultDeferred: CompletableDeferred<String>? = null
+    private var acceptJob: Job? = null
 
     fun start() {
-        scope.launch(Dispatchers.IO) {
+        acceptJob = scope.launch(Dispatchers.IO) {
             try {
                 server = ServerSocket(Protocol.TCP_PORT)
                 while (isActive) {
@@ -40,6 +41,14 @@ class AuthorServer(
 
     private fun recordFailure(ip: String) = synchronized(lock) {
         failedAttempts.getOrPut(ip) { mutableListOf() }.add(System.currentTimeMillis())
+        if (failedAttempts.size > 100) {
+            val cutoff = System.currentTimeMillis() - 60_000
+            val stale = failedAttempts.entries.filter { e ->
+                e.value.removeAll { it < cutoff }
+                e.value.isEmpty()
+            }.map { it.key }
+            stale.forEach { failedAttempts.remove(it) }
+        }
     }
 
     private fun handle(s: Socket) = scope.launch(Dispatchers.IO) {
@@ -136,6 +145,8 @@ class AuthorServer(
     }
 
     fun stop() {
+        acceptJob?.cancel()
+        acceptJob = null
         synchronized(lock) {
             try { socket?.close() } catch (_: Exception) {}
             try { server?.close() } catch (_: Exception) {}

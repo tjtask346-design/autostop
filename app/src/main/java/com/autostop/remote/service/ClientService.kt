@@ -65,11 +65,10 @@ class ClientService : Service() {
         if (pin.isEmpty()) { notifyStatus("No PIN configured", ""); return@launch }
         while (isActive && isRunning) {
             if (!connected) {
-                var foundIp: String? = null
-                val job = Discovery.discover(scope, this@ClientService) { ip -> foundIp = ip }
-                delay(5000)
+                val found = kotlinx.coroutines.CompletableDeferred<String?>()
+                val job = Discovery.discover(scope, this@ClientService) { ip -> found.complete(ip) }
+                val ip = kotlinx.coroutines.withTimeoutOrNull(5000) { found.await() }
                 job.cancel()
-                val ip = foundIp
                 if (ip != null && isActive && isRunning) connectAndListen(ip, pin)
             }
             delay(2000)

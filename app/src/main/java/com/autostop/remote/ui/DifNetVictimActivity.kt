@@ -120,21 +120,23 @@ class DifNetVictimActivity : AppCompatActivity() {
     private fun loadData() {
         swipeRefresh.isRefreshing = true
         lifecycleScope.launch {
-            val rp = repo.getPendingPairings()
-            val ra = repo.getTargetPairings()
-            containerPending.removeAllViews()
-            containerApproved.removeAllViews()
+            try {
+                val rp = repo.getPendingPairings()
+                val ra = repo.getTargetPairings()
+                containerPending.removeAllViews()
+                containerApproved.removeAllViews()
 
-            val pendingList = rp.getOrDefault(emptyList())
-            val approvedList = ra.getOrDefault(emptyList())
+                val pendingList = rp.getOrDefault(emptyList())
+                val approvedList = ra.getOrDefault(emptyList())
 
-            if (pendingList.isEmpty()) containerPending.addView(emptyHint("No pending requests"))
-            else pendingList.forEach { addPendingCard(it) }
+                if (pendingList.isEmpty()) containerPending.addView(emptyHint("No pending requests"))
+                else pendingList.forEach { addPendingCard(it) }
 
-            if (approvedList.isEmpty()) containerApproved.addView(emptyHint("No paired controllers"))
-            else approvedList.forEach { addApprovedCard(it) }
-
-            swipeRefresh.isRefreshing = false
+                if (approvedList.isEmpty()) containerApproved.addView(emptyHint("No paired controllers"))
+                else approvedList.forEach { addApprovedCard(it) }
+            } finally {
+                swipeRefresh.isRefreshing = false
+            }
         }
     }
 

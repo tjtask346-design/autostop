@@ -28,7 +28,7 @@ class AuthorActivity : AppCompatActivity() {
         tvIp = findViewById(R.id.tvIp)
 
         val prefs = getSharedPreferences("autostop_author", MODE_PRIVATE)
-        pin = prefs.getString("pin", null) ?: Random.nextInt(1000, 9999).toString().also {
+        pin = prefs.getString("pin", null) ?: Random.nextInt(1000, 10000).toString().also {
             prefs.edit().putString("pin", it).apply()
         }
         tvPin.text = pin
