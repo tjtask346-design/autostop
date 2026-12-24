@@ -39,7 +39,7 @@ class CommandRepository {
 
     suspend fun sendCommand(pairing: PairingDoc, commandType: String): Result<String> = try {
         if (pairing.status != "APPROVED") {
-            return Result.failure(Exception("Pairing is not approved"))
+            throw IllegalStateException("Pairing is not approved")
         }
         val commandId = UUID.randomUUID().toString()
         val now = System.currentTimeMillis()
