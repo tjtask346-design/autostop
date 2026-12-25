@@ -125,7 +125,7 @@ class DeviceRepository(private val context: Context) {
             val uid = uid
             if (uid.isEmpty()) return Result.failure(Exception("Not signed in"))
             val code = generateCode()
-            val expiresAt = System.currentTimeMillis() + 5 * 60 * 1000L
+            val expiresAt = System.currentTimeMillis() + 15 * 60 * 1000L   // 15 min
             firestore.collection("pairingCodes").document(code).set(
                 mapOf(
                     "code" to code,
