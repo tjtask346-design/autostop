@@ -1,10 +1,13 @@
 package com.autostop.remote
 
+import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
+import com.autostop.remote.service.AuthorServerService
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.*
@@ -12,12 +15,10 @@ import kotlin.random.Random
 
 class AuthorActivity : AppCompatActivity() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private lateinit var server: AuthorServer
     private lateinit var tvStatus: TextView
     private lateinit var tvPin: TextView
     private lateinit var tvIp: TextView
     private lateinit var pin: String
-    private var isConnected = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,16 +34,13 @@ class AuthorActivity : AppCompatActivity() {
         }
         tvPin.text = pin
 
-        server = AuthorServer(scope, pin,
-            onConnected = { ip -> isConnected = true; tvStatus.text = "Connected"; tvIp.text = "Client: $ip" },
-            onDisconnected = { isConnected = false; tvStatus.text = "Waiting for Victim..."; tvIp.text = "" },
-            onOffResult = { details -> Toast.makeText(this, "Client: $details", Toast.LENGTH_LONG).show() }
-        )
-        server.start()
-        Discovery.announce(scope, applicationContext, android.os.Build.MODEL ?: "phone")
+        // Start foreground service — keeps server alive across navigation
+        val intent = Intent(this, AuthorServerService::class.java)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
 
         findViewById<MaterialButton>(R.id.btnOff).setOnClickListener {
-            if (!isConnected) {
+            val svc = AuthorServerService.instance
+            if (svc == null || !AuthorServerService.isRunning || !svc.isConnected()) {
                 Toast.makeText(this, "Client not connected", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
@@ -51,14 +49,13 @@ class AuthorActivity : AppCompatActivity() {
                 .setMessage("This will force-stop all apps on the client and lock its screen.")
                 .setPositiveButton("Send OFF") { _, _ ->
                     scope.launch {
-                        val (ok, msg) = server.sendOff()
+                        val (ok, msg) = svc.sendOff()
                         if (!ok) {
                             Toast.makeText(this@AuthorActivity, msg, Toast.LENGTH_LONG).show()
                             return@launch
                         }
                         tvStatus.text = "OFF sent, waiting..."
-                        val result = server.awaitOffResult(30000)
-                        tvStatus.text = if (isConnected) "Connected" else "Waiting for Victim..."
+                        val result = svc.awaitOffResult(30000)
                         if (result != null) {
                             Toast.makeText(this@AuthorActivity, "Client: $result", Toast.LENGTH_LONG).show()
                         } else {
@@ -77,14 +74,38 @@ class AuthorActivity : AppCompatActivity() {
         })
     }
 
+    override fun onResume() {
+        super.onResume()
+        AuthorServerService.statusListener = { status, conn ->
+            tvStatus.text = status
+            tvIp.text = conn
+        }
+        AuthorServerService.offResultListener = { details ->
+            Toast.makeText(this@AuthorActivity, "Client: $details", Toast.LENGTH_LONG).show()
+        }
+        val svc = AuthorServerService.instance
+        if (svc?.isConnected() == true) {
+            tvStatus.text = "Connected"
+        } else {
+            tvStatus.text = "Waiting for Victim..."
+        }
+    }
+
+    override fun onPause() {
+        super.onPause()
+        AuthorServerService.statusListener = null
+        AuthorServerService.offResultListener = null
+    }
+
     private fun goHome() {
-        server.stop()
-        getSharedPreferences("autostop_mode", MODE_PRIVATE).edit().remove("mode").apply()
-        startActivity(android.content.Intent(this, MainActivity::class.java))
+        // Server runs in background — user can return anytime
+        startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
 
     override fun onDestroy() {
-        server.stop(); scope.cancel(); super.onDestroy()
+        scope.cancel()
+        super.onDestroy()
+        // Service NOT stopped — persists across navigation
     }
 }

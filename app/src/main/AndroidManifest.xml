@@ -52,6 +52,15 @@
         </service>
 
         <service
+            android:name=".service.AuthorServerService"
+            android:foregroundServiceType="specialUse"
+            android:exported="false">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Local WiFi admin server"/>
+        </service>
+
+        <service
             android:name=".service.FirebaseCommandListenerService"
             android:foregroundServiceType="specialUse"
             android:exported="false">

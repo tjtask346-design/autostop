@@ -110,7 +110,9 @@ class AuthorServer(
                         d?.complete(details)
                         withContext(Dispatchers.Main) { onOffResult(details) }
                     }
-                    l == Protocol.PING -> { /* keepalive */ }
+                    l == Protocol.PING -> {
+                        try { w.write("${Protocol.PONG}\n"); w.flush() } catch (_: Exception) {}
+                    }
                     l == Protocol.PONG -> { /* keepalive */ }
                 }
             }
