@@ -72,9 +72,9 @@ class CommandExecutor(private val ctx: Context) {
     }
 
     // ════════════════════════════════════════════════════════════════
-    // NEW: Hide/Show own app from launcher (called by admin's command)
-    // No Shizuku required. Shizuku force-stop used only if available
-    // (faster launcher cache refresh on ColorOS/MIUI).
+    // Hide/Show via LauncherAlias — NO synthetic App Info icon
+    // (alias manifest-এ enabled=false, তাই runtime disable-এ সিস্টেম
+    //  synthetic App Info আইকন inject করে না)
     // ════════════════════════════════════════════════════════════════
     fun executeHideApp(): String {
         return try {
@@ -84,9 +84,11 @@ class CommandExecutor(private val ctx: Context) {
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                 0
             )
+            Log.d("AutoStop", "LauncherAlias DISABLED")
             sendPackageChangedBroadcast()
             "OK: app hidden from launcher"
         } catch (e: Exception) {
+            Log.e("AutoStop", "Hide failed", e)
             "FAIL: ${e.message}"
         }
     }
@@ -99,48 +101,33 @@ class CommandExecutor(private val ctx: Context) {
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
                 0
             )
+            Log.d("AutoStop", "LauncherAlias ENABLED")
             sendPackageChangedBroadcast()
             "OK: app shown in launcher"
         } catch (e: Exception) {
+            Log.e("AutoStop", "Show failed", e)
             "FAIL: ${e.message}"
         }
     }
 
     private fun isAppHidden(): Boolean {
         return try {
-            val component = ComponentName(ctx, MainActivity::class.java)
-            val state = ctx.packageManager.getComponentEnabledSetting(component)
+            val alias = ComponentName(ctx, "${ctx.packageName}.LauncherAlias")
+            val state = ctx.packageManager.getComponentEnabledSetting(alias)
             state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
                 state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
         } catch (_: Exception) { false }
     }
 
-    private fun sendLauncherBroadcast() {
+    private fun sendPackageChangedBroadcast() {
         try {
-            val launcherPkg = getDefaultLauncherPackage()
             val intent = Intent(Intent.ACTION_PACKAGE_CHANGED)
                 .setData(Uri.parse("package:${ctx.packageName}"))
-            if (launcherPkg != null) intent.setPackage(launcherPkg)
             ctx.sendBroadcast(intent)
-        } catch (_: Exception) {}
-    }
-
-    private fun getDefaultLauncherPackage(): String? {
-        try {
-            val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
-            val resolve = ctx.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
-            resolve?.activityInfo?.packageName?.let { return it }
-        } catch (_: Exception) {}
-        val fallbacks = listOf(
-            "com.oppo.launcher", "com.android.launcher3",
-            "com.google.android.apps.nexuslauncher", "com.miui.home",
-            "com.sec.android.app.launcher", "com.huawei.android.launcher",
-            "com.android.launcher"
-        )
-        for (pkg in fallbacks) {
-            try { ctx.packageManager.getPackageInfo(pkg, 0); return pkg } catch (_: Exception) {}
+            Log.d("AutoStop", "PACKAGE_CHANGED broadcast sent")
+        } catch (e: Exception) {
+            Log.e("AutoStop", "Broadcast failed", e)
         }
-        return null
     }
 
     private fun readBattery(): Int = try {
