@@ -1,18 +1,20 @@
 package com.autostop.remote
 
+import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import rikka.shizuku.Shizuku
 import rikka.shizuku.ShizukuRemoteProcess
 import java.util.concurrent.TimeUnit
 
 object ShizukuHelper {
     const val REQ_CODE = 1001
+    const val SHIZUKU_PKG = "moe.shizuku.privileged.api"
 
     data class ShellResult(val ok: Boolean, val stdout: String, val stderr: String)
 
-    fun isBinderAlive(): Boolean = try {
-        Shizuku.pingBinder()
-    } catch (_: Exception) { false }
+    fun isBinderAlive(): Boolean = try { Shizuku.pingBinder() } catch (_: Exception) { false }
 
     fun isPermissionGranted(): Boolean = try {
         isBinderAlive() && Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
@@ -20,12 +22,46 @@ object ShizukuHelper {
 
     fun isReady(): Boolean = isBinderAlive() && isPermissionGranted()
 
+    fun isShizukuInstalled(ctx: Context): Boolean = try {
+        ctx.packageManager.getPackageInfo(SHIZUKU_PKG, 0)
+        true
+    } catch (_: Exception) { false }
+
     fun requestPermission() {
         if (isPermissionGranted()) return
         try {
             if (!isBinderAlive()) return
             Shizuku.requestPermission(REQ_CODE)
         } catch (_: Exception) {}
+    }
+
+    fun openShizuku(ctx: Context): Boolean {
+        return try {
+            val i = ctx.packageManager.getLaunchIntentForPackage(SHIZUKU_PKG)
+            if (i != null) {
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                ctx.startActivity(i)
+                true
+            } else false
+        } catch (_: Exception) { false }
+    }
+
+    fun openPlayStore(ctx: Context) {
+        try {
+            ctx.startActivity(
+                Intent(Intent.ACTION_VIEW,
+                    Uri.parse("market://details?id=$SHIZUKU_PKG"))
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        } catch (_: Exception) {
+            try {
+                ctx.startActivity(
+                    Intent(Intent.ACTION_VIEW,
+                        Uri.parse("https://play.google.com/store/apps/details?id=$SHIZUKU_PKG"))
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                )
+            } catch (_: Exception) {}
+        }
     }
 
     fun runShell(cmd: String, timeoutSec: Long = 15): ShellResult {

@@ -9,16 +9,16 @@
     android:background="?attr/colorSurface">
 
     <ImageView
-        android:layout_width="96dp"
-        android:layout_height="96dp"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
         android:src="@drawable/autostop_icon"
-        android:layout_marginBottom="16dp"/>
+        android:layout_marginBottom="8dp"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="AutoStop"
-        android:textSize="28sp"
+        android:textSize="24sp"
         android:textStyle="bold"
         android:textColor="?attr/colorOnSurface"/>
 
@@ -26,15 +26,15 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Choose connection mode"
-        android:textSize="14sp"
+        android:textSize="13sp"
         android:textColor="?attr/colorOnSurfaceVariant"
-        android:layout_marginBottom="32dp"/>
+        android:layout_marginBottom="20dp"/>
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardSameNet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
+        android:layout_marginBottom="12dp"
         android:clickable="true"
         android:focusable="true"
         app:cardCornerRadius="16dp"
@@ -44,19 +44,19 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="📶  SameNet"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnSecondaryContainer"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Both phones on the SAME WiFi — no account needed"
-                android:textSize="13sp"
+                android:text="Same WiFi — no account needed"
+                android:textSize="12sp"
                 android:textColor="?attr/colorOnSecondaryContainer"
                 android:layout_marginTop="4dp"/>
         </LinearLayout>
@@ -66,6 +66,7 @@
         android:id="@+id/cardDifNet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_marginBottom="16dp"
         android:clickable="true"
         android:focusable="true"
         app:cardCornerRadius="16dp"
@@ -75,37 +76,76 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:padding="20dp">
+            android:padding="16dp">
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="🌐  DifNet"
-                android:textSize="20sp"
+                android:textSize="18sp"
                 android:textStyle="bold"
                 android:textColor="?attr/colorOnPrimaryContainer"/>
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Different networks — anywhere with internet"
-                android:textSize="13sp"
+                android:text="Anywhere with internet — Google Sign-In"
+                android:textSize="12sp"
                 android:textColor="?attr/colorOnPrimaryContainer"
                 android:layout_marginTop="4dp"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Requires Google Sign-In"
-                android:textSize="11sp"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:alpha="0.75"
-                android:layout_marginTop="6dp"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btnHideApp"
-        android:layout_width="wrap_content"
+    <!-- ===== Status Card ===== -->
+    <com.google.android.material.card.MaterialCardView
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="32dp"
-        style="@style/Widget.Material3.Button.TextButton"
-        android:text="Hide from launcher"/>
+        app:cardCornerRadius="12dp"
+        app:cardElevation="1dp">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:padding="16dp"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/tvStatusIcon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="✅"
+                android:textSize="28sp"
+                android:layout_marginEnd="12dp"/>
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+                <TextView
+                    android:id="@+id/tvStatusTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Ready to hide"
+                    android:textSize="15sp"
+                    android:textStyle="bold"
+                    android:textColor="?attr/colorOnSurface"/>
+                <TextView
+                    android:id="@+id/tvStatusDesc"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="App will disappear from launcher"
+                    android:textSize="12sp"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:layout_marginTop="2dp"/>
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- ===== Dynamic Action Button ===== -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAction"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:text="Hide from launcher"
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:cornerRadius="16dp"/>
 </LinearLayout>
