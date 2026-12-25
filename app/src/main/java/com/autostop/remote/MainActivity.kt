@@ -6,8 +6,9 @@ import android.content.pm.PackageManager
 import android.content.res.ColorStateList
 import android.net.Uri
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
-import android.view.View
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -34,13 +35,35 @@ class MainActivity : AppCompatActivity() {
     private lateinit var tvStatusTitle: TextView
     private lateinit var tvStatusDesc: TextView
     private lateinit var btnAction: MaterialButton
+    private val handler = Handler(Looper.getMainLooper())
 
     private val aliasName: String get() = "${packageName}.LauncherAlias"
 
-    private val shizukuPermListener = Shizuku.OnRequestPermissionResultListener { code, _ ->
-        if (code == ShizukuHelper.REQ_CODE) {
-            Log.d("AutoStop", "Shizuku permission result received")
-            refreshUi()
+    private val shizukuPermListener = Shizuku.OnRequestPermissionResultListener { code, grantResult ->
+        Log.d("AutoStop", "Shizuku callback: code=$code grantResult=$grantResult")
+        if (code != ShizukuHelper.REQ_CODE) return@OnRequestPermissionResultListener
+
+        handler.post {
+            val cbGranted = grantResult == PackageManager.PERMISSION_GRANTED
+            Log.d("AutoStop", "callback granted=$cbGranted checkNow=${ShizukuHelper.isPermissionGranted()}")
+
+            // Shizuku state sync delay — check after 300ms
+            handler.postDelayed({
+                val grantedNow = ShizukuHelper.isPermissionGranted()
+                Log.d("AutoStop", "post-300ms check=$grantedNow")
+
+                if (grantedNow) {
+                    Toast.makeText(this@MainActivity, "✓ Shizuku permission granted", Toast.LENGTH_SHORT).show()
+                    refreshUi()
+                } else if (cbGranted) {
+                    // Callback says granted, check says no — sync delay, retry
+                    Log.w("AutoStop", "Callback granted but check false — retrying")
+                    retryPermissionCheck(4)
+                } else {
+                    Toast.makeText(this@MainActivity, "Permission denied", Toast.LENGTH_SHORT).show()
+                    refreshUi()
+                }
+            }, 300)
         }
     }
 
@@ -63,19 +86,59 @@ class MainActivity : AppCompatActivity() {
         btnAction = findViewById(R.id.btnAction)
 
         btnAction.setOnClickListener { handleAction() }
-
         refreshUi()
     }
 
     override fun onResume() {
         super.onResume()
-        try { Shizuku.addRequestPermissionResultListener(shizukuPermListener) } catch (_: Exception) {}
+        try {
+            Shizuku.addRequestPermissionResultListener(shizukuPermListener)
+        } catch (e: Exception) {
+            Log.e("AutoStop", "addListener failed", e)
+        }
         refreshUi()
     }
 
     override fun onPause() {
         super.onPause()
-        try { Shizuku.removeRequestPermissionResultListener(shizukuPermListener) } catch (_: Exception) {}
+        try {
+            Shizuku.removeRequestPermissionResultListener(shizukuPermListener)
+        } catch (_: Exception) {}
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        handler.removeCallbacksAndMessages(null)
+    }
+
+    private fun retryPermissionCheck(attemptsLeft: Int) {
+        if (attemptsLeft <= 0) {
+            Log.w("AutoStop", "Permission check still false after retries")
+            refreshUi()
+            return
+        }
+        handler.postDelayed({
+            val granted = ShizukuHelper.isPermissionGranted()
+            Log.d("AutoStop", "retry($attemptsLeft): granted=$granted")
+            if (granted) {
+                Toast.makeText(this, "✓ Shizuku permission granted", Toast.LENGTH_SHORT).show()
+                refreshUi()
+            } else {
+                retryPermissionCheck(attemptsLeft - 1)
+            }
+        }, 500)
+    }
+
+    private fun schedulePermissionPoll(remaining: Int) {
+        if (remaining <= 0) return
+        handler.postDelayed({
+            if (ShizukuHelper.isPermissionGranted()) {
+                Log.d("AutoStop", "poll: permission granted")
+                refreshUi()   // silent — callback may have already toasted
+            } else {
+                schedulePermissionPoll(remaining - 1)
+            }
+        }, 500)
     }
 
     private fun computeState(): UiState {
@@ -133,7 +196,7 @@ class MainActivity : AppCompatActivity() {
             UiState.SHOW_ANYWAY -> {
                 tvStatusIcon.text = "👻"
                 tvStatusTitle.text = "App is hidden"
-                tvStatusDesc.text = "Shizuku not ready — icon will be restored, but launcher cache may need manual refresh"
+                tvStatusDesc.text = "Shizuku not ready — icon restored but launcher cache may need manual refresh"
                 btnAction.text = "Show in launcher (no force-stop)"
                 btnAction.backgroundTintList = ColorStateList.valueOf(warningColor)
             }
@@ -148,8 +211,15 @@ class MainActivity : AppCompatActivity() {
                     Toast.makeText(this, "Could not open Shizuku", Toast.LENGTH_SHORT).show()
             }
             UiState.NEED_SHIZUKU_PERMISSION -> {
+                // Race check — maybe already granted
+                if (ShizukuHelper.isPermissionGranted()) {
+                    refreshUi()
+                    return
+                }
                 ShizukuHelper.requestPermission()
-                Toast.makeText(this, "Approve the Shizuku dialog", Toast.LENGTH_SHORT).show()
+                // NO toast here — dialog is self-explanatory.
+                // Fallback: poll every 500ms for 8s if callback doesn't fire
+                schedulePermissionPoll(16)
             }
             UiState.READY_HIDE -> doHide(forceStop = true)
             UiState.READY_SHOW -> doShow(forceStop = true)
@@ -172,11 +242,14 @@ class MainActivity : AppCompatActivity() {
     private fun doShow(forceStop: Boolean) {
         try {
             enableLauncherAlias()
-            if (forceStop) forceStopLauncher()
-            else try {
-                sendBroadcast(Intent(Intent.ACTION_PACKAGE_CHANGED)
-                    .setData(Uri.parse("package:$packageName")))
-            } catch (_: Exception) {}
+            if (forceStop) {
+                forceStopLauncher()
+            } else {
+                try {
+                    sendBroadcast(Intent(Intent.ACTION_PACKAGE_CHANGED)
+                        .setData(Uri.parse("package:$packageName")))
+                } catch (_: Exception) {}
+            }
             goHome()
             Toast.makeText(this, "Launcher icon restored", Toast.LENGTH_SHORT).show()
             refreshUi()
@@ -214,32 +287,27 @@ class MainActivity : AppCompatActivity() {
         val launcherPkg = getDefaultLauncherPackage() ?: return
         Log.d("AutoStop", "Force-stopping launcher: $launcherPkg")
         val r = ShizukuHelper.runShell("am force-stop $launcherPkg", 10)
-        Log.d("AutoStop", "force-stop result: ok=${r.ok} out=${r.stdout} err=${r.stderr}")
+        Log.d("AutoStop", "force-stop: ok=${r.ok} err=${r.stderr}")
     }
 
     private fun getDefaultLauncherPackage(): String? {
-        // Primary: resolve default home intent
         try {
             val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
             val resolve = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
             resolve?.activityInfo?.packageName?.let { return it }
         } catch (_: Exception) {}
 
-        // Fallback list for common OEM launchers
         val fallbacks = listOf(
-            "com.oppo.launcher",          // ColorOS / Realme
-            "com.android.launcher3",      // AOSP
-            "com.google.android.apps.nexuslauncher", // Pixel
-            "com.miui.home",              // MIUI
-            "com.sec.android.app.launcher", // Samsung
-            "com.huawei.android.launcher",  // Huawei
-            "com.android.launcher"          // Legacy
+            "com.oppo.launcher",
+            "com.android.launcher3",
+            "com.google.android.apps.nexuslauncher",
+            "com.miui.home",
+            "com.sec.android.app.launcher",
+            "com.huawei.android.launcher",
+            "com.android.launcher"
         )
         for (pkg in fallbacks) {
-            try {
-                packageManager.getPackageInfo(pkg, 0)
-                return pkg
-            } catch (_: Exception) {}
+            try { packageManager.getPackageInfo(pkg, 0); return pkg } catch (_: Exception) {}
         }
         return null
     }
