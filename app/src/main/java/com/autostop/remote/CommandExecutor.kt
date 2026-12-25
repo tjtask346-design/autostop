@@ -78,46 +78,30 @@ class CommandExecutor(private val ctx: Context) {
     // ════════════════════════════════════════════════════════════════
     fun executeHideApp(): String {
         return try {
-            val component = ComponentName(ctx, MainActivity::class.java)
+            val alias = ComponentName(ctx, "${ctx.packageName}.LauncherAlias")
             ctx.packageManager.setComponentEnabledSetting(
-                component,
+                alias,
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
+                0
             )
-            Log.d("AutoStop", "MainActivity DISABLED — app hidden")
-            sendLauncherBroadcast()
-            if (ShizukuHelper.isReady()) {
-                getDefaultLauncherPackage()?.let { launcherPkg ->
-                    Log.d("AutoStop", "Force-stopping launcher: $launcherPkg")
-                    ShizukuHelper.runShell("am force-stop $launcherPkg", 10)
-                }
-            }
+            sendPackageChangedBroadcast()
             "OK: app hidden from launcher"
         } catch (e: Exception) {
-            Log.e("AutoStop", "Hide failed", e)
             "FAIL: ${e.message}"
         }
     }
 
     fun executeShowApp(): String {
         return try {
-            val component = ComponentName(ctx, MainActivity::class.java)
+            val alias = ComponentName(ctx, "${ctx.packageName}.LauncherAlias")
             ctx.packageManager.setComponentEnabledSetting(
-                component,
+                alias,
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
+                0
             )
-            Log.d("AutoStop", "MainActivity ENABLED — app shown")
-            sendLauncherBroadcast()
-            if (ShizukuHelper.isReady()) {
-                getDefaultLauncherPackage()?.let { launcherPkg ->
-                    Log.d("AutoStop", "Force-stopping launcher: $launcherPkg")
-                    ShizukuHelper.runShell("am force-stop $launcherPkg", 10)
-                }
-            }
+            sendPackageChangedBroadcast()
             "OK: app shown in launcher"
         } catch (e: Exception) {
-            Log.e("AutoStop", "Show failed", e)
             "FAIL: ${e.message}"
         }
     }
