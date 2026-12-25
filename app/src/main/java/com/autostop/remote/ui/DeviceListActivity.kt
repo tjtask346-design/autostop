@@ -17,6 +17,8 @@ import com.autostop.remote.data.PairingDoc
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 
 class DeviceListActivity : AppCompatActivity() {
@@ -24,6 +26,7 @@ class DeviceListActivity : AppCompatActivity() {
     private lateinit var cmdRepo: CommandRepository
     private lateinit var container: LinearLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
+    private var pairingsListener: ListenerRegistration? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -33,32 +36,59 @@ class DeviceListActivity : AppCompatActivity() {
         cmdRepo = CommandRepository()
         container = findViewById(R.id.deviceContainer)
         swipeRefresh = findViewById(R.id.swipeRefresh)
-        swipeRefresh.setOnRefreshListener { loadDevices() }
+        swipeRefresh.setOnRefreshListener { loadDevicesOnce() }
 
         findViewById<MaterialButton>(R.id.btnPair).setOnClickListener {
             startActivity(Intent(this, PairingActivity::class.java))
         }
     }
 
-    override fun onResume() { super.onResume(); loadDevices() }
+    override fun onStart() {
+        super.onStart()
+        startPairingsListener()
+    }
 
-    private fun loadDevices() {
+    override fun onStop() {
+        super.onStop()
+        pairingsListener?.remove()
+        pairingsListener = null
+    }
+
+    private fun startPairingsListener() {
+        val uid = repo.uid
+        if (uid.isEmpty()) return
+        pairingsListener?.remove()
+        pairingsListener = FirebaseFirestore.getInstance().collection("pairings")
+            .whereEqualTo("controllerUid", uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) return@addSnapshotListener
+                val list = snapshot.toObjects(PairingDoc::class.java)
+                    .filter { it.status == "APPROVED" || it.status == "PENDING" }
+                renderDevices(list)
+            }
+    }
+
+    private fun loadDevicesOnce() {
         swipeRefresh.isRefreshing = true
         lifecycleScope.launch {
             val r = repo.getControllerPairings()
             swipeRefresh.isRefreshing = false
-            container.removeAllViews()
             if (r.isFailure) {
-                addError("Failed: ${r.exceptionOrNull()?.message}")
-                return@launch
+                renderDevices(emptyList(), error = "Failed: ${r.exceptionOrNull()?.message}")
+            } else {
+                renderDevices(r.getOrDefault(emptyList()))
             }
-            val list = r.getOrDefault(emptyList())
-            if (list.isEmpty()) {
-                addError("No paired devices. Tap 'Pair' to add one.")
-                return@launch
-            }
-            list.forEach { addDeviceCard(it) }
         }
+    }
+
+    private fun renderDevices(list: List<PairingDoc>, error: String? = null) {
+        container.removeAllViews()
+        if (error != null) { addError(error); return }
+        if (list.isEmpty()) {
+            addError("No paired devices. Tap 'Pair' to add one.")
+            return
+        }
+        list.forEach { addDeviceCard(it) }
     }
 
     private fun addError(text: String) {
@@ -80,31 +110,27 @@ class DeviceListActivity : AppCompatActivity() {
             orientation = LinearLayout.VERTICAL; setPadding(28, 28, 28, 28)
         }
 
-        val name = TextView(this).apply {
+        inner.addView(TextView(this).apply {
             text = pairing.targetDeviceName.ifEmpty { "Unknown Device" }
             textSize = 18f; setTypeface(typeface, Typeface.BOLD)
-        }
-        val emailTv = TextView(this).apply {
+        })
+        inner.addView(TextView(this).apply {
             text = pairing.targetEmail.ifEmpty { pairing.targetUid.take(12) }
             textSize = 12f; alpha = 0.7f
-        }
-
-        inner.addView(name)
-        inner.addView(emailTv)
+        })
 
         if (pairing.status != "APPROVED") {
-            val wait = TextView(this).apply {
+            inner.addView(TextView(this).apply {
                 text = "⏳ Waiting for target to approve..."
                 textSize = 13f
                 setPadding(0, 12, 0, 0)
-            }
-            inner.addView(wait)
+            })
             card.addView(inner)
             container.addView(card)
             return
         }
 
-        val statusTv = TextView(this).apply {
+        inner.addView(TextView(this).apply {
             val bat = if (pairing.targetBattery > 0) "${pairing.targetBattery}%" else "?"
             val age = if (pairing.targetLastSeen > 0) {
                 val sec = (System.currentTimeMillis() - pairing.targetLastSeen) / 1000
@@ -116,18 +142,14 @@ class DeviceListActivity : AppCompatActivity() {
             } else "never"
             text = "Battery: $bat · Last seen: $age"
             textSize = 12f; alpha = 0.7f; setPadding(0, 6, 0, 0)
-        }
-        inner.addView(statusTv)
+        })
 
-        // BIG RED "Close" button
-        val btnClose = MaterialButton(this).apply {
+        inner.addView(MaterialButton(this).apply {
             text = "Close"
             textSize = 18f
             setOnClickListener { sendOff(pairing) }
-        }
-        inner.addView(btnClose)
+        })
 
-        // Small row: Lock, Exit App, Clear Recents, Status
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL; setPadding(0, 12, 0, 0)
         }

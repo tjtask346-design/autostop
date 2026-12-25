@@ -96,7 +96,7 @@
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Your Pairing Code"
+                        android:text="Your Pairing Code (tap to copy)"
                         android:textSize="12sp"
                         android:textColor="?attr/colorOnPrimaryContainer"/>
                     <TextView
@@ -108,21 +108,37 @@
                         android:textStyle="bold"
                         android:fontFamily="monospace"
                         android:textColor="?attr/colorOnPrimaryContainer"
-                        android:layout_marginTop="4dp"/>
+                        android:layout_marginTop="4dp"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:background="?attr/selectableItemBackground"
+                        android:padding="8dp"/>
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Share with Admin · valid 5 min"
+                        android:text="Share with Admin · valid 15 min"
                         android:textSize="11sp"
                         android:textColor="?attr/colorOnPrimaryContainer"
                         android:alpha="0.75"/>
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/btnRefreshCode"
+                    <LinearLayout
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:text="Refresh Code"
-                        style="@style/Widget.Material3.Button.TonalButton"/>
+                        android:orientation="horizontal"
+                        android:layout_marginTop="8dp">
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnShowQR"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="QR CODE"
+                            style="@style/Widget.Material3.Button.TonalButton"/>
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/btnRefreshCode"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:text="Refresh"
+                            style="@style/Widget.Material3.Button.TonalButton"/>
+                    </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

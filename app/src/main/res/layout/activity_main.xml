@@ -100,4 +100,12 @@
                 android:layout_marginTop="6dp"/>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnHideApp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="32dp"
+        style="@style/Widget.Material3.Button.TextButton"
+        android:text="Hide from launcher"/>
 </LinearLayout>

@@ -2,12 +2,12 @@ package com.autostop.remote.ui
 
 import android.Manifest
 import android.app.admin.DevicePolicyManager
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.core.content.ContextCompat
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -15,13 +15,16 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
-import android.view.View
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+import com.autostop.remote.QRCodeHelper
 import com.autostop.remote.R
 import com.autostop.remote.admin.AdminReceiver
 import com.autostop.remote.data.DeviceRepository
@@ -29,6 +32,9 @@ import com.autostop.remote.data.PairingDoc
 import com.autostop.remote.service.FirebaseCommandListenerService
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.card.MaterialCardView
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
 
 class DifNetVictimActivity : AppCompatActivity() {
@@ -41,6 +47,7 @@ class DifNetVictimActivity : AppCompatActivity() {
     private lateinit var containerApproved: LinearLayout
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private var currentCode = ""
+    private var pairingsListener: ListenerRegistration? = null
 
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -69,6 +76,41 @@ class DifNetVictimActivity : AppCompatActivity() {
         }
 
         lifecycleScope.launch { try { repo.registerDevice() } catch (_: Exception) {} }
+
+        // Copy-on-tap for pairing code
+        tvPairingCode.setOnClickListener {
+            if (currentCode.isNotEmpty()) {
+                val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                cm.setPrimaryClip(ClipData.newPlainText("Pairing Code", currentCode))
+                Toast.makeText(this, "Copied: $currentCode", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(this, "Code not ready yet", Toast.LENGTH_SHORT).show()
+            }
+        }
+
+        // QR CODE button
+        findViewById<MaterialButton>(R.id.btnShowQR).setOnClickListener {
+            if (currentCode.isEmpty()) {
+                Toast.makeText(this, "Generate a code first", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val bmp = QRCodeHelper.generate(currentCode)
+            if (bmp == null) {
+                Toast.makeText(this, "QR generation failed", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            val iv = ImageView(this).apply {
+                setImageBitmap(bmp)
+                setPadding(48, 48, 48, 48)
+                adjustViewBounds = true
+            }
+            MaterialAlertDialogBuilder(this)
+                .setTitle("Pairing QR — $currentCode")
+                .setMessage("Admin can scan this QR to pair")
+                .setView(iv)
+                .setPositiveButton("Close", null)
+                .show()
+        }
 
         findViewById<MaterialButton>(R.id.btnStartListener).setOnClickListener {
             getSharedPreferences("autostop", Context.MODE_PRIVATE)
@@ -110,10 +152,53 @@ class DifNetVictimActivity : AppCompatActivity() {
         generateCode()
     }
 
+    override fun onStart() {
+        super.onStart()
+        startPairingsListener()
+    }
+
+    override fun onStop() {
+        super.onStop()
+        pairingsListener?.remove()
+        pairingsListener = null
+    }
+
     override fun onResume() {
         super.onResume()
         updateListenerStatus()
-        loadData()
+    }
+
+    private fun startPairingsListener() {
+        val uid = repo.uid
+        if (uid.isEmpty()) return
+        pairingsListener?.remove()
+        pairingsListener = FirebaseFirestore.getInstance().collection("pairings")
+            .whereEqualTo("targetUid", uid)
+            .addSnapshotListener { snapshot, error ->
+                if (error != null || snapshot == null) return@addSnapshotListener
+                val list = snapshot.toObjects(PairingDoc::class.java)
+                val pending = list.filter { it.status == "PENDING" }
+                val approved = list.filter { it.status == "APPROVED" }
+                renderPairings(pending, approved)
+
+                if (approved.isNotEmpty()) {
+                    getSharedPreferences("autostop", Context.MODE_PRIVATE)
+                        .edit().putBoolean("difnet_listener", true).apply()
+                    if (!FirebaseCommandListenerService.isRunning) {
+                        val i = Intent(this, FirebaseCommandListenerService::class.java)
+                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+                    }
+                }
+            }
+    }
+
+    private fun renderPairings(pending: List<PairingDoc>, approved: List<PairingDoc>) {
+        containerPending.removeAllViews()
+        containerApproved.removeAllViews()
+        if (pending.isEmpty()) containerPending.addView(emptyHint("No pending requests"))
+        else pending.forEach { addPendingCard(it) }
+        if (approved.isEmpty()) containerApproved.addView(emptyHint("No paired controllers"))
+        else approved.forEach { addApprovedCard(it) }
     }
 
     private fun updateListenerStatus() {
@@ -142,27 +227,7 @@ class DifNetVictimActivity : AppCompatActivity() {
             try {
                 val rp = repo.getPendingPairings()
                 val ra = repo.getTargetPairings()
-                containerPending.removeAllViews()
-                containerApproved.removeAllViews()
-
-                val pendingList = rp.getOrDefault(emptyList())
-                val approvedList = ra.getOrDefault(emptyList())
-
-                if (pendingList.isEmpty()) containerPending.addView(emptyHint("No pending requests"))
-                else pendingList.forEach { addPendingCard(it) }
-
-                if (approvedList.isEmpty()) containerApproved.addView(emptyHint("No paired controllers"))
-                else approvedList.forEach { addApprovedCard(it) }
-
-                // Auto-start listener if there are approved pairings (R-Bug 2)
-                if (approvedList.isNotEmpty()) {
-                    getSharedPreferences("autostop", Context.MODE_PRIVATE)
-                        .edit().putBoolean("difnet_listener", true).apply()
-                    if (!FirebaseCommandListenerService.isRunning) {
-                        val i = Intent(this@DifNetVictimActivity, FirebaseCommandListenerService::class.java)
-                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
-                    }
-                }
+                renderPairings(rp.getOrDefault(emptyList()), ra.getOrDefault(emptyList()))
             } finally {
                 swipeRefresh.isRefreshing = false
             }
@@ -195,17 +260,13 @@ class DifNetVictimActivity : AppCompatActivity() {
         row.addView(MaterialButton(this).apply {
             text = "Approve"
             setOnClickListener {
-                lifecycleScope.launch {
-                    repo.approvePairing(pairing.pairingId); loadData()
-                }
+                lifecycleScope.launch { repo.approvePairing(pairing.pairingId) }
             }
         })
         row.addView(MaterialButton(this).apply {
             text = "Reject"
             setOnClickListener {
-                lifecycleScope.launch {
-                    repo.revokePairing(pairing.pairingId); loadData()
-                }
+                lifecycleScope.launch { repo.revokePairing(pairing.pairingId) }
             }
         })
         inner.addView(row)
@@ -231,9 +292,7 @@ class DifNetVictimActivity : AppCompatActivity() {
         inner.addView(MaterialButton(this).apply {
             text = "Revoke Access"
             setOnClickListener {
-                lifecycleScope.launch {
-                    repo.revokePairing(pairing.pairingId); loadData()
-                }
+                lifecycleScope.launch { repo.revokePairing(pairing.pairingId) }
             }
         })
         card.addView(inner)
