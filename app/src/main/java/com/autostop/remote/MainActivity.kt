@@ -26,8 +26,11 @@ class MainActivity : AppCompatActivity() {
 
         findViewById<MaterialCardView>(R.id.cardDifNet).setOnClickListener {
             val auth = FirebaseAuthManager(this)
-            if (auth.isSignedIn) startActivity(Intent(this, DifNetModeActivity::class.java))
-            else startActivity(Intent(this, LoginActivity::class.java))
+            if (auth.isSignedIn) {
+                startActivity(Intent(this, DifNetModeActivity::class.java))
+            } else {
+                startActivity(Intent(this, LoginActivity::class.java))
+            }
         }
 
         btnHideApp = findViewById(R.id.btnHideApp)
@@ -35,11 +38,15 @@ class MainActivity : AppCompatActivity() {
         btnHideApp.setOnClickListener { toggleLauncherVisibility() }
     }
 
-    private fun isLauncherHidden(): Boolean = try {
-        val alias = ComponentName(this, aliasName)
-        packageManager.getComponentEnabledSetting(alias)
-            == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
-    } catch (_: Exception) { false }
+    private fun isLauncherHidden(): Boolean {
+        return try {
+            val alias = ComponentName(this, aliasName)
+            val state = packageManager.getComponentEnabledSetting(alias)
+            state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED
+        } catch (_: Exception) {
+            false
+        }
+    }
 
     private fun updateButtonState() {
         btnHideApp.text = if (isLauncherHidden()) "Show in launcher" else "Hide from launcher"
@@ -61,9 +68,11 @@ class MainActivity : AppCompatActivity() {
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
                     PackageManager.DONT_KILL_APP
                 )
-                Toast.makeText(this,
+                Toast.makeText(
+                    this,
                     "Hidden from launcher.\nRestore: Settings → App → AutoStop → Open",
-                    Toast.LENGTH_LONG).show()
+                    Toast.LENGTH_LONG
+                ).show()
             }
             updateButtonState()
         } catch (e: Exception) {
