@@ -1,8 +1,13 @@
 package com.autostop.remote.ui
 
+import android.Manifest
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
@@ -37,6 +42,10 @@ class DifNetVictimActivity : AppCompatActivity() {
     private lateinit var swipeRefresh: SwipeRefreshLayout
     private var currentCode = ""
 
+    private val notifPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_difnet_victim)
@@ -53,15 +62,25 @@ class DifNetVictimActivity : AppCompatActivity() {
         tvEmail.text = repo.email
         tvDeviceName.text = "${Build.MANUFACTURER} ${Build.MODEL}"
 
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+
         lifecycleScope.launch { try { repo.registerDevice() } catch (_: Exception) {} }
 
         findViewById<MaterialButton>(R.id.btnStartListener).setOnClickListener {
+            getSharedPreferences("autostop", Context.MODE_PRIVATE)
+                .edit().putBoolean("difnet_listener", true).apply()
             val i = Intent(this, FirebaseCommandListenerService::class.java)
             if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
             Toast.makeText(this, "Listener starting...", Toast.LENGTH_SHORT).show()
             Handler(Looper.getMainLooper()).postDelayed({ updateListenerStatus() }, 1000)
         }
         findViewById<MaterialButton>(R.id.btnStopListener).setOnClickListener {
+            getSharedPreferences("autostop", Context.MODE_PRIVATE)
+                .edit().putBoolean("difnet_listener", false).apply()
             stopService(Intent(this, FirebaseCommandListenerService::class.java))
             Toast.makeText(this, "Listener stopped", Toast.LENGTH_SHORT).show()
             updateListenerStatus()
@@ -134,6 +153,16 @@ class DifNetVictimActivity : AppCompatActivity() {
 
                 if (approvedList.isEmpty()) containerApproved.addView(emptyHint("No paired controllers"))
                 else approvedList.forEach { addApprovedCard(it) }
+
+                // Auto-start listener if there are approved pairings (R-Bug 2)
+                if (approvedList.isNotEmpty()) {
+                    getSharedPreferences("autostop", Context.MODE_PRIVATE)
+                        .edit().putBoolean("difnet_listener", true).apply()
+                    if (!FirebaseCommandListenerService.isRunning) {
+                        val i = Intent(this@DifNetVictimActivity, FirebaseCommandListenerService::class.java)
+                        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+                    }
+                }
             } finally {
                 swipeRefresh.isRefreshing = false
             }

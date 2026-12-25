@@ -51,7 +51,7 @@ class CommandRepository {
             commandType = commandType,
             status = CommandStatus.PENDING,
             createdAt = now,
-            expiresAt = now + 30_000L
+            expiresAt = now + 300_000L   // 5 min — offline victim-এর জন্য
         )
         firestore.collection("commands").document(commandId).set(doc).await()
         Result.success(commandId)

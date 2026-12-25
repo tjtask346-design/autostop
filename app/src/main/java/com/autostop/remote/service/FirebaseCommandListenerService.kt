@@ -48,8 +48,6 @@ class FirebaseCommandListenerService : Service() {
     override fun onCreate() {
         super.onCreate()
         isRunning = true
-        getSharedPreferences("autostop", android.content.Context.MODE_PRIVATE)
-            .edit().putBoolean("difnet_listener", true).apply()
         createChannel()
         startForegroundCompat()
         startListening()
@@ -63,7 +61,6 @@ class FirebaseCommandListenerService : Service() {
         try {
             if (Build.VERSION.SDK_INT >= 34) {
                 ServiceCompat.startForeground(this, NOTIF_ID, n,
-                    ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC or
                     ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE)
             } else {
                 startForeground(NOTIF_ID, n)
@@ -95,10 +92,9 @@ class FirebaseCommandListenerService : Service() {
             } catch (_: Exception) {}
         }
 
-        // NOTE: removing orderBy avoids needing a Firestore composite index.
-        // We filter PENDING + sort by createdAt client-side instead.
         val query = FirebaseFirestore.getInstance().collection("commands")
             .whereEqualTo("targetUid", uid)
+            .whereEqualTo("status", CommandStatus.PENDING)
             .limit(50)
 
         listenerReg = query.addSnapshotListener { snapshot, error ->
@@ -113,7 +109,6 @@ class FirebaseCommandListenerService : Service() {
             if (snapshot == null) return@addSnapshotListener
             val pending = snapshot.documents
                 .mapNotNull { it.toObject(CommandDoc::class.java) }
-                .filter { it.status == CommandStatus.PENDING }
                 .sortedBy { it.createdAt }
             for (cmd in pending) {
                 if (cmd.commandId in processedCommands) continue
@@ -190,8 +185,6 @@ class FirebaseCommandListenerService : Service() {
 
     override fun onDestroy() {
         isRunning = false
-        getSharedPreferences("autostop", android.content.Context.MODE_PRIVATE)
-            .edit().putBoolean("difnet_listener", false).apply()
         listenerReg?.remove(); listenerReg = null
         heartbeatJob?.cancel(); scope.cancel()
         super.onDestroy()
