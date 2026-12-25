@@ -32,27 +32,17 @@ class DeviceListActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_device_list)
 
-        repo = DeviceRepository(this)
-        cmdRepo = CommandRepository()
+        repo = DeviceRepository(this); cmdRepo = CommandRepository()
         container = findViewById(R.id.deviceContainer)
         swipeRefresh = findViewById(R.id.swipeRefresh)
         swipeRefresh.setOnRefreshListener { loadDevicesOnce() }
-
         findViewById<MaterialButton>(R.id.btnPair).setOnClickListener {
             startActivity(Intent(this, PairingActivity::class.java))
         }
     }
 
-    override fun onStart() {
-        super.onStart()
-        startPairingsListener()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        pairingsListener?.remove()
-        pairingsListener = null
-    }
+    override fun onStart() { super.onStart(); startPairingsListener() }
+    override fun onStop() { super.onStop(); pairingsListener?.remove(); pairingsListener = null }
 
     private fun startPairingsListener() {
         val uid = repo.uid
@@ -73,29 +63,22 @@ class DeviceListActivity : AppCompatActivity() {
         lifecycleScope.launch {
             val r = repo.getControllerPairings()
             swipeRefresh.isRefreshing = false
-            if (r.isFailure) {
-                renderDevices(emptyList(), error = "Failed: ${r.exceptionOrNull()?.message}")
-            } else {
-                renderDevices(r.getOrDefault(emptyList()))
-            }
+            if (r.isFailure) renderDevices(emptyList(), "Failed: ${r.exceptionOrNull()?.message}")
+            else renderDevices(r.getOrDefault(emptyList()))
         }
     }
 
     private fun renderDevices(list: List<PairingDoc>, error: String? = null) {
         container.removeAllViews()
         if (error != null) { addError(error); return }
-        if (list.isEmpty()) {
-            addError("No paired devices. Tap 'Pair' to add one.")
-            return
-        }
+        if (list.isEmpty()) { addError("No paired devices. Tap 'Pair' to add one."); return }
         list.forEach { addDeviceCard(it) }
     }
 
     private fun addError(text: String) {
-        val tv = TextView(this).apply {
+        container.addView(TextView(this).apply {
             this.text = text; setPadding(32, 32, 32, 32); alpha = 0.7f
-        }
-        container.addView(tv)
+        })
     }
 
     private fun addDeviceCard(pairing: PairingDoc) {
@@ -122,12 +105,9 @@ class DeviceListActivity : AppCompatActivity() {
         if (pairing.status != "APPROVED") {
             inner.addView(TextView(this).apply {
                 text = "⏳ Waiting for target to approve..."
-                textSize = 13f
-                setPadding(0, 12, 0, 0)
+                textSize = 13f; setPadding(0, 12, 0, 0)
             })
-            card.addView(inner)
-            container.addView(card)
-            return
+            card.addView(inner); container.addView(card); return
         }
 
         inner.addView(TextView(this).apply {
@@ -145,8 +125,7 @@ class DeviceListActivity : AppCompatActivity() {
         })
 
         inner.addView(MaterialButton(this).apply {
-            text = "Close"
-            textSize = 18f
+            text = "Close"; textSize = 18f
             setOnClickListener { sendOff(pairing) }
         })
 
@@ -154,25 +133,20 @@ class DeviceListActivity : AppCompatActivity() {
             orientation = LinearLayout.HORIZONTAL; setPadding(0, 12, 0, 0)
         }
         row.addView(MaterialButton(this).apply {
-            text = "Lock"
-            setOnClickListener { doSend(pairing, CommandTypes.LOCK_SCREEN) }
+            text = "Lock"; setOnClickListener { doSend(pairing, CommandTypes.LOCK_SCREEN) }
         })
         row.addView(MaterialButton(this).apply {
-            text = "Exit"
-            setOnClickListener { doSend(pairing, CommandTypes.EXIT_CURRENT_APP) }
+            text = "Exit"; setOnClickListener { doSend(pairing, CommandTypes.EXIT_CURRENT_APP) }
         })
         row.addView(MaterialButton(this).apply {
-            text = "Recents"
-            setOnClickListener { doSend(pairing, CommandTypes.CLEAR_RECENTS) }
+            text = "Recents"; setOnClickListener { doSend(pairing, CommandTypes.CLEAR_RECENTS) }
         })
         row.addView(MaterialButton(this).apply {
-            text = "Status"
-            setOnClickListener { doSend(pairing, CommandTypes.GET_DEVICE_STATUS) }
+            text = "Status"; setOnClickListener { doSend(pairing, CommandTypes.GET_DEVICE_STATUS) }
         })
         inner.addView(row)
 
-        card.addView(inner)
-        container.addView(card)
+        card.addView(inner); container.addView(card)
     }
 
     private fun sendOff(pairing: PairingDoc) {
@@ -187,8 +161,7 @@ class DeviceListActivity : AppCompatActivity() {
                         Toast.LENGTH_SHORT).show()
                 }
             }
-            .setNegativeButton("Cancel", null)
-            .show()
+            .setNegativeButton("Cancel", null).show()
     }
 
     private fun doSend(pairing: PairingDoc, type: String) {

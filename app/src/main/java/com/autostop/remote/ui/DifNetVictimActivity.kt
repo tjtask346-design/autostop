@@ -77,32 +77,26 @@ class DifNetVictimActivity : AppCompatActivity() {
 
         lifecycleScope.launch { try { repo.registerDevice() } catch (_: Exception) {} }
 
-        // Copy-on-tap for pairing code
+        // Copy pairing code on tap
         tvPairingCode.setOnClickListener {
             if (currentCode.isNotEmpty()) {
                 val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                 cm.setPrimaryClip(ClipData.newPlainText("Pairing Code", currentCode))
                 Toast.makeText(this, "Copied: $currentCode", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(this, "Code not ready yet", Toast.LENGTH_SHORT).show()
-            }
+            } else Toast.makeText(this, "Code not ready", Toast.LENGTH_SHORT).show()
         }
 
-        // QR CODE button
         findViewById<MaterialButton>(R.id.btnShowQR).setOnClickListener {
             if (currentCode.isEmpty()) {
                 Toast.makeText(this, "Generate a code first", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            val bmp = QRCodeHelper.generate(currentCode)
-            if (bmp == null) {
+            val bmp = QRCodeHelper.generate(currentCode) ?: run {
                 Toast.makeText(this, "QR generation failed", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
             val iv = ImageView(this).apply {
-                setImageBitmap(bmp)
-                setPadding(48, 48, 48, 48)
-                adjustViewBounds = true
+                setImageBitmap(bmp); setPadding(48, 48, 48, 48); adjustViewBounds = true
             }
             MaterialAlertDialogBuilder(this)
                 .setTitle("Pairing QR — $currentCode")
@@ -148,25 +142,12 @@ class DifNetVictimActivity : AppCompatActivity() {
         }
 
         swipeRefresh.setOnRefreshListener { loadData() }
-
         generateCode()
     }
 
-    override fun onStart() {
-        super.onStart()
-        startPairingsListener()
-    }
-
-    override fun onStop() {
-        super.onStop()
-        pairingsListener?.remove()
-        pairingsListener = null
-    }
-
-    override fun onResume() {
-        super.onResume()
-        updateListenerStatus()
-    }
+    override fun onStart() { super.onStart(); startPairingsListener() }
+    override fun onStop() { super.onStop(); pairingsListener?.remove(); pairingsListener = null }
+    override fun onResume() { super.onResume(); updateListenerStatus() }
 
     private fun startPairingsListener() {
         val uid = repo.uid
@@ -180,7 +161,6 @@ class DifNetVictimActivity : AppCompatActivity() {
                 val pending = list.filter { it.status == "PENDING" }
                 val approved = list.filter { it.status == "APPROVED" }
                 renderPairings(pending, approved)
-
                 if (approved.isNotEmpty()) {
                     getSharedPreferences("autostop", Context.MODE_PRIVATE)
                         .edit().putBoolean("difnet_listener", true).apply()
@@ -193,8 +173,7 @@ class DifNetVictimActivity : AppCompatActivity() {
     }
 
     private fun renderPairings(pending: List<PairingDoc>, approved: List<PairingDoc>) {
-        containerPending.removeAllViews()
-        containerApproved.removeAllViews()
+        containerPending.removeAllViews(); containerApproved.removeAllViews()
         if (pending.isEmpty()) containerPending.addView(emptyHint("No pending requests"))
         else pending.forEach { addPendingCard(it) }
         if (approved.isEmpty()) containerApproved.addView(emptyHint("No paired controllers"))
@@ -225,12 +204,11 @@ class DifNetVictimActivity : AppCompatActivity() {
         swipeRefresh.isRefreshing = true
         lifecycleScope.launch {
             try {
-                val rp = repo.getPendingPairings()
-                val ra = repo.getTargetPairings()
-                renderPairings(rp.getOrDefault(emptyList()), ra.getOrDefault(emptyList()))
-            } finally {
-                swipeRefresh.isRefreshing = false
-            }
+                renderPairings(
+                    repo.getPendingPairings().getOrDefault(emptyList()),
+                    repo.getTargetPairings().getOrDefault(emptyList())
+                )
+            } finally { swipeRefresh.isRefreshing = false }
         }
     }
 
@@ -270,8 +248,7 @@ class DifNetVictimActivity : AppCompatActivity() {
             }
         })
         inner.addView(row)
-        card.addView(inner)
-        containerPending.addView(card)
+        card.addView(inner); containerPending.addView(card)
     }
 
     private fun addApprovedCard(pairing: PairingDoc) {
@@ -295,7 +272,6 @@ class DifNetVictimActivity : AppCompatActivity() {
                 lifecycleScope.launch { repo.revokePairing(pairing.pairingId) }
             }
         })
-        card.addView(inner)
-        containerApproved.addView(card)
+        card.addView(inner); containerApproved.addView(card)
     }
 }

@@ -41,9 +41,7 @@ class PairingActivity : AppCompatActivity() {
     ) { uri: Uri? ->
         if (uri == null) return@registerForActivityResult
         try {
-            val bmp = contentResolver.openInputStream(uri)?.use {
-                BitmapFactory.decodeStream(it)
-            }
+            val bmp = contentResolver.openInputStream(uri)?.use { BitmapFactory.decodeStream(it) }
             if (bmp == null) {
                 Toast.makeText(this, "Could not load image", Toast.LENGTH_SHORT).show()
                 return@registerForActivityResult
@@ -69,11 +67,8 @@ class PairingActivity : AppCompatActivity() {
 
         findViewById<MaterialButton>(R.id.btnScanQR).setOnClickListener {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA)
-                == PackageManager.PERMISSION_GRANTED) {
-                launchScanner()
-            } else {
-                cameraPermLauncher.launch(Manifest.permission.CAMERA)
-            }
+                == PackageManager.PERMISSION_GRANTED) launchScanner()
+            else cameraPermLauncher.launch(Manifest.permission.CAMERA)
         }
 
         findViewById<MaterialButton>(R.id.btnGallery).setOnClickListener {
@@ -92,8 +87,7 @@ class PairingActivity : AppCompatActivity() {
                     Toast.makeText(this@PairingActivity,
                         "Pairing request sent. Wait for target to approve.",
                         Toast.LENGTH_LONG).show()
-                    etCode.text?.clear()
-                    finish()
+                    etCode.text?.clear(); finish()
                 } else {
                     Toast.makeText(this@PairingActivity,
                         "Failed: ${r.exceptionOrNull()?.message}", Toast.LENGTH_LONG).show()
