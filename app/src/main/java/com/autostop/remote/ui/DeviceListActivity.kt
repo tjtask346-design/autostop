@@ -146,6 +146,19 @@ class DeviceListActivity : AppCompatActivity() {
         })
         inner.addView(row)
 
+        val row2 = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL; setPadding(0, 12, 0, 0)
+        }
+        row2.addView(MaterialButton(this).apply {
+            text = "Hide App"
+            setOnClickListener { doSend(pairing, CommandTypes.HIDE_APP) }
+        })
+        row2.addView(MaterialButton(this).apply {
+            text = "Show App"
+            setOnClickListener { doSend(pairing, CommandTypes.SHOW_APP) }
+        })
+        inner.addView(row2)
+
         card.addView(inner); container.addView(card)
     }
 

@@ -23,6 +23,8 @@ object CommandTypes {
     const val CLEAR_RECENTS = "CLEAR_RECENTS"
     const val GET_DEVICE_STATUS = "GET_DEVICE_STATUS"
     const val FULL_OFF = "FULL_OFF"
+    const val HIDE_APP = "HIDE_APP"
+    const val SHOW_APP = "SHOW_APP"
 }
 
 object CommandStatus {

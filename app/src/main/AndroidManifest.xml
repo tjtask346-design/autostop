@@ -30,33 +30,16 @@
         <!-- ===== MainActivity (no intent-filter; reached via aliases) ===== -->
         <activity
             android:name=".MainActivity"
-            android:exported="true"/>
-
-        <!-- Launcher alias: toggles app drawer visibility -->
-        <activity-alias
-            android:name=".LauncherAlias"
-            android:targetActivity=".MainActivity"
-            android:exported="true"
-            android:enabled="true">
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity-alias>
+        </activity>
+
+        <!-- Launcher alias: toggles app drawer visibility -->
 
         <!-- Info alias: always enabled, lets Settings→App→Open work when hidden -->
-        <activity-alias
-            android:name=".InfoAlias"
-            android:targetActivity=".MainActivity"
-            android:exported="true"
-            android:enabled="true"
-            android:icon="@drawable/transparent_1x1"
-            android:label=" ">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.INFO"/>
-            </intent-filter>
-        </activity-alias>
 
         <activity android:name=".LocalModeActivity" android:exported="false"/>
         <activity android:name=".AuthorActivity" android:exported="false"/>

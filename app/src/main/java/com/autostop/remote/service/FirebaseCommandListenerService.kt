@@ -147,6 +147,8 @@ class FirebaseCommandListenerService : Service() {
                 CommandTypes.CLEAR_RECENTS -> executor.executeClearRecents()
                 CommandTypes.GET_DEVICE_STATUS -> executor.executeGetStatus()
                 CommandTypes.FULL_OFF -> executor.executeOff()
+                CommandTypes.HIDE_APP -> executor.executeHideApp()
+                CommandTypes.SHOW_APP -> executor.executeShowApp()
                 else -> "FAIL: unknown command"
             }
         } catch (e: Exception) { "Exception: ${e.message}" }
