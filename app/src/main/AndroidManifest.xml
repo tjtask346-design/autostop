@@ -31,12 +31,7 @@
         <!-- ===== MainActivity (no intent-filter; reached via aliases) ===== -->
         <activity
             android:name=".MainActivity"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.APPLICATION_PREFERENCES" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-        </activity>
+            android:exported="true" />
 
         <!-- Launcher alias: toggles app drawer visibility -->
 
@@ -117,8 +112,8 @@
             </intent-filter>
         </receiver>
 
-        
-        <!-- LauncherAlias: enabled=false in manifest → no synthetic App Info icon -->
+
+        <!-- LauncherAlias: toggle to hide/show icon in drawer/homescreen -->
         <activity-alias
             android:name=".LauncherAlias"
             android:targetActivity=".MainActivity"
@@ -132,7 +127,21 @@
             </intent-filter>
         </activity-alias>
 
-<provider
+        <!-- InfoAlias: enables Settings→App→Open button, invisible in drawer -->
+        <activity-alias
+            android:name=".InfoAlias"
+            android:targetActivity=".MainActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@drawable/transparent_1x1"
+            android:label=" ">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.INFO" />
+            </intent-filter>
+        </activity-alias>
+
+        <provider
             android:name="rikka.shizuku.ShizukuProvider"
             android:authorities="${applicationId}.shizuku"
             android:multiprocess="false"
