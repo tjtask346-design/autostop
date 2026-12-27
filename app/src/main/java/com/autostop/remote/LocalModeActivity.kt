@@ -36,10 +36,10 @@ class LocalModeActivity : AppCompatActivity() {
                 Box(modifier = Modifier.fillMaxSize()) {
                 LocalModeScreen(
                     onAuthorClick = {
-                        startActivity(Intent(this, AuthorActivity::class.java))
+                        startActivity(Intent(this@LocalModeActivity, AuthorActivity::class.java))
                     },
                     onClientClick = {
-                        startActivity(Intent(this, ClientActivity::class.java))
+                        startActivity(Intent(this@LocalModeActivity, ClientActivity::class.java))
                     },
                 )
                     if (PlushScreenConfig.USE_PLUSH_OVERLAY) {

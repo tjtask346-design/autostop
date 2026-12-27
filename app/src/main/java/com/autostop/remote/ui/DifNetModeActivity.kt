@@ -45,10 +45,10 @@ class DifNetModeActivity : AppCompatActivity() {
                 DifNetModeScreen(
                     email = auth.email.ifEmpty { "not signed in" },
                     onAdminClick = {
-                        startActivity(Intent(this, DeviceListActivity::class.java))
+                        startActivity(Intent(this@DifNetModeActivity, DeviceListActivity::class.java))
                     },
                     onVictimClick = {
-                        startActivity(Intent(this, DifNetVictimActivity::class.java))
+                        startActivity(Intent(this@DifNetModeActivity, DifNetVictimActivity::class.java))
                     },
                     onSignOutClick = { onSignOut(auth) },
                 )
