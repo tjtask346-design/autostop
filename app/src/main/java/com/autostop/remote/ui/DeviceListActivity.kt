@@ -69,7 +69,7 @@ class DeviceListActivity : AppCompatActivity() {
                     devices = devices,
                     errorText = errorText,
                     showOffDialog = showOffDialog,
-                    onPairClick = { startActivity(Intent(this, PairingActivity::class.java)) },
+                    onPairClick = { startActivity(Intent(this@DeviceListActivity, PairingActivity::class.java)) },
                     onSendOffClick = { p -> showOffDialog = p },
                     onSendOffConfirm = { p -> showOffDialog = null; sendOff(p) },
                     onSendOffCancel = { showOffDialog = null },

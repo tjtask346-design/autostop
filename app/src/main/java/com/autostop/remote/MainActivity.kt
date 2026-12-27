@@ -44,14 +44,14 @@ class MainActivity : AppCompatActivity() {
                 Box(modifier = Modifier.fillMaxSize()) {
                 MainScreen(
                     onSameNetClick = {
-                        startActivity(Intent(this, LocalModeActivity::class.java))
+                        startActivity(Intent(this@MainActivity, LocalModeActivity::class.java))
                     },
                     onDifNetClick = {
                         val auth = FirebaseAuthManager(this)
                         if (auth.isSignedIn) {
-                            startActivity(Intent(this, DifNetModeActivity::class.java))
+                            startActivity(Intent(this@MainActivity, DifNetModeActivity::class.java))
                         } else {
-                            startActivity(Intent(this, LoginActivity::class.java))
+                            startActivity(Intent(this@MainActivity, LoginActivity::class.java))
                         }
                     },
                 )
