@@ -259,7 +259,7 @@ class DeviceListActivity : AppCompatActivity() {
                 onClick = onSendOffClick,
                 modifier = Modifier.fillMaxWidth(),
                 color = PlushColors.SoftRed,
-                textSize = 16,
+                textSize = 18,
             )
 
             Spacer(Modifier.height(10.dp))
@@ -274,7 +274,7 @@ class DeviceListActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
-                    textSize = 12,
+                    textSize = 14,
                 )
                 PlushButton(
                     text = "Exit",
@@ -283,7 +283,7 @@ class DeviceListActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
-                    textSize = 12,
+                    textSize = 14,
                 )
                 PlushButton(
                     text = "Recents",
@@ -292,7 +292,7 @@ class DeviceListActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
-                    textSize = 11,
+                    textSize = 14,
                 )
                 PlushButton(
                     text = "Status",
@@ -301,7 +301,7 @@ class DeviceListActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
-                    textSize = 12,
+                    textSize = 14,
                 )
             }
 
@@ -317,7 +317,7 @@ class DeviceListActivity : AppCompatActivity() {
                     color = PlushColors.SoftRed,
                     contentPaddingH = 8,
                     contentPaddingV = 12,
-                    textSize = 13,
+                    textSize = 14,
                 )
                 PlushButton(
                     text = "Show App",
@@ -326,7 +326,7 @@ class DeviceListActivity : AppCompatActivity() {
                     color = PlushColors.SoftGreen,
                     contentPaddingH = 8,
                     contentPaddingV = 12,
-                    textSize = 13,
+                    textSize = 14,
                 )
             }
         }

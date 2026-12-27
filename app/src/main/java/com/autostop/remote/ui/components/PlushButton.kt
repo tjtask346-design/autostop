@@ -37,8 +37,10 @@ fun PlushButton(
     textColor: Color = Color.White,
     enabled: Boolean = true,
     contentPaddingH: Int = 24,
-    contentPaddingV: Int = 16,
-    textSize: Int = 15,
+    contentPaddingV: Int = 12,
+    textSize: Int = 14,
+    fillWidth: Boolean = true,
+    bold: Boolean = false,
 ) {
     var pressed by remember { mutableStateOf(false) }
     val pressScale by animateFloatAsState(
@@ -53,7 +55,7 @@ fun PlushButton(
 
     Box(
         modifier = modifier
-            .fillMaxWidth()
+            .then(if (fillWidth) Modifier.fillMaxWidth() else Modifier)
             .graphicsLayer {
                 scaleX = pressScale
                 scaleY = pressScale
@@ -76,7 +78,7 @@ fun PlushButton(
             modifier = Modifier
                 .matchParentSize()
                 .shadow(
-                    elevation = 10.dp,
+                    elevation = 8.dp,
                     shape = PlushShapes.Pill,
                     ambientColor = color.copy(alpha = 0.5f),
                     spotColor = color.copy(alpha = 0.6f),
@@ -109,7 +111,7 @@ fun PlushButton(
             Text(
                 text = text,
                 color = textColor,
-                fontWeight = FontWeight.SemiBold,
+                fontWeight = if (bold) FontWeight.Bold else FontWeight.SemiBold,
                 fontSize = textSize.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

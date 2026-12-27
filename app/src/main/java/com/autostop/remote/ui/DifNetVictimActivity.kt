@@ -441,7 +441,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                         color = PlushColors.AccentSky,
                         contentPaddingH = 16,
                         contentPaddingV = 10,
-                        textSize = 13,
+                        textSize = 14,
                     )
                     PlushButton(
                         text = "Refresh",
@@ -449,7 +449,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                         color = PlushColors.AccentSky,
                         contentPaddingH = 16,
                         contentPaddingV = 10,
-                        textSize = 13,
+                        textSize = 14,
                     )
                 }
             }
@@ -477,7 +477,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 16,
                     contentPaddingV = 12,
-                    textSize = 13,
+                    textSize = 14,
                 )
                 PlushButton(
                     text = "Device Admin (Screen Lock)",
@@ -485,7 +485,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 16,
                     contentPaddingV = 12,
-                    textSize = 13,
+                    textSize = 14,
                 )
                 PlushButton(
                     text = "Disable Battery Optimization",
@@ -493,7 +493,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                     color = PlushColors.AccentSky,
                     contentPaddingH = 16,
                     contentPaddingV = 12,
-                    textSize = 13,
+                    textSize = 14,
                 )
             }
         }

@@ -210,8 +210,9 @@ class AuthorActivity : AppCompatActivity() {
                     text = "OFF",
                     onClick = onOffClick,
                     color = PlushColors.SoftRed,
-                    contentPaddingV = 24,
-                    textSize = 24,
+                    contentPaddingV = 22,
+                    textSize = 28,
+                    bold = true,
                 )
 
                 PlushButton(
