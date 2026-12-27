@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -53,7 +52,7 @@ class DifNetModeActivity : AppCompatActivity() {
 
     private fun onSignOut(auth: FirebaseAuthManager) {
         val activity = this
-        androidx.lifecycle.lifecycleScope.launch {
+        lifecycleScope.launch {
             auth.signOut()
             startActivity(Intent(activity, MainActivity::class.java))
             activity.finish()
