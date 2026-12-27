@@ -11,10 +11,14 @@ service cloud.firestore {
 
     match /pairingCodes/{code} {
       allow read: if signedIn();
-      allow create: if signedIn() && request.resource.data.targetUid == uid();
+      allow create: if signedIn()
+        && request.resource.data.targetUid == uid()
+        && request.resource.data.expiresAt is number;
       allow update: if signedIn()
         && resource.data.used == false
-        && request.resource.data.used == true;
+        && request.resource.data.used == true
+        && resource.data.expiresAt is number
+        && resource.data.expiresAt > request.time.toMillis();
     }
 
     match /pairings/{pairingId} {
