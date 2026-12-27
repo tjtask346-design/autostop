@@ -1,4 +1,20 @@
 package com.autostop.remote.ui.components
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 
 import androidx.compose.runtime.Composable
 import com.autostop.remote.R
@@ -33,7 +49,7 @@ fun AuthorPlushOverlay(
     statusText: String = "",
     onOffClick: () -> Unit,
     onHomeClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
+    showDebug: Boolean = true
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.sn_admin_panel) {
         if (statusText.isNotBlank()) {
@@ -42,11 +58,54 @@ fun AuthorPlushOverlay(
         if (pinText.isNotBlank()) {
             DynamicOverlayText(pinText, 0.14f, 0.31f, 0.72f, 0.09f, fontSizeSp = 30)
         }
-        InvisibleHitBoxPercent(0.05f, 0.735f, 0.90f, 0.095f, onOffClick, "OFF", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.835f, 0.90f, 0.095f, onHomeClick, "Back to Home", showDebugBorder = showDebug)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 20.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(32.dp))
+                        .then(
+                            if (showDebug) {
+                                Modifier
+                                    .border(2.dp, Color.Red, RoundedCornerShape(32.dp))
+                                    .background(Color.Red.copy(alpha = 0.18f))
+                            } else Modifier
+                        )
+                        .clickable(onClick = onOffClick)
+                )
+            }
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(64.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .matchParentSize()
+                        .clip(RoundedCornerShape(32.dp))
+                        .then(
+                            if (showDebug) {
+                                Modifier
+                                    .border(2.dp, Color.Red, RoundedCornerShape(32.dp))
+                                    .background(Color.Red.copy(alpha = 0.18f))
+                            } else Modifier
+                        )
+                        .clickable(onClick = onHomeClick)
+                )
+            }
+        }
     }
 }
-
 @Composable
 fun ClientPlushOverlay(
     pin: String,

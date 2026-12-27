@@ -1,4 +1,7 @@
 package com.autostop.remote
+import androidx.core.view.WindowCompat
+import androidx.activity.enableEdgeToEdge
+import android.graphics.Color as AndroidColor
 import com.autostop.remote.ui.components.AuthorPlushOverlay
 import com.autostop.remote.ui.components.PlushScreenConfig
 import androidx.compose.foundation.layout.Box
@@ -63,6 +66,10 @@ class AuthorActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = AndroidColor.TRANSPARENT
+        window.navigationBarColor = AndroidColor.TRANSPARENT
 
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
