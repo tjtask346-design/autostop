@@ -1,4 +1,9 @@
 package com.autostop.remote
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.autostop.remote.ui.components.PlushScreenConfig
+import com.autostop.remote.ui.components.LocalModePlushOverlay
 
 import android.content.Intent
 import android.os.Bundle
@@ -28,6 +33,7 @@ class LocalModeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 LocalModeScreen(
                     onAuthorClick = {
                         startActivity(Intent(this, AuthorActivity::class.java))
@@ -36,6 +42,10 @@ class LocalModeActivity : AppCompatActivity() {
                         startActivity(Intent(this, ClientActivity::class.java))
                     },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        LocalModePlushOverlay(onAuthorClick = { startActivity(android.content.Intent(this@LocalModeActivity, AuthorActivity::class.java)) }, onClientClick = { startActivity(android.content.Intent(this@LocalModeActivity, ClientActivity::class.java)) })
+                    }
+                }
             }
         }
     }
@@ -68,6 +78,7 @@ class LocalModeActivity : AppCompatActivity() {
                 Spacer(Modifier.height(32.dp))
 
                 FeltCard(
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = onAuthorClick,
                     backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC)),
                 ) {
@@ -85,6 +96,7 @@ class LocalModeActivity : AppCompatActivity() {
                 }
                 Spacer(Modifier.height(16.dp))
                 FeltCard(
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = onClientClick,
                     backgroundGradient = listOf(Color(0xFFE4D9F5), Color(0xFFF0E8FA)),
                 ) {

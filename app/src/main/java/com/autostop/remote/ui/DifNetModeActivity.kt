@@ -1,4 +1,9 @@
 package com.autostop.remote.ui
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Modifier
+import com.autostop.remote.ui.components.PlushScreenConfig
+import com.autostop.remote.ui.components.DifNetModePlushOverlay
 
 import android.content.Intent
 import android.os.Bundle
@@ -36,6 +41,7 @@ class DifNetModeActivity : AppCompatActivity() {
 
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 DifNetModeScreen(
                     email = auth.email.ifEmpty { "not signed in" },
                     onAdminClick = {
@@ -46,6 +52,10 @@ class DifNetModeActivity : AppCompatActivity() {
                     },
                     onSignOutClick = { onSignOut(auth) },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        DifNetModePlushOverlay(onAdminClick = { startActivity(android.content.Intent(this@DifNetModeActivity, DeviceListActivity::class.java)) }, onVictimClick = { startActivity(android.content.Intent(this@DifNetModeActivity, DifNetVictimActivity::class.java)) }, onSignOutClick = { auth.signOut(); finish() })
+                    }
+                }
             }
         }
     }
@@ -89,6 +99,7 @@ class DifNetModeActivity : AppCompatActivity() {
                 Spacer(Modifier.height(24.dp))
 
                 FeltCard(
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = onAdminClick,
                     backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC)),
                 ) {
@@ -106,6 +117,7 @@ class DifNetModeActivity : AppCompatActivity() {
                 }
                 Spacer(Modifier.height(16.dp))
                 FeltCard(
+                    modifier = Modifier.fillMaxWidth(),
                     onClick = onVictimClick,
                     backgroundGradient = listOf(Color(0xFFE4D9F5), Color(0xFFF0E8FA)),
                 ) {
@@ -124,6 +136,7 @@ class DifNetModeActivity : AppCompatActivity() {
                 Spacer(Modifier.height(32.dp))
 
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Sign Out",
                     onClick = onSignOutClick,
                     color = FeltColors.SoftRed,
