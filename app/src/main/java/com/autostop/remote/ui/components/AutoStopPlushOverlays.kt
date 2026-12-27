@@ -49,7 +49,7 @@ fun AuthorPlushOverlay(
     statusText: String = "",
     onOffClick: () -> Unit,
     onHomeClick: () -> Unit,
-    showDebug: Boolean = true
+    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.sn_admin_panel) {
         if (statusText.isNotBlank()) {
@@ -58,52 +58,24 @@ fun AuthorPlushOverlay(
         if (pinText.isNotBlank()) {
             DynamicOverlayText(pinText, 0.14f, 0.31f, 0.72f, 0.09f, fontSizeSp = 30)
         }
-        Column(
-            modifier = Modifier
-                .align(Alignment.BottomCenter)
-                .navigationBarsPadding()
-                .padding(horizontal = 20.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(RoundedCornerShape(32.dp))
-                        .then(
-                            if (showDebug) {
-                                Modifier
-                                    .border(2.dp, Color.Red, RoundedCornerShape(32.dp))
-                                    .background(Color.Red.copy(alpha = 0.18f))
-                            } else Modifier
-                        )
-                        .clickable(onClick = onOffClick)
-                )
-            }
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(64.dp)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .matchParentSize()
-                        .clip(RoundedCornerShape(32.dp))
-                        .then(
-                            if (showDebug) {
-                                Modifier
-                                    .border(2.dp, Color.Red, RoundedCornerShape(32.dp))
-                                    .background(Color.Red.copy(alpha = 0.18f))
-                            } else Modifier
-                        )
-                        .clickable(onClick = onHomeClick)
-                )
-            }
-        }
+        InvisibleHitBoxPercent(
+            leftFraction = 0.072f,
+            topFraction = 0.486f,
+            widthFraction = 0.847f,
+            heightFraction = 0.163f,
+            onClick = onOffClick,
+            contentDescription = "OFF",
+            showDebugBorder = showDebug
+        )
+        InvisibleHitBoxPercent(
+            leftFraction = 0.086f,
+            topFraction = 0.663f,
+            widthFraction = 0.833f,
+            heightFraction = 0.179f,
+            onClick = onHomeClick,
+            contentDescription = "Back to Home",
+            showDebugBorder = showDebug
+        )
     }
 }
 @Composable
