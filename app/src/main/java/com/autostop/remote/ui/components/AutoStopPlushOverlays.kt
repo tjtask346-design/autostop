@@ -25,12 +25,11 @@ fun MainPlushOverlay(
     onDifNetClick: () -> Unit,
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_home) {
-        InvisibleHitBoxPercent(0.04f, 0.495f, 0.92f, 0.145f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.04f, 0.658f, 0.92f, 0.145f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
+    PlushScreenBackground(backgroundResId = R.drawable.home) {
+        InvisibleHitBoxPercent(0.070f, 0.478f, 0.860f, 0.172f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.075f, 0.665f, 0.850f, 0.160f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
     }
 }
-
 @Composable
 fun LocalModePlushOverlay(
     onAuthorClick: () -> Unit,

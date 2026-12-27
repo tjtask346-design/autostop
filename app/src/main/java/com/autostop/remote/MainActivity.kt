@@ -1,4 +1,7 @@
 package com.autostop.remote
+import androidx.core.view.WindowCompat
+import androidx.activity.enableEdgeToEdge
+import android.graphics.Color as AndroidColor
 import com.autostop.remote.ui.components.MainPlushOverlay
 import com.autostop.remote.ui.components.PlushScreenConfig
 import androidx.compose.foundation.layout.Box
@@ -37,6 +40,10 @@ import com.autostop.remote.ui.theme.FeltTheme
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.statusBarColor = AndroidColor.TRANSPARENT
+        window.navigationBarColor = AndroidColor.TRANSPARENT
 
         // LauncherAlias enabled=true in manifest — no first-run hack needed.
         setContent {

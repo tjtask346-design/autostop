@@ -63,14 +63,19 @@ fun BoxWithConstraintsScope.InvisibleHitBoxPercent(
     showDebugBorder: Boolean = false
 ) {
     val density = LocalDensity.current
-    val w = with(density) { (constraints.maxWidth * widthFraction).toDp() }
-    val h = with(density) { (constraints.maxHeight * heightFraction).toDp() }
-    val x = with(density) { (constraints.maxWidth * leftFraction).toDp() }
-    val y = with(density) { (constraints.maxHeight * topFraction).toDp() }
+    val clampedLeft = leftFraction.coerceIn(0f, 0.95f)
+    val clampedWidth = widthFraction.coerceIn(0.05f, 1f - clampedLeft)
+    val clampedTop = topFraction.coerceIn(0f, 0.95f)
+    val clampedHeight = heightFraction.coerceIn(0.03f, 1f - clampedTop)
+
+    val w = with(density) { (constraints.maxWidth * clampedWidth).toDp() }
+    val h = with(density) { (constraints.maxHeight * clampedHeight).toDp() }
+    val x = with(density) { (constraints.maxWidth * clampedLeft).toDp() }
+    val y = with(density) { (constraints.maxHeight * clampedTop).toDp() }
 
     val debugModifier = if (showDebugBorder) {
         Modifier
-            .border(2.dp, Color.Red.copy(alpha = 0.85f), RoundedCornerShape(cornerRadius))
+            .border(2.dp, Color.Red.copy(alpha = 0.9f), RoundedCornerShape(cornerRadius))
             .background(Color.Red.copy(alpha = 0.14f), RoundedCornerShape(cornerRadius))
     } else {
         Modifier
@@ -100,10 +105,10 @@ fun BoxWithConstraintsScope.DynamicOverlayText(
     widthFraction: Float,
     heightFraction: Float,
     color: Color = Color(0xFF2B2623),
-    fontSizeSp: Int = 15,
-    fontWeight: FontWeight = FontWeight.SemiBold,
+    fontSizeSp: Int = 16,
+    fontWeight: FontWeight = FontWeight.Bold,
     textAlign: TextAlign = TextAlign.Center,
-    backgroundColor: Color = Color.Transparent
+    backgroundColor: Color = Color(0xFFF7F2E7)
 ) {
     val density = LocalDensity.current
     val w = with(density) { (constraints.maxWidth * widthFraction).toDp() }
@@ -117,7 +122,7 @@ fun BoxWithConstraintsScope.DynamicOverlayText(
             .align(Alignment.TopStart)
             .offset(x = x, y = y)
             .size(width = w, height = h)
-            .background(backgroundColor, RoundedCornerShape(16.dp))
+            .background(backgroundColor, RoundedCornerShape(18.dp))
     ) {
         Text(
             text = text,
@@ -152,7 +157,7 @@ fun BoxWithConstraintsScope.DynamicPinField(
             .align(Alignment.TopStart)
             .offset(x = x, y = y)
             .size(width = w, height = h)
-            .background(Color(0xFFF7F2E7).copy(alpha = 0.92f), RoundedCornerShape(24.dp))
+            .background(Color(0xFFF7F2E7).copy(alpha = 0.95f), RoundedCornerShape(24.dp))
     ) {
         BasicTextField(
             value = value,
