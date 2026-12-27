@@ -5,7 +5,7 @@ import androidx.compose.ui.unit.dp
 
 object FeltShapes {
     val Pill = RoundedCornerShape(28.dp)
-    val Card = RoundedCornerShape(20.dp)
-    val CardSmall = RoundedCornerShape(16.dp)
+    val Card = RoundedCornerShape(16.dp)
+    val CardSmall = RoundedCornerShape(12.dp)
     val InputField = RoundedCornerShape(14.dp)
 }
