@@ -27,6 +27,7 @@ import com.autostop.remote.ui.components.PlushCard
 import com.autostop.remote.ui.theme.PlushColors
 import com.autostop.remote.ui.theme.PlushTheme
 import kotlinx.coroutines.launch
+import androidx.lifecycle.lifecycleScope
 
 class DifNetModeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
