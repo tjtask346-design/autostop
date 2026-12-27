@@ -1,4 +1,5 @@
 package com.autostop.remote
+import androidx.compose.foundation.layout.fillMaxWidth
 
 import android.Manifest
 import android.app.admin.DevicePolicyManager

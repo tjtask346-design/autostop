@@ -8,7 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.BoxWithConstraintsScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -37,7 +38,7 @@ import androidx.compose.ui.unit.sp
 fun PlushScreenBackground(
     @DrawableRes backgroundResId: Int,
     modifier: Modifier = Modifier,
-    content: @Composable BoxScope.() -> Unit
+    content: @Composable BoxWithConstraintsScope.() -> Unit
 ) {
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
         Image(
@@ -50,12 +51,8 @@ fun PlushScreenBackground(
     }
 }
 
-/**
- * স্ক্রিনের শতাংশ (0.0f..1.0f) অনুযায়ী অদৃশ্য ক্লিকেবল বাটন।
- * কোনো অ্যানিমেশন বা রিপল নেই।
- */
 @Composable
-fun BoxScope.InvisibleHitBoxPercent(
+fun BoxWithConstraintsScope.InvisibleHitBoxPercent(
     leftFraction: Float,
     topFraction: Float,
     widthFraction: Float,
@@ -65,15 +62,11 @@ fun BoxScope.InvisibleHitBoxPercent(
     cornerRadius: Dp = 28.dp,
     showDebugBorder: Boolean = false
 ) {
-    val parentWidth = constraints.maxWidth
-    val parentHeight = constraints.maxHeight
-
-    // BoxWithConstraints constraints are in px; convert safely via density-free ratio using LocalDensity
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val w = with(density) { (parentWidth * widthFraction).toDp() }
-    val h = with(density) { (parentHeight * heightFraction).toDp() }
-    val x = with(density) { (parentWidth * leftFraction).toDp() }
-    val y = with(density) { (parentHeight * topFraction).toDp() }
+    val density = LocalDensity.current
+    val w = with(density) { (constraints.maxWidth * widthFraction).toDp() }
+    val h = with(density) { (constraints.maxHeight * heightFraction).toDp() }
+    val x = with(density) { (constraints.maxWidth * leftFraction).toDp() }
+    val y = with(density) { (constraints.maxHeight * topFraction).toDp() }
 
     val debugModifier = if (showDebugBorder) {
         Modifier
@@ -100,7 +93,7 @@ fun BoxScope.InvisibleHitBoxPercent(
 }
 
 @Composable
-fun BoxScope.DynamicOverlayText(
+fun BoxWithConstraintsScope.DynamicOverlayText(
     text: String,
     leftFraction: Float,
     topFraction: Float,
@@ -112,7 +105,7 @@ fun BoxScope.DynamicOverlayText(
     textAlign: TextAlign = TextAlign.Center,
     backgroundColor: Color = Color.Transparent
 ) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
     val w = with(density) { (constraints.maxWidth * widthFraction).toDp() }
     val h = with(density) { (constraints.maxHeight * heightFraction).toDp() }
     val x = with(density) { (constraints.maxWidth * leftFraction).toDp() }
@@ -138,7 +131,7 @@ fun BoxScope.DynamicOverlayText(
 }
 
 @Composable
-fun BoxScope.DynamicPinField(
+fun BoxWithConstraintsScope.DynamicPinField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
@@ -147,7 +140,7 @@ fun BoxScope.DynamicPinField(
     widthFraction: Float,
     heightFraction: Float
 ) {
-    val density = androidx.compose.ui.platform.LocalDensity.current
+    val density = LocalDensity.current
     val w = with(density) { (constraints.maxWidth * widthFraction).toDp() }
     val h = with(density) { (constraints.maxHeight * heightFraction).toDp() }
     val x = with(density) { (constraints.maxWidth * leftFraction).toDp() }

@@ -1,4 +1,5 @@
 package com.autostop.remote.ui
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -20,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.autostop.remote.MainActivity
@@ -53,7 +53,7 @@ class DifNetModeActivity : AppCompatActivity() {
                     onSignOutClick = { onSignOut(auth) },
                 )
                     if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
-                        DifNetModePlushOverlay(onAdminClick = { startActivity(android.content.Intent(this@DifNetModeActivity, DeviceListActivity::class.java)) }, onVictimClick = { startActivity(android.content.Intent(this@DifNetModeActivity, DifNetVictimActivity::class.java)) }, onSignOutClick = { auth.signOut(); finish() })
+                        DifNetModePlushOverlay(onAdminClick = { startActivity(Intent(this@DifNetModeActivity, DeviceListActivity::class.java)) }, onVictimClick = { startActivity(Intent(this@DifNetModeActivity, DifNetVictimActivity::class.java)) }, onSignOutClick = { lifecycleScope.launch { auth.signOut(); finish() } })
                     }
                 }
             }

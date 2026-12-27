@@ -1,4 +1,5 @@
 package com.autostop.remote
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
@@ -20,7 +21,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.autostop.remote.ui.components.FeltBackground
@@ -43,7 +43,7 @@ class LocalModeActivity : AppCompatActivity() {
                     },
                 )
                     if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
-                        LocalModePlushOverlay(onAuthorClick = { startActivity(android.content.Intent(this@LocalModeActivity, AuthorActivity::class.java)) }, onClientClick = { startActivity(android.content.Intent(this@LocalModeActivity, ClientActivity::class.java)) })
+                        LocalModePlushOverlay(onAuthorClick = { startActivity(Intent(this@LocalModeActivity, AuthorActivity::class.java)) }, onClientClick = { startActivity(Intent(this@LocalModeActivity, ClientActivity::class.java)) })
                     }
                 }
             }
