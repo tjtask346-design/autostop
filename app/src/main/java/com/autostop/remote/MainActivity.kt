@@ -47,7 +47,7 @@ class MainActivity : AppCompatActivity() {
                         startActivity(Intent(this@MainActivity, LocalModeActivity::class.java))
                     },
                     onDifNetClick = {
-                        val auth = FirebaseAuthManager(this)
+                        val auth = FirebaseAuthManager(this@MainActivity)
                         if (auth.isSignedIn) {
                             startActivity(Intent(this@MainActivity, DifNetModeActivity::class.java))
                         } else {
@@ -56,7 +56,19 @@ class MainActivity : AppCompatActivity() {
                     },
                 )
                     if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
-                        MainPlushOverlay(onSameNetClick = {}, onDifNetClick = {})
+                        MainPlushOverlay(
+                            onSameNetClick = {
+                                startActivity(Intent(this@MainActivity, LocalModeActivity::class.java))
+                            },
+                            onDifNetClick = {
+                                val auth = FirebaseAuthManager(this@MainActivity)
+                                if (auth.isSignedIn) {
+                                    startActivity(Intent(this@MainActivity, DifNetModeActivity::class.java))
+                                } else {
+                                    startActivity(Intent(this@MainActivity, LoginActivity::class.java))
+                                }
+                            }
+                        )
                     }
                 }
             }
