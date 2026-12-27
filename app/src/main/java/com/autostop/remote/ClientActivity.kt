@@ -206,7 +206,7 @@ class ClientActivity : AppCompatActivity() {
                     color = FeltColors.MutedSlate,
                 )
 
-                FeltCard {
+                FeltCard(modifier = Modifier.fillMaxWidth()) {
                     Text(
                         text = status,
                         style = MaterialTheme.typography.titleMedium,
@@ -226,6 +226,7 @@ class ClientActivity : AppCompatActivity() {
                 FeltTextField(
                     value = pin,
                     onValueChange = onPinChange,
+                    modifier = Modifier.fillMaxWidth(),
                     placeholder = "Admin PIN (4 digits)",
                     keyboardType = KeyboardType.Number,
                     maxLength = 4,
@@ -233,11 +234,13 @@ class ClientActivity : AppCompatActivity() {
                 )
 
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Start Service",
                     onClick = onStartClick,
                     color = FeltColors.SoftGreen,
                 )
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Stop Service",
                     onClick = onStopClick,
                     color = FeltColors.SoftRed,
@@ -252,6 +255,7 @@ class ClientActivity : AppCompatActivity() {
                 )
 
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Accessibility Service",
                     onClick = onAccessibilityClick,
                     color = FeltColors.AccentSky,
@@ -259,6 +263,7 @@ class ClientActivity : AppCompatActivity() {
                     textSize = 14,
                 )
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Device Admin (Screen Lock)",
                     onClick = onAdminClick,
                     color = FeltColors.AccentSky,
@@ -266,6 +271,7 @@ class ClientActivity : AppCompatActivity() {
                     textSize = 14,
                 )
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Shizuku Permission (optional)",
                     onClick = onShizukuClick,
                     color = FeltColors.AccentSky,
@@ -273,6 +279,7 @@ class ClientActivity : AppCompatActivity() {
                     textSize = 14,
                 )
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Disable Battery Optimization",
                     onClick = onBatteryClick,
                     color = FeltColors.AccentSky,
@@ -282,6 +289,7 @@ class ClientActivity : AppCompatActivity() {
 
                 Spacer(Modifier.height(8.dp))
                 FeltButton(
+                    modifier = Modifier.fillMaxWidth(),
                     text = "Back",
                     onClick = onHomeClick,
                     color = FeltColors.MutedSlate,
