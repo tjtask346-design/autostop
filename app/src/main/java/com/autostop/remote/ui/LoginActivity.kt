@@ -2,28 +2,48 @@ package com.autostop.remote.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.ProgressBar
-import android.widget.TextView
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
-import com.autostop.remote.R
 import com.autostop.remote.auth.FirebaseAuthManager
 import com.autostop.remote.data.DeviceRepository
-import com.google.android.material.button.MaterialButton
+import com.autostop.remote.ui.components.PlushBackground
+import com.autostop.remote.ui.components.PlushButton
+import com.autostop.remote.ui.theme.PlushColors
+import com.autostop.remote.ui.theme.PlushTheme
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
     private lateinit var authManager: FirebaseAuthManager
-    private lateinit var progressBar: ProgressBar
-    private lateinit var tvError: TextView
+
+    private var isLoading by mutableStateOf(false)
+    private var errorText by mutableStateOf<String?>(null)
 
     private val signInLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        progressBar.visibility = View.VISIBLE
-        tvError.visibility = View.GONE
+        isLoading = true
+        errorText = null
         lifecycleScope.launch {
             val r = authManager.handleSignInResult(result.data)
             if (r.isSuccess) {
@@ -31,9 +51,8 @@ class LoginActivity : AppCompatActivity() {
                 startActivity(Intent(this@LoginActivity, DifNetModeActivity::class.java))
                 finish()
             } else {
-                progressBar.visibility = View.GONE
-                tvError.text = "Sign-in failed: ${r.exceptionOrNull()?.message ?: "unknown"}"
-                tvError.visibility = View.VISIBLE
+                isLoading = false
+                errorText = "Sign-in failed: ${r.exceptionOrNull()?.message ?: "unknown"}"
             }
         }
     }
@@ -48,16 +67,78 @@ class LoginActivity : AppCompatActivity() {
             return
         }
 
-        setContentView(R.layout.activity_login)
-        progressBar = findViewById(R.id.progressBar)
-        tvError = findViewById(R.id.tvError)
-        findViewById<MaterialButton>(R.id.btnGoogleSignIn).setOnClickListener {
-            tvError.visibility = View.GONE
-            try {
-                signInLauncher.launch(authManager.signInIntent())
-            } catch (e: Exception) {
-                tvError.text = "Google Play Services unavailable: ${e.message}"
-                tvError.visibility = View.VISIBLE
+        setContent {
+            PlushTheme {
+                LoginScreen(
+                    isLoading = isLoading,
+                    errorText = errorText,
+                    onSignInClick = {
+                        errorText = null
+                        try {
+                            signInLauncher.launch(authManager.signInIntent())
+                        } catch (e: Exception) {
+                            errorText = "Google Play Services unavailable: ${e.message}"
+                        }
+                    },
+                )
+            }
+        }
+    }
+
+    @Composable
+    private fun LoginScreen(
+        isLoading: Boolean,
+        errorText: String?,
+        onSignInClick: () -> Unit,
+    ) {
+        PlushBackground {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .padding(horizontal = 32.dp, vertical = 32.dp),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "AutoStop Cloud",
+                    style = MaterialTheme.typography.headlineLarge,
+                    color = PlushColors.DeepNavy,
+                )
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    text = "Sign in to enable cross-network control",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = PlushColors.MutedSlate,
+                    textAlign = TextAlign.Center,
+                )
+                Spacer(Modifier.height(48.dp))
+
+                PlushButton(
+                    text = "Sign in with Google",
+                    onClick = onSignInClick,
+                    color = PlushColors.AccentSky,
+                    enabled = !isLoading,
+                )
+
+                if (isLoading) {
+                    Spacer(Modifier.height(24.dp))
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(36.dp),
+                        color = PlushColors.AccentSky,
+                        strokeWidth = 3.dp,
+                    )
+                }
+
+                if (!errorText.isNullOrEmpty()) {
+                    Spacer(Modifier.height(16.dp))
+                    Text(
+                        text = errorText,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = PlushColors.SoftRed,
+                        textAlign = TextAlign.Center,
+                    )
+                }
             }
         }
     }
