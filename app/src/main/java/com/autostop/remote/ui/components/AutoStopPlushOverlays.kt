@@ -10,8 +10,8 @@ fun MainPlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_home) {
-        InvisibleHitBoxPercent(0.08f, 0.50f, 0.84f, 0.14f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.08f, 0.66f, 0.84f, 0.14f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.04f, 0.495f, 0.92f, 0.145f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.04f, 0.658f, 0.92f, 0.145f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
     }
 }
 
@@ -22,20 +22,28 @@ fun LocalModePlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_samenet) {
-        InvisibleHitBoxPercent(0.08f, 0.48f, 0.84f, 0.15f, onAuthorClick, "Admin Mode", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.08f, 0.65f, 0.84f, 0.15f, onClientClick, "Victim Mode", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.04f, 0.478f, 0.92f, 0.155f, onAuthorClick, "Admin Mode", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.04f, 0.648f, 0.92f, 0.155f, onClientClick, "Victim Mode", showDebugBorder = showDebug)
     }
 }
 
 @Composable
 fun AuthorPlushOverlay(
+    pinText: String = "",
+    statusText: String = "",
     onOffClick: () -> Unit,
     onHomeClick: () -> Unit,
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_sn_admin_panel) {
-        InvisibleHitBoxPercent(0.09f, 0.74f, 0.82f, 0.085f, onOffClick, "OFF", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.84f, 0.82f, 0.085f, onHomeClick, "Back to Home", showDebugBorder = showDebug)
+    PlushScreenBackground(backgroundResId = R.drawable.sn_admin_panel) {
+        if (statusText.isNotBlank()) {
+            DynamicOverlayText(statusText, 0.06f, 0.18f, 0.88f, 0.07f, fontSizeSp = 15)
+        }
+        if (pinText.isNotBlank()) {
+            DynamicOverlayText(pinText, 0.14f, 0.31f, 0.72f, 0.09f, fontSizeSp = 30)
+        }
+        InvisibleHitBoxPercent(0.05f, 0.735f, 0.90f, 0.095f, onOffClick, "OFF", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.835f, 0.90f, 0.095f, onHomeClick, "Back to Home", showDebugBorder = showDebug)
     }
 }
 
@@ -53,14 +61,14 @@ fun ClientPlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_sn_victim_panel) {
-        DynamicPinField(pin, onPinChange, "Admin PIN (4 digits)", 0.09f, 0.255f, 0.82f, 0.055f)
-        InvisibleHitBoxPercent(0.09f, 0.325f, 0.82f, 0.065f, onStartClick, "Start Service", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.398f, 0.82f, 0.065f, onStopClick, "Stop Service", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.562f, 0.82f, 0.062f, onAccessibilityClick, "Accessibility Service", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.634f, 0.82f, 0.062f, onAdminClick, "Device Admin", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.706f, 0.82f, 0.062f, onShizukuClick, "Shizuku Permission", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.778f, 0.82f, 0.062f, onBatteryClick, "Disable Battery Optimization", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.885f, 0.82f, 0.068f, onHomeClick, "Back", showDebugBorder = showDebug)
+        DynamicPinField(pin, onPinChange, "Admin PIN (4 digits)", 0.05f, 0.255f, 0.90f, 0.058f)
+        InvisibleHitBoxPercent(0.05f, 0.323f, 0.90f, 0.068f, onStartClick, "Start Service", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.396f, 0.90f, 0.068f, onStopClick, "Stop Service", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.560f, 0.90f, 0.065f, onAccessibilityClick, "Accessibility Service", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.632f, 0.90f, 0.065f, onAdminClick, "Device Admin", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.704f, 0.90f, 0.065f, onShizukuClick, "Shizuku Permission", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.776f, 0.90f, 0.065f, onBatteryClick, "Disable Battery Optimization", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.883f, 0.90f, 0.072f, onHomeClick, "Back", showDebugBorder = showDebug)
     }
 }
 
@@ -70,7 +78,7 @@ fun LoginPlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_sign_in) {
-        InvisibleHitBoxPercent(0.09f, 0.53f, 0.82f, 0.11f, onSignInClick, "Sign in with Google", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.525f, 0.90f, 0.115f, onSignInClick, "Sign in with Google", showDebugBorder = showDebug)
     }
 }
 
@@ -82,9 +90,9 @@ fun DifNetModePlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_difnet) {
-        InvisibleHitBoxPercent(0.08f, 0.34f, 0.84f, 0.14f, onAdminClick, "Admin Mode", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.08f, 0.51f, 0.84f, 0.14f, onVictimClick, "Victim Mode", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.69f, 0.82f, 0.10f, onSignOutClick, "Sign Out", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.04f, 0.338f, 0.92f, 0.148f, onAdminClick, "Admin Mode", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.04f, 0.508f, 0.92f, 0.148f, onVictimClick, "Victim Mode", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.688f, 0.90f, 0.105f, onSignOutClick, "Sign Out", showDebugBorder = showDebug)
     }
 }
 
@@ -101,19 +109,20 @@ fun DeviceListPlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_dn_admin_panel) {
-        InvisibleHitBoxPercent(0.09f, 0.21f, 0.82f, 0.10f, onPairClick, "Pair", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.13f, 0.635f, 0.74f, 0.075f, onCloseClick, "Close", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.14f, 0.725f, 0.17f, 0.075f, onLockClick, "Lock", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.32f, 0.725f, 0.17f, 0.075f, onExitClick, "Exit", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.50f, 0.725f, 0.17f, 0.075f, onRestartClick, "Restart", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.68f, 0.725f, 0.17f, 0.075f, onStartClick, "Start", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.14f, 0.815f, 0.35f, 0.075f, onHideClick, "Hide App", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.51f, 0.815f, 0.35f, 0.075f, onShowClick, "Show App", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.05f, 0.205f, 0.90f, 0.105f, onPairClick, "Pair", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.09f, 0.632f, 0.82f, 0.080f, onCloseClick, "Close", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.10f, 0.722f, 0.19f, 0.080f, onLockClick, "Lock", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.30f, 0.722f, 0.19f, 0.080f, onExitClick, "Exit", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.50f, 0.722f, 0.19f, 0.080f, onRestartClick, "Restart", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.70f, 0.722f, 0.19f, 0.080f, onStartClick, "Start", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.10f, 0.812f, 0.39f, 0.080f, onHideClick, "Hide App", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.51f, 0.812f, 0.39f, 0.080f, onShowClick, "Show App", showDebugBorder = showDebug)
     }
 }
 
 @Composable
 fun DifNetVictimPlushOverlay(
+    pairingCode: String = "",
     onRefreshCodeClick: () -> Unit,
     onAccessibilityClick: () -> Unit,
     onAdminClick: () -> Unit,
@@ -121,9 +130,12 @@ fun DifNetVictimPlushOverlay(
     showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
     PlushScreenBackground(backgroundResId = R.drawable.bg_dn_victim_panel) {
-        InvisibleHitBoxPercent(0.15f, 0.50f, 0.70f, 0.065f, onRefreshCodeClick, "QR / Code", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.15f, 0.65f, 0.70f, 0.055f, onAccessibilityClick, "Accessibility", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.15f, 0.715f, 0.70f, 0.055f, onAdminClick, "Device Admin", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.15f, 0.78f, 0.70f, 0.055f, onBatteryClick, "Battery", showDebugBorder = showDebug)
+        if (pairingCode.isNotBlank()) {
+            DynamicOverlayText(pairingCode, 0.18f, 0.43f, 0.64f, 0.065f, fontSizeSp = 24)
+        }
+        InvisibleHitBoxPercent(0.10f, 0.50f, 0.80f, 0.070f, onRefreshCodeClick, "Refresh QR / Code", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.10f, 0.648f, 0.80f, 0.060f, onAccessibilityClick, "Accessibility", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.10f, 0.713f, 0.80f, 0.060f, onAdminClick, "Device Admin", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.10f, 0.778f, 0.80f, 0.060f, onBatteryClick, "Battery", showDebugBorder = showDebug)
     }
 }
