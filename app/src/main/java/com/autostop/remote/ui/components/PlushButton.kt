@@ -9,7 +9,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +23,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.autostop.remote.ui.theme.PlushShapes
 
 @Composable
@@ -35,6 +36,9 @@ fun PlushButton(
     color: Color,
     textColor: Color = Color.White,
     enabled: Boolean = true,
+    contentPaddingH: Int = 24,
+    contentPaddingV: Int = 16,
+    textSize: Int = 15,
 ) {
     var pressed by remember { mutableStateOf(false) }
     val pressScale by animateFloatAsState(
@@ -99,14 +103,16 @@ fun PlushButton(
                     ),
                     shape = PlushShapes.Pill,
                 )
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .padding(horizontal = contentPaddingH.dp, vertical = contentPaddingV.dp),
             contentAlignment = Alignment.Center,
         ) {
             Text(
                 text = text,
                 color = textColor,
                 fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.labelLarge,
+                fontSize = textSize.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
