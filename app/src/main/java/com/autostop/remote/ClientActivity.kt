@@ -126,9 +126,13 @@ class ClientActivity : AppCompatActivity() {
         getSharedPreferences("autostop", Context.MODE_PRIVATE)
             .edit().putString("pin", p).putBoolean("is_client", true).apply()
         val i = Intent(this, ClientService::class.java)
-        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
-        statusText = "Service running"
-        connectionText = "Searching for Admin on WiFi..."
+        try {
+            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+            statusText = "Starting service..."
+            connectionText = "Searching for Admin on WiFi..."
+        } catch (e: Exception) {
+            Toast.makeText(this, "Start failed: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
 
     private fun stopService() {

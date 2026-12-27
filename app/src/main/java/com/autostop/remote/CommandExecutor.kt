@@ -3,9 +3,7 @@ package com.autostop.remote
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.content.pm.PackageManager
-import android.net.Uri
 import android.os.BatteryManager
 import android.os.Build
 import android.util.Log
@@ -85,7 +83,6 @@ class CommandExecutor(private val ctx: Context) {
                 0
             )
             Log.d("AutoStop", "LauncherAlias DISABLED")
-            sendPackageChangedBroadcast()
             "OK: app hidden from launcher"
         } catch (e: Exception) {
             Log.e("AutoStop", "Hide failed", e)
@@ -102,7 +99,6 @@ class CommandExecutor(private val ctx: Context) {
                 0
             )
             Log.d("AutoStop", "LauncherAlias ENABLED")
-            sendPackageChangedBroadcast()
             "OK: app shown in launcher"
         } catch (e: Exception) {
             Log.e("AutoStop", "Show failed", e)
@@ -117,17 +113,6 @@ class CommandExecutor(private val ctx: Context) {
             state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
                 state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
         } catch (_: Exception) { false }
-    }
-
-    private fun sendPackageChangedBroadcast() {
-        try {
-            val intent = Intent(Intent.ACTION_PACKAGE_CHANGED)
-                .setData(Uri.parse("package:${ctx.packageName}"))
-            ctx.sendBroadcast(intent)
-            Log.d("AutoStop", "PACKAGE_CHANGED broadcast sent")
-        } catch (e: Exception) {
-            Log.e("AutoStop", "Broadcast failed", e)
-        }
     }
 
     private fun readBattery(): Int = try {

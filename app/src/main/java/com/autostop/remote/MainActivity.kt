@@ -35,22 +35,7 @@ class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // First-run: enable LauncherAlias so the icon appears in drawer.
-        // Manifest declares LauncherAlias enabled=false (to avoid synthetic
-        // App Info icon). This ensures the icon appears after first open.
-        val prefs = getSharedPreferences("autostop", MODE_PRIVATE)
-        if (!prefs.getBoolean("launcher_alias_enabled_once", false)) {
-            try {
-                val alias = ComponentName(this, "${packageName}.LauncherAlias")
-                packageManager.setComponentEnabledSetting(
-                    alias,
-                    PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                    0,
-                )
-                prefs.edit().putBoolean("launcher_alias_enabled_once", true).apply()
-            } catch (_: Exception) {}
-        }
-
+        // LauncherAlias enabled=true in manifest — no first-run hack needed.
         setContent {
             FeltTheme {
                 MainScreen(

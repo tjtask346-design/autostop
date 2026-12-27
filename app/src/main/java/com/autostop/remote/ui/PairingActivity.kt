@@ -41,9 +41,20 @@ class PairingActivity : AppCompatActivity() {
     ) { result ->
         if (result.resultCode == RESULT_OK) {
             val text = result.data?.getStringExtra(QRScannerActivity.EXTRA_SCAN_RESULT)
-            if (!text.isNullOrEmpty()) {
-                code = text.uppercase()
+            // QR might contain a URL or extra text — extract 6-char alnum tail
+            val cleaned = text?.trim()?.uppercase()
+                ?.filter { it.isLetterOrDigit() }
+                ?.takeLast(6)
+                .orEmpty()
+            if (cleaned.length == 6) {
+                code = cleaned
                 Toast.makeText(this, "QR scanned", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Invalid QR — expected a 6-character pairing code",
+                    Toast.LENGTH_LONG,
+                ).show()
             }
         }
     }

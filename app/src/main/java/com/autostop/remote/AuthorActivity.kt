@@ -1,12 +1,16 @@
 package com.autostop.remote
 
+import android.Manifest
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,8 +54,18 @@ class AuthorActivity : AppCompatActivity() {
     private var showOffDialog by mutableStateOf(false)
     private var lastOffResult by mutableStateOf<String?>(null)
 
+    private val notifPermLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
 
         val prefs = getSharedPreferences("autostop_author", MODE_PRIVATE)
         pin = prefs.getString("pin", null) ?: Random.nextInt(1000, 10000).toString().also {
@@ -118,19 +132,30 @@ class AuthorActivity : AppCompatActivity() {
 
     private fun confirmOff() {
         showOffDialog = false
-        val svc = AuthorServerService.instance ?: return
+        val svc = AuthorServerService.instance
+        if (svc == null || !AuthorServerService.isRunning) {
+            Toast.makeText(this, "Service stopped", Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (!svc.isConnected()) {
+            Toast.makeText(this, "Client disconnected", Toast.LENGTH_SHORT).show()
+            return
+        }
         lifecycleScope.launch {
             val (ok, msg) = svc.sendOff()
             if (!ok) {
+                statusText = "Connected"
                 Toast.makeText(this@AuthorActivity, msg, Toast.LENGTH_LONG).show()
                 return@launch
             }
             statusText = "OFF sent, waiting..."
             val result = svc.awaitOffResult(30000)
+            // 🔽 status reset — আগে stuck থাকত
+            statusText = "Connected"
             if (result != null) {
                 Toast.makeText(this@AuthorActivity, "Client: $result", Toast.LENGTH_LONG).show()
             } else {
-                Toast.makeText(this@AuthorActivity, "No response from client", Toast.LENGTH_LONG).show()
+                Toast.makeText(this@AuthorActivity, "No response from client (timeout)", Toast.LENGTH_LONG).show()
             }
         }
     }

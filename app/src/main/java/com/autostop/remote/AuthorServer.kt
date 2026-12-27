@@ -82,7 +82,12 @@ class AuthorServer(
         if (line == null) { try { s.close() } catch (_: Exception) {}; return@launch }
 
         val parts = line.split("|")
-        if (parts.size < 2 || parts[1] != pin) {
+        val pinOk = parts.size >= 2 && pin.isNotEmpty() &&
+            java.security.MessageDigest.isEqual(
+                parts[1].toByteArray(Charsets.UTF_8),
+                pin.toByteArray(Charsets.UTF_8)
+            )
+        if (!pinOk) {
             recordFailure(ip)
             try { w.write("${Protocol.AUTH_FAIL}\n"); w.flush() } catch (_: Exception) {}
             try { s.close() } catch (_: Exception) {}
