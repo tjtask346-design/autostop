@@ -3,91 +3,101 @@ package com.autostop.remote
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
-import android.widget.TextView
 import android.widget.Toast
-import androidx.activity.OnBackPressedCallback
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.setContent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.service.AuthorServerService
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import kotlinx.coroutines.*
+import com.autostop.remote.ui.components.PlushBackground
+import com.autostop.remote.ui.components.PlushButton
+import com.autostop.remote.ui.components.PlushCard
+import com.autostop.remote.ui.theme.PlushColors
+import com.autostop.remote.ui.theme.PlushShapes
+import com.autostop.remote.ui.theme.PlushTheme
+import kotlinx.coroutines.launch
 import kotlin.random.Random
 
 class AuthorActivity : AppCompatActivity() {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
-    private lateinit var tvStatus: TextView
-    private lateinit var tvPin: TextView
-    private lateinit var tvIp: TextView
-    private lateinit var pin: String
+    private var statusText by mutableStateOf("Waiting for Victim...")
+    private var ipText by mutableStateOf("")
+    private var pin by mutableStateOf("----")
+    private var showOffDialog by mutableStateOf(false)
+    private var lastOffResult by mutableStateOf<String?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_author)
-
-        tvStatus = findViewById(R.id.tvStatus)
-        tvPin = findViewById(R.id.tvPin)
-        tvIp = findViewById(R.id.tvIp)
 
         val prefs = getSharedPreferences("autostop_author", MODE_PRIVATE)
         pin = prefs.getString("pin", null) ?: Random.nextInt(1000, 10000).toString().also {
             prefs.edit().putString("pin", it).apply()
         }
-        tvPin.text = pin
 
-        // Start foreground service — keeps server alive across navigation
+        // Start service
         val intent = Intent(this, AuthorServerService::class.java)
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
 
-        findViewById<MaterialButton>(R.id.btnOff).setOnClickListener {
-            val svc = AuthorServerService.instance
-            if (svc == null || !AuthorServerService.isRunning || !svc.isConnected()) {
-                Toast.makeText(this, "Client not connected", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
+        setContent {
+            PlushTheme {
+                BackHandler { goHome() }
+                AuthorScreen(
+                    status = statusText,
+                    ip = ipText,
+                    pin = pin,
+                    showOffDialog = showOffDialog,
+                    onOffClick = { requestOff() },
+                    onOffConfirm = { confirmOff() },
+                    onOffCancel = { showOffDialog = false },
+                    onHomeClick = { goHome() },
+                )
             }
-            MaterialAlertDialogBuilder(this)
-                .setTitle("Send OFF command?")
-                .setMessage("This will force-stop all apps on the client and lock its screen.")
-                .setPositiveButton("Send OFF") { _, _ ->
-                    scope.launch {
-                        val (ok, msg) = svc.sendOff()
-                        if (!ok) {
-                            Toast.makeText(this@AuthorActivity, msg, Toast.LENGTH_LONG).show()
-                            return@launch
-                        }
-                        tvStatus.text = "OFF sent, waiting..."
-                        val result = svc.awaitOffResult(30000)
-                        if (result != null) {
-                            Toast.makeText(this@AuthorActivity, "Client: $result", Toast.LENGTH_LONG).show()
-                        } else {
-                            Toast.makeText(this@AuthorActivity, "No response from client", Toast.LENGTH_LONG).show()
-                        }
-                    }
-                }
-                .setNegativeButton("Cancel", null)
-                .show()
         }
-
-        findViewById<MaterialButton>(R.id.btnHome).setOnClickListener { goHome() }
-
-        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
-            override fun handleOnBackPressed() { goHome() }
-        })
     }
 
     override fun onResume() {
         super.onResume()
         AuthorServerService.statusListener = { status, conn ->
-            tvStatus.text = status
-            tvIp.text = conn
+            runOnUiThread {
+                statusText = status
+                ipText = conn
+            }
         }
         AuthorServerService.offResultListener = { details ->
-            Toast.makeText(this@AuthorActivity, "Client: $details", Toast.LENGTH_LONG).show()
+            runOnUiThread {
+                lastOffResult = details
+                Toast.makeText(this, "Client: $details", Toast.LENGTH_LONG).show()
+            }
         }
         val svc = AuthorServerService.instance
         if (svc?.isConnected() == true) {
-            tvStatus.text = "Connected"
+            statusText = "Connected"
         } else {
-            tvStatus.text = "Waiting for Victim..."
+            statusText = "Waiting for Victim..."
         }
     }
 
@@ -97,15 +107,142 @@ class AuthorActivity : AppCompatActivity() {
         AuthorServerService.offResultListener = null
     }
 
+    private fun requestOff() {
+        val svc = AuthorServerService.instance
+        if (svc == null || !AuthorServerService.isRunning || !svc.isConnected()) {
+            Toast.makeText(this, "Client not connected", Toast.LENGTH_SHORT).show()
+            return
+        }
+        showOffDialog = true
+    }
+
+    private fun confirmOff() {
+        showOffDialog = false
+        val svc = AuthorServerService.instance ?: return
+        lifecycleScope.launch {
+            val (ok, msg) = svc.sendOff()
+            if (!ok) {
+                Toast.makeText(this@AuthorActivity, msg, Toast.LENGTH_LONG).show()
+                return@launch
+            }
+            statusText = "OFF sent, waiting..."
+            val result = svc.awaitOffResult(30000)
+            if (result != null) {
+                Toast.makeText(this@AuthorActivity, "Client: $result", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(this@AuthorActivity, "No response from client", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
     private fun goHome() {
-        // Server runs in background — user can return anytime
         startActivity(Intent(this, MainActivity::class.java))
         finish()
     }
 
-    override fun onDestroy() {
-        scope.cancel()
-        super.onDestroy()
-        // Service NOT stopped — persists across navigation
+    @Composable
+    private fun AuthorScreen(
+        status: String,
+        ip: String,
+        pin: String,
+        showOffDialog: Boolean,
+        onOffClick: () -> Unit,
+        onOffConfirm: () -> Unit,
+        onOffCancel: () -> Unit,
+        onHomeClick: () -> Unit,
+    ) {
+        PlushBackground {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "Admin Mode",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = PlushColors.DeepNavy,
+                )
+
+                PlushCard {
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = PlushColors.DeepNavy,
+                    )
+                    if (ip.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = ip,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PlushColors.MutedSlate,
+                        )
+                    }
+                }
+
+                PlushCard(backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC))) {
+                    Column(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = "Enter this PIN on Victim",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PlushColors.MutedSlate,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            text = pin,
+                            fontSize = 48.sp,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            color = PlushColors.DeepNavy,
+                        )
+                    }
+                }
+
+                Spacer(Modifier.weight(1f))
+
+                PlushButton(
+                    text = "OFF",
+                    onClick = onOffClick,
+                    color = PlushColors.SoftRed,
+                    contentPaddingV = 24,
+                    textSize = 24,
+                )
+
+                PlushButton(
+                    text = "Back to Home",
+                    onClick = onHomeClick,
+                    color = PlushColors.AccentSky,
+                    contentPaddingV = 12,
+                    textSize = 14,
+                )
+            }
+        }
+
+        if (showOffDialog) {
+            AlertDialog(
+                onDismissRequest = onOffCancel,
+                title = { Text("Send OFF command?", color = PlushColors.DeepNavy) },
+                text = {
+                    Text(
+                        text = "This will force-stop all apps on the client and lock its screen.",
+                        color = PlushColors.MutedSlate,
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = onOffConfirm) { Text("Send OFF") }
+                },
+                dismissButton = {
+                    TextButton(onClick = onOffCancel) { Text("Cancel") }
+                },
+                containerColor = PlushColors.CloudWhite,
+                shape = PlushShapes.Card,
+            )
+        }
     }
 }

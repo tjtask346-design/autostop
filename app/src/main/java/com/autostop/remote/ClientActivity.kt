@@ -6,23 +6,49 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.autostop.remote.admin.AdminReceiver
 import com.autostop.remote.service.ClientService
-import com.google.android.material.button.MaterialButton
-import com.google.android.material.textfield.TextInputEditText
+import com.autostop.remote.ui.components.PlushBackground
+import com.autostop.remote.ui.components.PlushButton
+import com.autostop.remote.ui.components.PlushCard
+import com.autostop.remote.ui.components.PlushTextField
+import com.autostop.remote.ui.theme.PlushColors
+import com.autostop.remote.ui.theme.PlushTheme
 import rikka.shizuku.Shizuku
 
 class ClientActivity : AppCompatActivity() {
-    private lateinit var tvStatus: TextView
-    private lateinit var tvConnection: TextView
+    private var statusText by mutableStateOf("Service stopped")
+    private var connectionText by mutableStateOf("")
+    private var pin by mutableStateOf("")
 
     private val notifPermLauncher = registerForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -30,21 +56,21 @@ class ClientActivity : AppCompatActivity() {
 
     private val shizukuPermListener = Shizuku.OnRequestPermissionResultListener { code, result ->
         if (code == ShizukuHelper.REQ_CODE) {
-            Toast.makeText(this,
-                if (result == PackageManager.PERMISSION_GRANTED) "Shizuku granted" else "Shizuku denied",
-                Toast.LENGTH_SHORT).show()
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    if (result == PackageManager.PERMISSION_GRANTED) "Shizuku granted" else "Shizuku denied",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_client)
 
         val prefs = getSharedPreferences("autostop", Context.MODE_PRIVATE)
-        val etPin = findViewById<TextInputEditText>(R.id.etPin)
-        tvStatus = findViewById(R.id.tvStatus)
-        tvConnection = findViewById(R.id.tvConnection)
-        etPin.setText(prefs.getString("pin", ""))
+        pin = prefs.getString("pin", "") ?: ""
 
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -52,66 +78,213 @@ class ClientActivity : AppCompatActivity() {
             notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
-        findViewById<MaterialButton>(R.id.btnStart).setOnClickListener {
-            val p = etPin.text.toString().trim()
-            if (p.length != 4) {
-                Toast.makeText(this, "Enter 4-digit PIN", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            prefs.edit().putString("pin", p).putBoolean("is_client", true).apply()
-            val i = Intent(this, ClientService::class.java)
-            if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
-            tvStatus.text = "Service running"
-            tvConnection.text = "Searching for Admin on WiFi..."
-        }
-        findViewById<MaterialButton>(R.id.btnStop).setOnClickListener {
-            stopService(Intent(this, ClientService::class.java))
-            prefs.edit().putBoolean("is_client", false).apply()
-            tvStatus.text = "Service stopped"
-            tvConnection.text = ""
-        }
-        findViewById<MaterialButton>(R.id.btnHome).setOnClickListener { finish() }
+        if (ClientService.isRunning) statusText = "Service running"
 
-        findViewById<MaterialButton>(R.id.btnAccessibility).setOnClickListener {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-        }
-        findViewById<MaterialButton>(R.id.btnAdmin).setOnClickListener {
-            val i = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
-                putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN,
-                    ComponentName(this@ClientActivity, AdminReceiver::class.java))
-                putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                    "AutoStop needs device admin to lock screen")
+        setContent {
+            PlushTheme {
+                ClientScreen(
+                    status = statusText,
+                    connection = connectionText,
+                    pin = pin,
+                    onPinChange = { pin = it },
+                    onStartClick = { startService() },
+                    onStopClick = { stopService() },
+                    onHomeClick = { finish() },
+                    onAccessibilityClick = { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) },
+                    onAdminClick = { addAdmin() },
+                    onShizukuClick = { requestShizuku() },
+                    onBatteryClick = { ignoreBatteryOptimization() },
+                )
             }
-            startActivity(i)
-        }
-        findViewById<MaterialButton>(R.id.btnShizuku).setOnClickListener {
-            if (!ShizukuHelper.isBinderAlive()) {
-                Toast.makeText(this, "Shizuku app not running", Toast.LENGTH_LONG).show()
-                return@setOnClickListener
-            }
-            if (ShizukuHelper.isPermissionGranted()) {
-                Toast.makeText(this, "Shizuku already granted", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            ShizukuHelper.requestPermission()
-        }
-        findViewById<MaterialButton>(R.id.btnBattery).setOnClickListener {
-            val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-                .setData(android.net.Uri.parse("package:$packageName"))
-            try { startActivity(i) } catch (_: Exception) {}
         }
     }
 
     override fun onResume() {
         super.onResume()
-        ClientService.statusListener = { status, conn -> tvStatus.text = status; tvConnection.text = conn }
+        ClientService.statusListener = { status, conn ->
+            runOnUiThread {
+                statusText = status
+                connectionText = conn
+            }
+        }
         try { Shizuku.addRequestPermissionResultListener(shizukuPermListener) } catch (_: Exception) {}
-        if (ClientService.isRunning) tvStatus.text = "Service running"
+        if (ClientService.isRunning) statusText = "Service running"
     }
 
     override fun onPause() {
         super.onPause()
         ClientService.statusListener = null
         try { Shizuku.removeRequestPermissionResultListener(shizukuPermListener) } catch (_: Exception) {}
+    }
+
+    private fun startService() {
+        val p = pin.trim()
+        if (p.length != 4) {
+            Toast.makeText(this, "Enter 4-digit PIN", Toast.LENGTH_SHORT).show()
+            return
+        }
+        getSharedPreferences("autostop", Context.MODE_PRIVATE)
+            .edit().putString("pin", p).putBoolean("is_client", true).apply()
+        val i = Intent(this, ClientService::class.java)
+        if (Build.VERSION.SDK_INT >= 26) startForegroundService(i) else startService(i)
+        statusText = "Service running"
+        connectionText = "Searching for Admin on WiFi..."
+    }
+
+    private fun stopService() {
+        stopService(Intent(this, ClientService::class.java))
+        getSharedPreferences("autostop", Context.MODE_PRIVATE)
+            .edit().putBoolean("is_client", false).apply()
+        statusText = "Service stopped"
+        connectionText = ""
+    }
+
+    private fun addAdmin() {
+        val i = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+            putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN,
+                ComponentName(this@ClientActivity, AdminReceiver::class.java))
+            putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                "AutoStop needs device admin to lock screen")
+        }
+        startActivity(i)
+    }
+
+    private fun requestShizuku() {
+        if (!ShizukuHelper.isBinderAlive()) {
+            Toast.makeText(this, "Shizuku app not running", Toast.LENGTH_LONG).show()
+            return
+        }
+        if (ShizukuHelper.isPermissionGranted()) {
+            Toast.makeText(this, "Shizuku already granted", Toast.LENGTH_SHORT).show()
+            return
+        }
+        ShizukuHelper.requestPermission()
+    }
+
+    private fun ignoreBatteryOptimization() {
+        val i = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
+            .setData(Uri.parse("package:$packageName"))
+        try { startActivity(i) } catch (_: Exception) {}
+    }
+
+    @Composable
+    private fun ClientScreen(
+        status: String,
+        connection: String,
+        pin: String,
+        onPinChange: (String) -> Unit,
+        onStartClick: () -> Unit,
+        onStopClick: () -> Unit,
+        onHomeClick: () -> Unit,
+        onAccessibilityClick: () -> Unit,
+        onAdminClick: () -> Unit,
+        onShizukuClick: () -> Unit,
+        onBatteryClick: () -> Unit,
+    ) {
+        PlushBackground {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .systemBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Text(
+                    text = "Victim (SameNet)",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = PlushColors.DeepNavy,
+                )
+                Text(
+                    text = "Both phones must be on the same WiFi",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = PlushColors.MutedSlate,
+                )
+
+                PlushCard {
+                    Text(
+                        text = status,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = PlushColors.DeepNavy,
+                    )
+                    if (connection.isNotEmpty()) {
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            text = connection,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = PlushColors.MutedSlate,
+                        )
+                    }
+                }
+
+                PlushTextField(
+                    value = pin,
+                    onValueChange = onPinChange,
+                    placeholder = "Admin PIN (4 digits)",
+                    keyboardType = KeyboardType.Number,
+                    maxLength = 4,
+                    centered = true,
+                )
+
+                PlushButton(
+                    text = "Start Service",
+                    onClick = onStartClick,
+                    color = PlushColors.SoftGreen,
+                )
+                PlushButton(
+                    text = "Stop Service",
+                    onClick = onStopClick,
+                    color = PlushColors.SoftRed,
+                )
+
+                Text(
+                    text = "Permissions",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = PlushColors.DeepNavy,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+
+                PlushButton(
+                    text = "Accessibility Service",
+                    onClick = onAccessibilityClick,
+                    color = PlushColors.AccentSky,
+                    contentPaddingV = 12,
+                    textSize = 14,
+                )
+                PlushButton(
+                    text = "Device Admin (Screen Lock)",
+                    onClick = onAdminClick,
+                    color = PlushColors.AccentSky,
+                    contentPaddingV = 12,
+                    textSize = 14,
+                )
+                PlushButton(
+                    text = "Shizuku Permission (optional)",
+                    onClick = onShizukuClick,
+                    color = PlushColors.AccentSky,
+                    contentPaddingV = 12,
+                    textSize = 14,
+                )
+                PlushButton(
+                    text = "Disable Battery Optimization",
+                    onClick = onBatteryClick,
+                    color = PlushColors.AccentSky,
+                    contentPaddingV = 12,
+                    textSize = 14,
+                )
+
+                Spacer(Modifier.height(8.dp))
+                PlushButton(
+                    text = "Back",
+                    onClick = onHomeClick,
+                    color = PlushColors.MutedSlate,
+                    contentPaddingV = 12,
+                    textSize = 14,
+                )
+            }
+        }
     }
 }
