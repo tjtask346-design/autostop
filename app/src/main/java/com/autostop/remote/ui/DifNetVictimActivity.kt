@@ -55,11 +55,11 @@ import com.autostop.remote.admin.AdminReceiver
 import com.autostop.remote.data.DeviceRepository
 import com.autostop.remote.data.PairingDoc
 import com.autostop.remote.service.FirebaseCommandListenerService
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
@@ -98,7 +98,7 @@ class DifNetVictimActivity : AppCompatActivity() {
         generateCode()
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 DifNetVictimScreen(
                     email = email,
                     deviceName = deviceName,
@@ -251,7 +251,7 @@ class DifNetVictimActivity : AppCompatActivity() {
         onRejectClick: (PairingDoc) -> Unit,
         onRevokeClick: (PairingDoc) -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             LazyColumn(
                 modifier = Modifier.fillMaxSize().systemBarsPadding(),
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
@@ -262,18 +262,18 @@ class DifNetVictimActivity : AppCompatActivity() {
                         Text(
                             text = "Victim (Cloud)",
                             style = MaterialTheme.typography.headlineMedium,
-                            color = PlushColors.DeepNavy,
+                            color = FeltColors.DeepNavy,
                         )
                         Spacer(Modifier.height(2.dp))
                         Text(
                             text = email,
                             style = MaterialTheme.typography.bodySmall,
-                            color = PlushColors.MutedSlate,
+                            color = FeltColors.MutedSlate,
                         )
                         Text(
                             text = deviceName,
                             style = MaterialTheme.typography.bodySmall,
-                            color = PlushColors.MutedSlate,
+                            color = FeltColors.MutedSlate,
                         )
                     }
                 }
@@ -296,7 +296,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                         text = "Pending Pairing Requests",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                 }
                 if (pendingList.isEmpty()) {
@@ -312,7 +312,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                         text = "Paired Controllers",
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                 }
                 if (approvedList.isEmpty()) {
@@ -327,7 +327,7 @@ class DifNetVictimActivity : AppCompatActivity() {
 
         if (showQRDialog) {
             Dialog(onDismissRequest = onQRDismiss) {
-                PlushCard {
+                FeltCard {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         modifier = Modifier.padding(8.dp),
@@ -336,7 +336,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                             text = "Pairing QR — $currentCode",
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
-                            color = PlushColors.DeepNavy,
+                            color = FeltColors.DeepNavy,
                             textAlign = TextAlign.Center,
                         )
                         Spacer(Modifier.height(12.dp))
@@ -350,14 +350,14 @@ class DifNetVictimActivity : AppCompatActivity() {
                         } else {
                             Text(
                                 text = "QR generation failed",
-                                color = PlushColors.SoftRed,
+                                color = FeltColors.SoftRed,
                             )
                         }
                         Spacer(Modifier.height(12.dp))
-                        PlushButton(
+                        FeltButton(
                             text = "Close",
                             onClick = onQRDismiss,
-                            color = PlushColors.AccentSky,
+                            color = FeltColors.AccentSky,
                         )
                     }
                 }
@@ -371,29 +371,29 @@ class DifNetVictimActivity : AppCompatActivity() {
         onStart: () -> Unit,
         onStop: () -> Unit,
     ) {
-        PlushCard {
+        FeltCard {
             Text(
                 text = if (running) "🟢 Listening for commands" else "🔴 Listener not running",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = PlushColors.DeepNavy,
+                color = FeltColors.DeepNavy,
             )
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PlushButton(
+                FeltButton(
                     text = "Start",
                     onClick = onStart,
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.SoftGreen,
+                    color = FeltColors.SoftGreen,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Stop",
                     onClick = onStop,
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.SoftRed,
+                    color = FeltColors.SoftRed,
                 )
             }
         }
@@ -406,7 +406,7 @@ class DifNetVictimActivity : AppCompatActivity() {
         onShowQRClick: () -> Unit,
         onRefreshClick: () -> Unit,
     ) {
-        PlushCard(
+        FeltCard(
             onClick = onCodeClick,
             backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC)),
         ) {
@@ -417,7 +417,7 @@ class DifNetVictimActivity : AppCompatActivity() {
                 Text(
                     text = "Your Pairing Code (tap to copy)",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
@@ -425,28 +425,28 @@ class DifNetVictimActivity : AppCompatActivity() {
                     fontSize = 40.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "Share with Admin · valid 15 min",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PlushButton(
+                    FeltButton(
                         text = "QR CODE",
                         onClick = onShowQRClick,
-                        color = PlushColors.AccentSky,
+                        color = FeltColors.AccentSky,
                         contentPaddingH = 16,
                         contentPaddingV = 10,
                         textSize = 14,
                     )
-                    PlushButton(
+                    FeltButton(
                         text = "Refresh",
                         onClick = onRefreshClick,
-                        color = PlushColors.AccentSky,
+                        color = FeltColors.AccentSky,
                         contentPaddingH = 16,
                         contentPaddingV = 10,
                         textSize = 14,
@@ -462,35 +462,35 @@ class DifNetVictimActivity : AppCompatActivity() {
         onAdmin: () -> Unit,
         onBattery: () -> Unit,
     ) {
-        PlushCard {
+        FeltCard {
             Text(
                 text = "Required Permissions",
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = PlushColors.DeepNavy,
+                color = FeltColors.DeepNavy,
             )
             Spacer(Modifier.height(12.dp))
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                PlushButton(
+                FeltButton(
                     text = "Accessibility Service (Home + Recents)",
                     onClick = onAccessibility,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 16,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Device Admin (Screen Lock)",
                     onClick = onAdmin,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 16,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Disable Battery Optimization",
                     onClick = onBattery,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 16,
                     contentPaddingV = 12,
                     textSize = 14,
@@ -505,38 +505,38 @@ class DifNetVictimActivity : AppCompatActivity() {
         onApprove: (PairingDoc) -> Unit,
         onReject: (PairingDoc) -> Unit,
     ) {
-        PlushCard {
+        FeltCard {
             Text(
                 text = pairing.controllerEmail.ifEmpty { pairing.controllerUid.take(12) },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = PlushColors.DeepNavy,
+                color = FeltColors.DeepNavy,
             )
             Spacer(Modifier.height(4.dp))
             Text(
                 text = "Requests to control this device",
                 style = MaterialTheme.typography.bodySmall,
-                color = PlushColors.MutedSlate,
+                color = FeltColors.MutedSlate,
             )
             Spacer(Modifier.height(12.dp))
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                PlushButton(
+                FeltButton(
                     text = "Approve",
                     onClick = { onApprove(pairing) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.SoftGreen,
+                    color = FeltColors.SoftGreen,
                     contentPaddingH = 12,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Reject",
                     onClick = { onReject(pairing) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.SoftRed,
+                    color = FeltColors.SoftRed,
                     contentPaddingH = 12,
                     contentPaddingV = 12,
                     textSize = 14,
@@ -550,18 +550,18 @@ class DifNetVictimActivity : AppCompatActivity() {
         pairing: PairingDoc,
         onRevoke: (PairingDoc) -> Unit,
     ) {
-        PlushCard {
+        FeltCard {
             Text(
                 text = pairing.controllerEmail.ifEmpty { pairing.controllerUid.take(12) },
                 style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.Bold,
-                color = PlushColors.DeepNavy,
+                color = FeltColors.DeepNavy,
             )
             Spacer(Modifier.height(12.dp))
-            PlushButton(
+            FeltButton(
                 text = "Revoke Access",
                 onClick = { onRevoke(pairing) },
-                color = PlushColors.SoftRed,
+                color = FeltColors.SoftRed,
                 contentPaddingH = 16,
                 contentPaddingV = 12,
                 textSize = 14,
@@ -574,7 +574,7 @@ class DifNetVictimActivity : AppCompatActivity() {
         Text(
             text = text,
             style = MaterialTheme.typography.bodyMedium,
-            color = PlushColors.MutedSlate,
+            color = FeltColors.MutedSlate,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
         )
     }

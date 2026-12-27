@@ -27,10 +27,10 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.auth.FirebaseAuthManager
 import com.autostop.remote.data.DeviceRepository
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
@@ -68,7 +68,7 @@ class LoginActivity : AppCompatActivity() {
         }
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 LoginScreen(
                     isLoading = isLoading,
                     errorText = errorText,
@@ -91,7 +91,7 @@ class LoginActivity : AppCompatActivity() {
         errorText: String?,
         onSignInClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -103,21 +103,21 @@ class LoginActivity : AppCompatActivity() {
                 Text(
                     text = "AutoStop Cloud",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Spacer(Modifier.height(8.dp))
                 Text(
                     text = "Sign in to enable cross-network control",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                     textAlign = TextAlign.Center,
                 )
                 Spacer(Modifier.height(48.dp))
 
-                PlushButton(
+                FeltButton(
                     text = "Sign in with Google",
                     onClick = onSignInClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     enabled = !isLoading,
                 )
 
@@ -125,7 +125,7 @@ class LoginActivity : AppCompatActivity() {
                     Spacer(Modifier.height(24.dp))
                     CircularProgressIndicator(
                         modifier = Modifier.size(36.dp),
-                        color = PlushColors.AccentSky,
+                        color = FeltColors.AccentSky,
                         strokeWidth = 3.dp,
                     )
                 }
@@ -135,7 +135,7 @@ class LoginActivity : AppCompatActivity() {
                     Text(
                         text = errorText,
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.SoftRed,
+                        color = FeltColors.SoftRed,
                         textAlign = TextAlign.Center,
                     )
                 }

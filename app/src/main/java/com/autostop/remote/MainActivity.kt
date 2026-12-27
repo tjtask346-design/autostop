@@ -26,10 +26,10 @@ import androidx.compose.ui.unit.dp
 import com.autostop.remote.auth.FirebaseAuthManager
 import com.autostop.remote.ui.DifNetModeActivity
 import com.autostop.remote.ui.LoginActivity
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,7 +52,7 @@ class MainActivity : AppCompatActivity() {
         }
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 MainScreen(
                     onSameNetClick = {
                         startActivity(Intent(this, LocalModeActivity::class.java))
@@ -75,7 +75,7 @@ class MainActivity : AppCompatActivity() {
         onSameNetClick: () -> Unit,
         onDifNetClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -93,53 +93,53 @@ class MainActivity : AppCompatActivity() {
                 Text(
                     text = "AutoStop",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = "Choose connection mode",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
                 Spacer(Modifier.height(32.dp))
 
-                PlushCard(
+                FeltCard(
                     onClick = onSameNetClick,
                     backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC)),
                 ) {
                     Text(
                         text = "📶  SameNet",
                         style = MaterialTheme.typography.titleLarge,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Both phones on the SAME WiFi — no account needed",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                PlushCard(
+                FeltCard(
                     onClick = onDifNetClick,
                     backgroundGradient = listOf(Color(0xFFE4D9F5), Color(0xFFF0E8FA)),
                 ) {
                     Text(
                         text = "🌐  DifNet",
                         style = MaterialTheme.typography.titleLarge,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Different networks — anywhere with internet",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text = "Requires Google Sign-In",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 }
             }

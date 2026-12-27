@@ -35,12 +35,12 @@ import com.autostop.remote.data.CommandRepository
 import com.autostop.remote.data.CommandTypes
 import com.autostop.remote.data.DeviceRepository
 import com.autostop.remote.data.PairingDoc
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushShapes
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltShapes
+import com.autostop.remote.ui.theme.FeltTheme
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.launch
@@ -60,7 +60,7 @@ class DeviceListActivity : AppCompatActivity() {
         cmdRepo = CommandRepository()
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 DeviceListScreen(
                     devices = devices,
                     errorText = errorText,
@@ -136,7 +136,7 @@ class DeviceListActivity : AppCompatActivity() {
         onSendOffCancel: () -> Unit,
         onDoSend: (PairingDoc, String) -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
                 Row(
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
@@ -145,14 +145,14 @@ class DeviceListActivity : AppCompatActivity() {
                     Text(
                         text = "Paired Devices",
                         style = MaterialTheme.typography.headlineMedium,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                         modifier = Modifier.weight(1f),
                     )
-                    PlushButton(
+                    FeltButton(
                         text = "Pair",
                         onClick = onPairClick,
                         modifier = Modifier.padding(start = 8.dp),
-                        color = PlushColors.AccentSky,
+                        color = FeltColors.AccentSky,
                         contentPaddingH = 20,
                         contentPaddingV = 12,
                         textSize = 14,
@@ -169,7 +169,7 @@ class DeviceListActivity : AppCompatActivity() {
                             Text(
                                 text = errorText,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = PlushColors.SoftRed,
+                                color = FeltColors.SoftRed,
                                 modifier = Modifier.padding(16.dp),
                             )
                         }
@@ -177,7 +177,7 @@ class DeviceListActivity : AppCompatActivity() {
                             Text(
                                 text = "No paired devices. Tap 'Pair' to add one.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = PlushColors.MutedSlate,
+                                color = FeltColors.MutedSlate,
                                 modifier = Modifier.padding(16.dp),
                             )
                         }
@@ -197,11 +197,11 @@ class DeviceListActivity : AppCompatActivity() {
             val p = showOffDialog
             AlertDialog(
                 onDismissRequest = onSendOffCancel,
-                title = { Text("Send Close?", color = PlushColors.DeepNavy) },
+                title = { Text("Send Close?", color = FeltColors.DeepNavy) },
                 text = {
                     Text(
                         text = "Victim: ${p.targetDeviceName}\n\nThis will go to home screen, clear recents, and lock the screen.",
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 },
                 confirmButton = {
@@ -210,8 +210,8 @@ class DeviceListActivity : AppCompatActivity() {
                 dismissButton = {
                     TextButton(onClick = onSendOffCancel) { Text("Cancel") }
                 },
-                containerColor = PlushColors.CloudWhite,
-                shape = PlushShapes.Card,
+                containerColor = FeltColors.CloudWhite,
+                shape = FeltShapes.Card,
             )
         }
     }
@@ -222,18 +222,18 @@ class DeviceListActivity : AppCompatActivity() {
         onSendOffClick: () -> Unit,
         onDoSend: (String) -> Unit,
     ) {
-        PlushCard {
+        FeltCard {
             Text(
                 text = pairing.targetDeviceName.ifEmpty { "Unknown Device" },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = PlushColors.DeepNavy,
+                color = FeltColors.DeepNavy,
             )
             Spacer(Modifier.height(2.dp))
             Text(
                 text = pairing.targetEmail.ifEmpty { pairing.targetUid.take(12) },
                 style = MaterialTheme.typography.bodySmall,
-                color = PlushColors.MutedSlate,
+                color = FeltColors.MutedSlate,
             )
 
             if (pairing.status != "APPROVED") {
@@ -241,24 +241,24 @@ class DeviceListActivity : AppCompatActivity() {
                 Text(
                     text = "⏳ Waiting for target to approve...",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
-                return@PlushCard
+                return@FeltCard
             }
 
             Spacer(Modifier.height(6.dp))
             Text(
                 text = buildBatteryAgeLine(pairing),
                 style = MaterialTheme.typography.bodySmall,
-                color = PlushColors.MutedSlate,
+                color = FeltColors.MutedSlate,
             )
 
             Spacer(Modifier.height(12.dp))
-            PlushButton(
+            FeltButton(
                 text = "Close",
                 onClick = onSendOffClick,
                 modifier = Modifier.fillMaxWidth(),
-                color = PlushColors.SoftRed,
+                color = FeltColors.SoftRed,
                 textSize = 18,
             )
 
@@ -267,38 +267,38 @@ class DeviceListActivity : AppCompatActivity() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                PlushButton(
+                FeltButton(
                     text = "Lock",
                     onClick = { onDoSend(CommandTypes.LOCK_SCREEN) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Exit",
                     onClick = { onDoSend(CommandTypes.EXIT_CURRENT_APP) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Recents",
                     onClick = { onDoSend(CommandTypes.CLEAR_RECENTS) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Status",
                     onClick = { onDoSend(CommandTypes.GET_DEVICE_STATUS) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingH = 4,
                     contentPaddingV = 10,
                     textSize = 14,
@@ -310,20 +310,20 @@ class DeviceListActivity : AppCompatActivity() {
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                PlushButton(
+                FeltButton(
                     text = "Hide App",
                     onClick = { onDoSend(CommandTypes.HIDE_APP) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.SoftRed,
+                    color = FeltColors.SoftRed,
                     contentPaddingH = 8,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Show App",
                     onClick = { onDoSend(CommandTypes.SHOW_APP) },
                     modifier = Modifier.weight(1f),
-                    color = PlushColors.SoftGreen,
+                    color = FeltColors.SoftGreen,
                     contentPaddingH = 8,
                     contentPaddingV = 12,
                     textSize = 14,

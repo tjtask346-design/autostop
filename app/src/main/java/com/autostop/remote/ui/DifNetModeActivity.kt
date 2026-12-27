@@ -20,11 +20,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.autostop.remote.MainActivity
 import com.autostop.remote.auth.FirebaseAuthManager
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 import kotlinx.coroutines.launch
 import androidx.lifecycle.lifecycleScope
 
@@ -35,7 +35,7 @@ class DifNetModeActivity : AppCompatActivity() {
         val auth = FirebaseAuthManager(this)
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 DifNetModeScreen(
                     email = auth.email.ifEmpty { "not signed in" },
                     onAdminClick = {
@@ -66,7 +66,7 @@ class DifNetModeActivity : AppCompatActivity() {
         onVictimClick: () -> Unit,
         onSignOutClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -78,55 +78,55 @@ class DifNetModeActivity : AppCompatActivity() {
                 Text(
                     text = "DifNet (Cloud)",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
                     text = email,
                     style = MaterialTheme.typography.bodySmall,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
                 Spacer(Modifier.height(24.dp))
 
-                PlushCard(
+                FeltCard(
                     onClick = onAdminClick,
                     backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC)),
                 ) {
                     Text(
                         text = "Admin Mode",
                         style = MaterialTheme.typography.titleLarge,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Control paired devices over internet",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                PlushCard(
+                FeltCard(
                     onClick = onVictimClick,
                     backgroundGradient = listOf(Color(0xFFE4D9F5), Color(0xFFF0E8FA)),
                 ) {
                     Text(
                         text = "Victim Mode",
                         style = MaterialTheme.typography.titleLarge,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "This device can be controlled remotely",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 }
                 Spacer(Modifier.height(32.dp))
 
-                PlushButton(
+                FeltButton(
                     text = "Sign Out",
                     onClick = onSignOutClick,
-                    color = PlushColors.SoftRed,
+                    color = FeltColors.SoftRed,
                 )
             }
         }

@@ -4,33 +4,32 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
-private val PlushColorScheme = lightColorScheme(
-    primary = PlushColors.AccentSky,
-    onPrimary = PlushColors.IceWhite,
-    primaryContainer = PlushColors.SkyPrimary,
-    onPrimaryContainer = PlushColors.DeepNavy,
-    secondary = PlushColors.SoftLavender,
-    onSecondary = PlushColors.IceWhite,
-    secondaryContainer = Color(0xFFE0D5F5),
-    onSecondaryContainer = PlushColors.DeepNavy,
-    tertiary = PlushColors.SoftGreen,
-    onTertiary = PlushColors.IceWhite,
-    background = PlushColors.SkySecondary,
-    onBackground = PlushColors.DeepNavy,
-    surface = PlushColors.CloudWhite,
-    onSurface = PlushColors.DeepNavy,
-    surfaceVariant = PlushColors.SkyTertiary,
-    onSurfaceVariant = PlushColors.MutedSlate,
-    error = PlushColors.SoftRed,
-    onError = PlushColors.IceWhite,
+private val FeltColorScheme = lightColorScheme(
+    primary = FeltColors.AccentSky,
+    onPrimary = FeltColors.DeepNavy,
+    primaryContainer = FeltColors.HillMid,
+    onPrimaryContainer = FeltColors.DeepNavy,
+    secondary = FeltColors.SoftLavender,
+    onSecondary = FeltColors.DeepNavy,
+    secondaryContainer = FeltColors.SoftLavender,
+    onSecondaryContainer = FeltColors.DeepNavy,
+    tertiary = FeltColors.SoftYellow,
+    onTertiary = FeltColors.DeepNavy,
+    background = FeltColors.CloudWhite,
+    onBackground = FeltColors.DeepNavy,
+    surface = FeltColors.CloudWhite,
+    onSurface = FeltColors.DeepNavy,
+    surfaceVariant = FeltColors.IceWhite,
+    onSurfaceVariant = FeltColors.MutedSlate,
+    error = FeltColors.SoftRed,
+    onError = FeltColors.IceWhite,
 )
 
-private val PlushTypography = Typography(
+private val FeltTypography = Typography(
     headlineLarge = TextStyle(fontSize = 28.sp, fontWeight = FontWeight.Bold),
     headlineMedium = TextStyle(fontSize = 24.sp, fontWeight = FontWeight.SemiBold),
     titleLarge = TextStyle(fontSize = 20.sp, fontWeight = FontWeight.SemiBold),
@@ -42,10 +41,10 @@ private val PlushTypography = Typography(
 )
 
 @Composable
-fun PlushTheme(content: @Composable () -> Unit) {
+fun FeltTheme(content: @Composable () -> Unit) {
     MaterialTheme(
-        colorScheme = PlushColorScheme,
-        typography = PlushTypography,
+        colorScheme = FeltColorScheme,
+        typography = FeltTypography,
         content = content,
     )
 }

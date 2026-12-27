@@ -18,16 +18,16 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 
 class LocalModeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent {
-            PlushTheme {
+            FeltTheme {
                 LocalModeScreen(
                     onAuthorClick = {
                         startActivity(Intent(this, AuthorActivity::class.java))
@@ -45,7 +45,7 @@ class LocalModeActivity : AppCompatActivity() {
         onAuthorClick: () -> Unit,
         onClientClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -57,47 +57,47 @@ class LocalModeActivity : AppCompatActivity() {
                 Text(
                     text = "SameNet (Local WiFi)",
                     style = MaterialTheme.typography.headlineLarge,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
                     text = "Both phones must be on the same WiFi",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
                 Spacer(Modifier.height(32.dp))
 
-                PlushCard(
+                FeltCard(
                     onClick = onAuthorClick,
                     backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC)),
                 ) {
                     Text(
                         text = "Admin Mode",
                         style = MaterialTheme.typography.titleLarge,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "Send commands to Victim (local WiFi)",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 }
                 Spacer(Modifier.height(16.dp))
-                PlushCard(
+                FeltCard(
                     onClick = onClientClick,
                     backgroundGradient = listOf(Color(0xFFE4D9F5), Color(0xFFF0E8FA)),
                 ) {
                     Text(
                         text = "Victim Mode",
                         style = MaterialTheme.typography.titleLarge,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(
                         text = "This phone will receive commands (local WiFi)",
                         style = MaterialTheme.typography.bodySmall,
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 }
             }

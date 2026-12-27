@@ -37,12 +37,12 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import com.autostop.remote.admin.AdminReceiver
 import com.autostop.remote.service.ClientService
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.components.PlushTextField
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.components.FeltTextField
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 import rikka.shizuku.Shizuku
 
 class ClientActivity : AppCompatActivity() {
@@ -81,7 +81,7 @@ class ClientActivity : AppCompatActivity() {
         if (ClientService.isRunning) statusText = "Service running"
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 ClientScreen(
                     status = statusText,
                     connection = connectionText,
@@ -181,7 +181,7 @@ class ClientActivity : AppCompatActivity() {
         onShizukuClick: () -> Unit,
         onBatteryClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -194,32 +194,32 @@ class ClientActivity : AppCompatActivity() {
                 Text(
                     text = "Victim (SameNet)",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Text(
                     text = "Both phones must be on the same WiFi",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
 
-                PlushCard {
+                FeltCard {
                     Text(
                         text = status,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     if (connection.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = connection,
                             style = MaterialTheme.typography.bodySmall,
-                            color = PlushColors.MutedSlate,
+                            color = FeltColors.MutedSlate,
                         )
                     }
                 }
 
-                PlushTextField(
+                FeltTextField(
                     value = pin,
                     onValueChange = onPinChange,
                     placeholder = "Admin PIN (4 digits)",
@@ -228,59 +228,59 @@ class ClientActivity : AppCompatActivity() {
                     centered = true,
                 )
 
-                PlushButton(
+                FeltButton(
                     text = "Start Service",
                     onClick = onStartClick,
-                    color = PlushColors.SoftGreen,
+                    color = FeltColors.SoftGreen,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Stop Service",
                     onClick = onStopClick,
-                    color = PlushColors.SoftRed,
+                    color = FeltColors.SoftRed,
                 )
 
                 Text(
                     text = "Permissions",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                     modifier = Modifier.padding(top = 8.dp),
                 )
 
-                PlushButton(
+                FeltButton(
                     text = "Accessibility Service",
                     onClick = onAccessibilityClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Device Admin (Screen Lock)",
                     onClick = onAdminClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Shizuku Permission (optional)",
                     onClick = onShizukuClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
-                PlushButton(
+                FeltButton(
                     text = "Disable Battery Optimization",
                     onClick = onBatteryClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
 
                 Spacer(Modifier.height(8.dp))
-                PlushButton(
+                FeltButton(
                     text = "Back",
                     onClick = onHomeClick,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                     contentPaddingV = 12,
                     textSize = 14,
                 )

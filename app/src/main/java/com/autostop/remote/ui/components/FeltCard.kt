@@ -1,10 +1,6 @@
 package com.autostop.remote.ui.components
 
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,39 +13,46 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushShapes
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltShapes
 
+/**
+ * Feltmorphism card:
+ * - Cream wool felt surface
+ * - Stitched dashed border (thread accent)
+ * - Soft warm ambient shadow (stacked felt layers)
+ * - Instant press feedback (no animated transition)
+ *
+ * backgroundGradient param accepted for API compat but IGNORED —
+ * all cards use uniform cream felt for visual consistency.
+ */
 @Composable
-fun PlushCard(
+fun FeltCard(
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
-    backgroundGradient: List<Color> = listOf(PlushColors.CloudWhite, PlushColors.IceWhite),
+    @Suppress("UNUSED_PARAMETER") background: Color = FeltColors.CloudWhite,
+    @Suppress("UNUSED_PARAMETER") backgroundGradient: List<Color> = emptyList(),
     contentPadding: Int = 20,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     var pressed by remember { mutableStateOf(false) }
-    val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.97f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium,
-        ),
-        label = "card_press",
-    )
+    val scale = if (pressed) 0.98f else 1f
 
     Box(
         modifier = modifier
             .fillMaxWidth()
             .graphicsLayer {
-                scaleX = pressScale
-                scaleY = pressScale
+                scaleX = scale
+                scaleY = scale
             }
             .then(
                 if (onClick != null) {
@@ -66,32 +69,34 @@ fun PlushCard(
                 } else Modifier,
             ),
     ) {
+        // Soft warm ambient shadow
         Box(
             modifier = Modifier
                 .matchParentSize()
                 .shadow(
-                    elevation = 14.dp,
-                    shape = PlushShapes.Card,
-                    ambientColor = PlushColors.ShadowTint.copy(alpha = 0.25f),
-                    spotColor = PlushColors.ShadowTint.copy(alpha = 0.35f),
+                    elevation = 6.dp,
+                    shape = FeltShapes.Card,
+                    ambientColor = FeltColors.ShadowTint.copy(alpha = 0.30f),
+                    spotColor = FeltColors.ShadowTint.copy(alpha = 0.38f),
                 ),
         )
+        // Cream felt surface
         Column(
             modifier = Modifier
-                .background(
-                    brush = Brush.verticalGradient(colors = backgroundGradient),
-                    shape = PlushShapes.Card,
-                )
-                .border(
-                    width = 1.dp,
-                    brush = Brush.verticalGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.85f),
-                            Color.White.copy(alpha = 0.15f),
+                .background(FeltColors.CloudWhite, FeltShapes.Card)
+                .drawBehind {
+                    // Stitched border (running stitch)
+                    drawRoundRect(
+                        color = FeltColors.Thread.copy(alpha = 0.7f),
+                        cornerRadius = CornerRadius(20.dp.toPx()),
+                        style = Stroke(
+                            width = 1.2.dp.toPx(),
+                            pathEffect = PathEffect.dashPathEffect(
+                                floatArrayOf(8f, 8f), 0f,
+                            ),
                         ),
-                    ),
-                    shape = PlushShapes.Card,
-                )
+                    )
+                }
                 .padding(contentPadding.dp),
             content = content,
         )

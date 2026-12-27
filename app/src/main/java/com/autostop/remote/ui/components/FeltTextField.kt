@@ -16,7 +16,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -25,11 +24,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushShapes
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltShapes
 
 @Composable
-fun PlushTextField(
+fun FeltTextField(
     value: String,
     onValueChange: (String) -> Unit,
     placeholder: String,
@@ -44,11 +43,12 @@ fun PlushTextField(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .background(color = PlushColors.IceWhite, shape = PlushShapes.InputField)
+            .background(FeltColors.IceWhite, FeltShapes.InputField)
             .border(
-                width = 1.dp,
-                color = if (isFocused) PlushColors.AccentSky else Color.White.copy(alpha = 0.5f),
-                shape = PlushShapes.InputField,
+                width = if (isFocused) 2.dp else 1.dp,
+                color = if (isFocused) FeltColors.AccentSky
+                        else FeltColors.Thread.copy(alpha = 0.4f),
+                shape = FeltShapes.InputField,
             )
             .padding(horizontal = 20.dp, vertical = 16.dp),
         contentAlignment = if (centered) Alignment.Center else Alignment.CenterStart,
@@ -56,11 +56,9 @@ fun PlushTextField(
         if (value.isEmpty()) {
             Text(
                 text = placeholder,
-                color = PlushColors.MutedSlate.copy(alpha = 0.7f),
-                style = TextStyle(
-                    fontSize = 16.sp,
-                    textAlign = if (centered) TextAlign.Center else TextAlign.Start,
-                ),
+                color = FeltColors.MutedSlate.copy(alpha = 0.65f),
+                fontSize = 15.sp,
+                textAlign = if (centered) TextAlign.Center else TextAlign.Start,
             )
         }
         BasicTextField(
@@ -72,13 +70,13 @@ fun PlushTextField(
                 .fillMaxWidth()
                 .onFocusChanged { isFocused = it.isFocused },
             textStyle = TextStyle(
-                color = PlushColors.DeepNavy,
-                fontSize = 16.sp,
+                color = FeltColors.DeepNavy,
+                fontSize = 15.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = if (monospace) FontFamily.Monospace else FontFamily.Default,
                 textAlign = if (centered) TextAlign.Center else TextAlign.Start,
             ),
-            cursorBrush = SolidColor(PlushColors.AccentSky),
+            cursorBrush = SolidColor(FeltColors.AccentSky),
             keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
             singleLine = true,
         )

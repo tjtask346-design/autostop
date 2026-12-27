@@ -34,12 +34,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.service.AuthorServerService
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.components.PlushCard
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushShapes
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.components.FeltCard
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltShapes
+import com.autostop.remote.ui.theme.FeltTheme
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -63,7 +63,7 @@ class AuthorActivity : AppCompatActivity() {
         if (Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 BackHandler { goHome() }
                 AuthorScreen(
                     status = statusText,
@@ -151,7 +151,7 @@ class AuthorActivity : AppCompatActivity() {
         onOffCancel: () -> Unit,
         onHomeClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -163,27 +163,27 @@ class AuthorActivity : AppCompatActivity() {
                 Text(
                     text = "Admin Mode",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
 
-                PlushCard {
+                FeltCard {
                     Text(
                         text = status,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.Bold,
-                        color = PlushColors.DeepNavy,
+                        color = FeltColors.DeepNavy,
                     )
                     if (ip.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))
                         Text(
                             text = ip,
                             style = MaterialTheme.typography.bodySmall,
-                            color = PlushColors.MutedSlate,
+                            color = FeltColors.MutedSlate,
                         )
                     }
                 }
 
-                PlushCard(backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC))) {
+                FeltCard(backgroundGradient = listOf(Color(0xFFD5E8F7), Color(0xFFEAF3FC))) {
                     Column(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalAlignment = Alignment.CenterHorizontally,
@@ -191,7 +191,7 @@ class AuthorActivity : AppCompatActivity() {
                         Text(
                             text = "Enter this PIN on Victim",
                             style = MaterialTheme.typography.bodySmall,
-                            color = PlushColors.MutedSlate,
+                            color = FeltColors.MutedSlate,
                         )
                         Spacer(Modifier.height(8.dp))
                         Text(
@@ -199,26 +199,26 @@ class AuthorActivity : AppCompatActivity() {
                             fontSize = 48.sp,
                             fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Monospace,
-                            color = PlushColors.DeepNavy,
+                            color = FeltColors.DeepNavy,
                         )
                     }
                 }
 
                 Spacer(Modifier.weight(1f))
 
-                PlushButton(
+                FeltButton(
                     text = "OFF",
                     onClick = onOffClick,
-                    color = PlushColors.SoftRed,
+                    color = FeltColors.SoftRed,
                     contentPaddingV = 22,
                     textSize = 28,
                     bold = true,
                 )
 
-                PlushButton(
+                FeltButton(
                     text = "Back to Home",
                     onClick = onHomeClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
@@ -228,11 +228,11 @@ class AuthorActivity : AppCompatActivity() {
         if (showOffDialog) {
             AlertDialog(
                 onDismissRequest = onOffCancel,
-                title = { Text("Send OFF command?", color = PlushColors.DeepNavy) },
+                title = { Text("Send OFF command?", color = FeltColors.DeepNavy) },
                 text = {
                     Text(
                         text = "This will force-stop all apps on the client and lock its screen.",
-                        color = PlushColors.MutedSlate,
+                        color = FeltColors.MutedSlate,
                     )
                 },
                 confirmButton = {
@@ -241,8 +241,8 @@ class AuthorActivity : AppCompatActivity() {
                 dismissButton = {
                     TextButton(onClick = onOffCancel) { Text("Cancel") }
                 },
-                containerColor = PlushColors.CloudWhite,
-                shape = PlushShapes.Card,
+                containerColor = FeltColors.CloudWhite,
+                shape = FeltShapes.Card,
             )
         }
     }

@@ -25,11 +25,11 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.data.DeviceRepository
-import com.autostop.remote.ui.components.PlushBackground
-import com.autostop.remote.ui.components.PlushButton
-import com.autostop.remote.ui.components.PlushTextField
-import com.autostop.remote.ui.theme.PlushColors
-import com.autostop.remote.ui.theme.PlushTheme
+import com.autostop.remote.ui.components.FeltBackground
+import com.autostop.remote.ui.components.FeltButton
+import com.autostop.remote.ui.components.FeltTextField
+import com.autostop.remote.ui.theme.FeltColors
+import com.autostop.remote.ui.theme.FeltTheme
 import kotlinx.coroutines.launch
 
 class PairingActivity : AppCompatActivity() {
@@ -53,7 +53,7 @@ class PairingActivity : AppCompatActivity() {
         repo = DeviceRepository(this)
 
         setContent {
-            PlushTheme {
+            FeltTheme {
                 PairingScreen(
                     code = code,
                     onCodeChange = { code = it },
@@ -101,7 +101,7 @@ class PairingActivity : AppCompatActivity() {
         onRedeemClick: () -> Unit,
         onBackClick: () -> Unit,
     ) {
-        PlushBackground {
+        FeltBackground {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -113,16 +113,16 @@ class PairingActivity : AppCompatActivity() {
                 Text(
                     text = "Pair a Device",
                     style = MaterialTheme.typography.headlineMedium,
-                    color = PlushColors.DeepNavy,
+                    color = FeltColors.DeepNavy,
                 )
                 Text(
                     text = "Enter or scan the 6-character code shown on the Target device",
                     style = MaterialTheme.typography.bodySmall,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                 )
 
                 Spacer(Modifier.height(12.dp))
-                PlushTextField(
+                FeltTextField(
                     value = code,
                     onValueChange = { onCodeChange(it.uppercase()) },
                     placeholder = "Pairing Code",
@@ -132,22 +132,22 @@ class PairingActivity : AppCompatActivity() {
                     centered = true,
                 )
 
-                PlushButton(
+                FeltButton(
                     text = "📷  Scan QR Code",
                     onClick = onScanClick,
-                    color = PlushColors.AccentSky,
+                    color = FeltColors.AccentSky,
                 )
 
-                PlushButton(
+                FeltButton(
                     text = "Pair",
                     onClick = onRedeemClick,
-                    color = PlushColors.SoftGreen,
+                    color = FeltColors.SoftGreen,
                 )
 
-                PlushButton(
+                FeltButton(
                     text = "Back",
                     onClick = onBackClick,
-                    color = PlushColors.MutedSlate,
+                    color = FeltColors.MutedSlate,
                     contentPaddingV = 12,
                     textSize = 14,
                 )
