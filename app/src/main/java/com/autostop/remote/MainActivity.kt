@@ -1,4 +1,7 @@
 package com.autostop.remote
+import com.autostop.remote.ui.components.MainPlushOverlay
+import com.autostop.remote.ui.components.PlushScreenConfig
+import androidx.compose.foundation.layout.Box
 
 import android.content.ComponentName
 import android.content.Intent
@@ -38,6 +41,7 @@ class MainActivity : AppCompatActivity() {
         // LauncherAlias enabled=true in manifest — no first-run hack needed.
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 MainScreen(
                     onSameNetClick = {
                         startActivity(Intent(this, LocalModeActivity::class.java))
@@ -51,6 +55,10 @@ class MainActivity : AppCompatActivity() {
                         }
                     },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        MainPlushOverlay(onSameNetClick = {}, onDifNetClick = {})
+                    }
+                }
             }
         }
     }

@@ -1,4 +1,7 @@
 package com.autostop.remote.ui
+import com.autostop.remote.ui.components.DeviceListPlushOverlay
+import com.autostop.remote.ui.components.PlushScreenConfig
+import androidx.compose.foundation.layout.Box
 
 import android.content.Intent
 import android.os.Bundle
@@ -61,6 +64,7 @@ class DeviceListActivity : AppCompatActivity() {
 
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 DeviceListScreen(
                     devices = devices,
                     errorText = errorText,
@@ -71,6 +75,10 @@ class DeviceListActivity : AppCompatActivity() {
                     onSendOffCancel = { showOffDialog = null },
                     onDoSend = { p, t -> doSend(p, t) },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        DeviceListPlushOverlay(onPairClick = {}, onCloseClick = {}, onLockClick = {}, onExitClick = {}, onRestartClick = {}, onStartClick = {}, onHideClick = {}, onShowClick = {})
+                    }
+                }
             }
         }
     }

@@ -1,4 +1,7 @@
 package com.autostop.remote.ui
+import com.autostop.remote.ui.components.LoginPlushOverlay
+import com.autostop.remote.ui.components.PlushScreenConfig
+import androidx.compose.foundation.layout.Box
 
 import android.content.Intent
 import android.os.Bundle
@@ -69,6 +72,7 @@ class LoginActivity : AppCompatActivity() {
 
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 LoginScreen(
                     isLoading = isLoading,
                     errorText = errorText,
@@ -81,6 +85,10 @@ class LoginActivity : AppCompatActivity() {
                         }
                     },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        LoginPlushOverlay(onSignInClick = {})
+                    }
+                }
             }
         }
     }

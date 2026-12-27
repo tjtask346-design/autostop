@@ -1,4 +1,7 @@
 package com.autostop.remote
+import com.autostop.remote.ui.components.AuthorPlushOverlay
+import com.autostop.remote.ui.components.PlushScreenConfig
+import androidx.compose.foundation.layout.Box
 
 import android.Manifest
 import android.content.Intent
@@ -78,6 +81,7 @@ class AuthorActivity : AppCompatActivity() {
 
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 BackHandler { goHome() }
                 AuthorScreen(
                     status = statusText,
@@ -89,6 +93,10 @@ class AuthorActivity : AppCompatActivity() {
                     onOffCancel = { showOffDialog = false },
                     onHomeClick = { goHome() },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        AuthorPlushOverlay(onOffClick = {}, onHomeClick = { finish() })
+                    }
+                }
             }
         }
     }

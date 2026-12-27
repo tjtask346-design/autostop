@@ -1,4 +1,7 @@
 package com.autostop.remote
+import com.autostop.remote.ui.components.ClientPlushOverlay
+import com.autostop.remote.ui.components.PlushScreenConfig
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 
 import android.Manifest
@@ -83,6 +86,7 @@ class ClientActivity : AppCompatActivity() {
 
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 ClientScreen(
                     status = statusText,
                     connection = connectionText,
@@ -96,6 +100,10 @@ class ClientActivity : AppCompatActivity() {
                     onShizukuClick = { requestShizuku() },
                     onBatteryClick = { ignoreBatteryOptimization() },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        ClientPlushOverlay(pin = "", onPinChange = {}, onStartClick = {}, onStopClick = {}, onAccessibilityClick = {}, onAdminClick = {}, onShizukuClick = {}, onBatteryClick = {}, onHomeClick = { finish() })
+                    }
+                }
             }
         }
     }

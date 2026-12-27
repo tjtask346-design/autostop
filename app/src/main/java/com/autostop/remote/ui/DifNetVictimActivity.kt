@@ -1,4 +1,7 @@
 package com.autostop.remote.ui
+import com.autostop.remote.ui.components.DifNetVictimPlushOverlay
+import com.autostop.remote.ui.components.PlushScreenConfig
+import androidx.compose.foundation.layout.Box
 
 import android.Manifest
 import android.app.admin.DevicePolicyManager
@@ -99,6 +102,7 @@ class DifNetVictimActivity : AppCompatActivity() {
 
         setContent {
             FeltTheme {
+                Box(modifier = Modifier.fillMaxSize()) {
                 DifNetVictimScreen(
                     email = email,
                     deviceName = deviceName,
@@ -120,6 +124,10 @@ class DifNetVictimActivity : AppCompatActivity() {
                     onRejectClick = { p -> revokePairing(p) },
                     onRevokeClick = { p -> revokePairing(p) },
                 )
+                    if (PlushScreenConfig.USE_PLUSH_OVERLAY) {
+                        DifNetVictimPlushOverlay(onRefreshCodeClick = {}, onAccessibilityClick = {}, onAdminClick = {}, onBatteryClick = {})
+                    }
+                }
             }
         }
     }
