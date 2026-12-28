@@ -1,4 +1,11 @@
 package com.autostop.remote.ui.components
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -23,11 +30,65 @@ import com.autostop.remote.R
 fun MainPlushOverlay(
     onSameNetClick: () -> Unit,
     onDifNetClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
+    showDebug: Boolean = false
 ) {
-    PlushScreenBackground(backgroundResId = R.drawable.home) {
-        InvisibleHitBoxPercent(0.070f, 0.478f, 0.860f, 0.172f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.075f, 0.665f, 0.850f, 0.160f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
+    Box(modifier = Modifier.fillMaxSize()) {
+        // Layer 1: Background
+        Image(
+            painter = painterResource(id = R.drawable.background_as),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // Layer 2: SameNet & DifNet PNG buttons (no invisible boxes / no debug borders)
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                .padding(horizontal = 24.dp, vertical = 56.dp),
+            verticalArrangement = Arrangement.spacedBy(18.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Image(
+                painter = painterResource(id = R.drawable.samenet_card),
+                contentDescription = "SameNet",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(108.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onSameNetClick
+                    )
+            )
+            Image(
+                painter = painterResource(id = R.drawable.difnet_card),
+                contentDescription = "DifNet",
+                contentScale = ContentScale.Fit,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(108.dp)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDifNetClick
+                    )
+            )
+        }
+
+        // Layer 3: Logo on top (non-clickable)
+        Image(
+            painter = painterResource(id = R.drawable.logo_as),
+            contentDescription = "AutoStop Logo",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .statusBarsPadding()
+                .padding(top = 36.dp, start = 48.dp, end = 48.dp)
+                .height(110.dp)
+        )
     }
 }
 @Composable
