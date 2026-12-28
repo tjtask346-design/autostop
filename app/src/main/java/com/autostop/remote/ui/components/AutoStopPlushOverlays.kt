@@ -1,4 +1,5 @@
 package com.autostop.remote.ui.components
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.offset
@@ -36,92 +37,71 @@ fun MainPlushOverlay(
     onDifNetClick: () -> Unit,
     showDebug: Boolean = false
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val density = LocalDensity.current
-        val screenW = maxWidth
-        val screenH = maxHeight
-
-        // Measure drawable intrinsic aspect ratios so buttons never warp
-        val sameNetPainter = painterResource(id = R.drawable.samenet_card)
-        val difNetPainter = painterResource(id = R.drawable.difnet_card)
-        val logoPainter = painterResource(id = R.drawable.logo_as)
-
-        val sameNetRatio = sameNetPainter.intrinsicSize.let {
-            if (it.width > 0f && it.height > 0f) it.height / it.width else 0.30f
-        }
-        val difNetRatio = difNetPainter.intrinsicSize.let {
-            if (it.width > 0f && it.height > 0f) it.height / it.width else 0.30f
-        }
-        val logoRatio = logoPainter.intrinsicSize.let {
-            if (it.width > 0f && it.height > 0f) it.height / it.width else 0.32f
+    // Area outside the 756:1344 canvas: top half sky, bottom half green
+    Box(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.fillMaxSize()) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(Color(0xFFCDEAF7))
+            )
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+                    .background(Color(0xFFA9C58D))
+            )
         }
 
-        // Device-proportional dimensions
-        val cardWidth = (screenW * 0.88f).coerceIn(220.dp, 540.dp)
-        val sameNetHeight = (cardWidth * sameNetRatio).coerceIn(screenH * 0.08f, screenH * 0.18f)
-        val difNetHeight = (cardWidth * difNetRatio).coerceIn(screenH * 0.08f, screenH * 0.18f)
-
-        val cardLeft = (screenW - cardWidth) / 2f
-        val gapY = (screenH * 0.022f).coerceIn(10.dp, 28.dp)
-        val bottomMargin = (screenH * 0.075f).coerceIn(28.dp, 96.dp)
-
-        val difNetTop = screenH - bottomMargin - difNetHeight
-        val sameNetTop = difNetTop - gapY - sameNetHeight
-
-        val logoWidth = (screenW * 0.62f).coerceIn(160.dp, 380.dp)
-        val logoHeight = (logoWidth * logoRatio).coerceIn(screenH * 0.07f, screenH * 0.18f)
-        val logoLeft = (screenW - logoWidth) / 2f
-        val logoTop = (screenH * 0.08f).coerceIn(32.dp, 120.dp)
-
-        // Layer 1: Full-bleed background
-        Image(
-            painter = painterResource(id = R.drawable.background_as),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-
-        // Layer 2: SameNet PNG button (device-measured)
-        Image(
-            painter = sameNetPainter,
-            contentDescription = "SameNet",
-            contentScale = ContentScale.Fit,
+        // Locked 756:1344 Design Canvas centered on screen
+        BoxWithConstraints(
             modifier = Modifier
-                .offset(x = cardLeft, y = sameNetTop)
-                .size(width = cardWidth, height = sameNetHeight)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onSameNetClick
-                )
-        )
+                .align(Alignment.Center)
+                .fillMaxWidth()
+                .aspectRatio(756f / 1344f)
+        ) {
+            val W = maxWidth
+            val H = maxHeight
 
-        // Layer 3: DifNet PNG button (device-measured)
-        Image(
-            painter = difNetPainter,
-            contentDescription = "DifNet",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .offset(x = cardLeft, y = difNetTop)
-                .size(width = cardWidth, height = difNetHeight)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDifNetClick
-                )
-        )
+            // Background inside the same locked Box (no Crop)
+            Image(
+                painter = painterResource(id = R.drawable.home_new),
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.fillMaxSize()
+            )
 
-        // Layer 4: Logo on top (non-clickable)
-        Image(
-            painter = logoPainter,
-            contentDescription = "AutoStop Logo",
-            contentScale = ContentScale.Fit,
-            modifier = Modifier
-                .offset(x = logoLeft, y = logoTop)
-                .size(width = logoWidth, height = logoHeight)
-        )
+            // SameNet button image
+            Image(
+                painter = painterResource(id = R.drawable.samenet_card),
+                contentDescription = "SameNet",
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier
+                    .offset(x = W * 0.070f, y = H * 0.478f)
+                    .size(width = W * 0.860f, height = H * 0.172f)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onSameNetClick
+                    )
+            )
 
-        val _unusedDensity = density
+            // DifNet button image
+            Image(
+                painter = painterResource(id = R.drawable.difnet_card),
+                contentDescription = "DifNet",
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier
+                    .offset(x = W * 0.075f, y = H * 0.665f)
+                    .size(width = W * 0.850f, height = H * 0.160f)
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = onDifNetClick
+                    )
+            )
+        }
     }
 }
 @Composable
