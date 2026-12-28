@@ -1,4 +1,5 @@
 package com.autostop.remote.ui.components
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.size
@@ -37,69 +38,76 @@ fun MainPlushOverlay(
     onDifNetClick: () -> Unit,
     showDebug: Boolean = false
 ) {
-    // Area outside the 756:1344 canvas: top half sky, bottom half green
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(Color(0xFFCDEAF7))
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(Color(0xFFA9C58D))
-            )
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val W = maxWidth
+        val H = maxHeight
+
+        val bgPainter = painterResource(id = R.drawable.home_new)
+        val sameNetPainter = painterResource(id = R.drawable.samenet_card)
+        val difNetPainter = painterResource(id = R.drawable.difnet_card)
+        val logoPainter = painterResource(id = R.drawable.logo_as)
+
+        val sameNetRatio = sameNetPainter.intrinsicSize.let {
+            if (it.width > 0f && it.height > 0f) it.width / it.height else 3.2f
+        }
+        val difNetRatio = difNetPainter.intrinsicSize.let {
+            if (it.width > 0f && it.height > 0f) it.width / it.height else 3.2f
+        }
+        val logoRatio = logoPainter.intrinsicSize.let {
+            if (it.width > 0f && it.height > 0f) it.width / it.height else 2.6f
         }
 
-        // Locked 756:1344 Design Canvas centered on screen
-        BoxWithConstraints(
+        // Full-bleed background without locking container aspect ratio
+        Image(
+            painter = bgPainter,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        // SameNet button preserving original PNG proportions
+        Image(
+            painter = sameNetPainter,
+            contentDescription = "SameNet",
+            contentScale = ContentScale.Fit,
             modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .aspectRatio(756f / 1344f)
-        ) {
-            val W = maxWidth
-            val H = maxHeight
+                .offset(x = W * 0.070f, y = H * 0.478f)
+                .width(W * 0.860f)
+                .aspectRatio(sameNetRatio)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onSameNetClick
+                )
+        )
 
-            // Background inside the same locked Box (no Crop)
-            Image(
-                painter = painterResource(id = R.drawable.home_new),
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize()
-            )
+        // DifNet button preserving original PNG proportions
+        Image(
+            painter = difNetPainter,
+            contentDescription = "DifNet",
+            contentScale = ContentScale.Fit,
+            modifier = Modifier
+                .offset(x = W * 0.075f, y = H * 0.665f)
+                .width(W * 0.850f)
+                .aspectRatio(difNetRatio)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDifNetClick
+                )
+        )
 
-            // SameNet button image
+        // Logo on top preserving original PNG proportions
+        if (logoPainter.intrinsicSize.width > 0f && logoPainter.intrinsicSize.height > 0f) {
             Image(
-                painter = painterResource(id = R.drawable.samenet_card),
-                contentDescription = "SameNet",
-                contentScale = ContentScale.FillBounds,
+                painter = logoPainter,
+                contentDescription = "AutoStop Logo",
+                contentScale = ContentScale.Fit,
                 modifier = Modifier
-                    .offset(x = W * 0.070f, y = H * 0.478f)
-                    .size(width = W * 0.860f, height = H * 0.172f)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onSameNetClick
-                    )
-            )
-
-            // DifNet button image
-            Image(
-                painter = painterResource(id = R.drawable.difnet_card),
-                contentDescription = "DifNet",
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier
-                    .offset(x = W * 0.075f, y = H * 0.665f)
-                    .size(width = W * 0.850f, height = H * 0.160f)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onDifNetClick
-                    )
+                    .align(Alignment.TopCenter)
+                    .offset(y = H * 0.08f)
+                    .width(W * 0.64f)
+                    .aspectRatio(logoRatio)
             )
         }
     }
