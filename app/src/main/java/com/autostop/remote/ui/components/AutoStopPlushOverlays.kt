@@ -55,7 +55,7 @@ fun MainPlushOverlay(
             contentScale = ContentScale.FillBounds,
             modifier = Modifier
                 .offset(x = W * 0.070f, y = H * 0.478f)
-                .size(width = W * 0.860f, height = H * 0.172f)
+                .size(width = W * 0.896f, height = H * 0.158f)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -69,7 +69,7 @@ fun MainPlushOverlay(
             contentScale = ContentScale.FillBounds,
             modifier = Modifier
                 .offset(x = W * 0.075f, y = H * 0.665f)
-                .size(width = W * 0.850f, height = H * 0.160f)
+                .size(width = W * 0.896f, height = H * 0.158f)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
