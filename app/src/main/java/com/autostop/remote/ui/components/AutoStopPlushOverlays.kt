@@ -1,17 +1,4 @@
 package com.autostop.remote.ui.components
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.Image
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -36,46 +23,11 @@ import com.autostop.remote.R
 fun MainPlushOverlay(
     onSameNetClick: () -> Unit,
     onDifNetClick: () -> Unit,
-    showDebug: Boolean = false
+    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
 ) {
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val W = maxWidth
-        val H = maxHeight
-
-        Image(
-            painter = painterResource(id = R.drawable.home_new),
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxSize()
-        )
-
-        Image(
-            painter = painterResource(id = R.drawable.samenet_card),
-            contentDescription = "SameNet",
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier
-                .offset(x = W * 0.070f, y = H * 0.478f)
-                .size(width = W * 0.896f, height = H * 0.158f)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onSameNetClick
-                )
-        )
-
-        Image(
-            painter = painterResource(id = R.drawable.difnet_card),
-            contentDescription = "DifNet",
-            contentScale = ContentScale.FillBounds,
-            modifier = Modifier
-                .offset(x = W * 0.075f, y = H * 0.665f)
-                .size(width = W * 0.896f, height = H * 0.158f)
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onDifNetClick
-                )
-        )
+    PlushScreenBackground(backgroundResId = R.drawable.home) {
+        InvisibleHitBoxPercent(0.070f, 0.478f, 0.860f, 0.172f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
+        InvisibleHitBoxPercent(0.075f, 0.665f, 0.850f, 0.160f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
     }
 }
 @Composable
