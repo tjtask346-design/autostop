@@ -204,7 +204,16 @@ fun ClientPlushOverlay(
     detailText: String = "",
     onDisconnectClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
-    showDebug: Boolean = false
+    showDebug: Boolean = false,
+    pin: String = "",
+    onPinChange: (String) -> Unit = {},
+    onStartClick: () -> Unit = {},
+    onStopClick: () -> Unit = {},
+    onAccessibilityClick: () -> Unit = {},
+    onAdminClick: () -> Unit = {},
+    onShizukuClick: () -> Unit = {},
+    onBatteryClick: () -> Unit = {},
+    onHomeClick: () -> Unit = {}
 ) {
     val _unused = showDebug
     TerminalSubScreenShell(
@@ -232,7 +241,8 @@ fun LocalModePlushOverlay(
     onHostClick: () -> Unit = {},
     onClientClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
-    showDebug: Boolean = false
+    showDebug: Boolean = false,
+    onAuthorClick: () -> Unit = {}
 ) {
     val _unused = showDebug
     TerminalSubScreenShell(
@@ -262,7 +272,15 @@ fun DeviceListPlushOverlay(
     statusText: String = "",
     onRefreshClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
-    showDebug: Boolean = false
+    showDebug: Boolean = false,
+    onPairClick: () -> Unit = {},
+    onCloseClick: () -> Unit = {},
+    onLockClick: () -> Unit = {},
+    onExitClick: () -> Unit = {},
+    onRestartClick: () -> Unit = {},
+    onStartClick: () -> Unit = {},
+    onHideClick: () -> Unit = {},
+    onShowClick: () -> Unit = {}
 ) {
     val _unused = showDebug
     TerminalSubScreenShell(
@@ -290,7 +308,10 @@ fun DifNetModePlushOverlay(
     onControllerClick: () -> Unit = {},
     onTargetClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
-    showDebug: Boolean = false
+    showDebug: Boolean = false,
+    onAdminClick: () -> Unit = {},
+    onVictimClick: () -> Unit = {},
+    onSignOutClick: () -> Unit = {}
 ) {
     val _unused = showDebug
     TerminalSubScreenShell(
@@ -321,7 +342,11 @@ fun DifNetVictimPlushOverlay(
     statusText: String = "",
     onStopClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
-    showDebug: Boolean = false
+    showDebug: Boolean = false,
+    onRefreshCodeClick: (String) -> Unit = {},
+    onAccessibilityClick: () -> Unit = {},
+    onAdminClick: () -> Unit = {},
+    onBatteryClick: () -> Unit = {}
 ) {
     val _unused = showDebug
     val detail = if (pinText.isNotBlank()) "PAIR_CODE: $pinText" else ""
@@ -349,7 +374,8 @@ fun LoginPlushOverlay(
     statusText: String = "",
     onContinueClick: () -> Unit = {},
     onBackClick: () -> Unit = {},
-    showDebug: Boolean = false
+    showDebug: Boolean = false,
+    onSignInClick: () -> Unit = {}
 ) {
     val _unused = showDebug
     TerminalSubScreenShell(
