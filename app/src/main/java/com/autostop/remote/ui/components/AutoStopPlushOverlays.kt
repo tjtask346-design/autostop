@@ -38,71 +38,44 @@ fun MainPlushOverlay(
     onDifNetClick: () -> Unit,
     showDebug: Boolean = false
 ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(Color(0xFFCDEAF7))
-            )
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .background(Color(0xFFA9C58D))
-            )
-        }
+    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+        val W = maxWidth
+        val H = maxHeight
 
-        BoxWithConstraints(
+        Image(
+            painter = painterResource(id = R.drawable.home_new),
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+
+        Image(
+            painter = painterResource(id = R.drawable.samenet_card),
+            contentDescription = "SameNet",
+            contentScale = ContentScale.FillBounds,
             modifier = Modifier
-                .align(Alignment.Center)
-                .fillMaxWidth()
-                .aspectRatio(756f / 1344f)
-        ) {
-            val W = maxWidth
-            val H = maxHeight
+                .offset(x = W * 0.070f, y = H * 0.478f)
+                .size(width = W * 0.860f, height = H * 0.172f)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onSameNetClick
+                )
+        )
 
-            Image(
-                painter = painterResource(id = R.drawable.home_new),
-                contentDescription = null,
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier.fillMaxSize()
-            )
-
-            val sameNetTop = H * 0.478f
-            val sameNetHeight = H * 0.172f
-            val gap = H * 0.015f
-            val difNetTop = maxOf(H * 0.665f, sameNetTop + sameNetHeight + gap)
-
-            Image(
-                painter = painterResource(id = R.drawable.samenet_card),
-                contentDescription = "SameNet",
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier
-                    .offset(x = W * 0.070f, y = sameNetTop)
-                    .size(width = W * 0.860f, height = sameNetHeight)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onSameNetClick
-                    )
-            )
-
-            Image(
-                painter = painterResource(id = R.drawable.difnet_card),
-                contentDescription = "DifNet",
-                contentScale = ContentScale.FillBounds,
-                modifier = Modifier
-                    .offset(x = W * 0.075f, y = difNetTop)
-                    .size(width = W * 0.850f, height = H * 0.160f)
-                    .clickable(
-                        interactionSource = remember { MutableInteractionSource() },
-                        indication = null,
-                        onClick = onDifNetClick
-                    )
-            )
-        }
+        Image(
+            painter = painterResource(id = R.drawable.difnet_card),
+            contentDescription = "DifNet",
+            contentScale = ContentScale.FillBounds,
+            modifier = Modifier
+                .offset(x = W * 0.075f, y = H * 0.665f)
+                .size(width = W * 0.850f, height = H * 0.160f)
+                .clickable(
+                    interactionSource = remember { MutableInteractionSource() },
+                    indication = null,
+                    onClick = onDifNetClick
+                )
+        )
     }
 }
 @Composable
