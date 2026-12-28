@@ -1,34 +1,40 @@
 package com.autostop.remote.ui.components
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.material3.Text
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Button
-import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.Alignment
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.border
-import androidx.compose.foundation.background
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import com.autostop.remote.R
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.autostop.remote.ui.theme.AutoStopLogoWithGlow
+import com.autostop.remote.ui.theme.AutoStopWordmark
+import com.autostop.remote.ui.theme.GlassTerminalPanel
+import com.autostop.remote.ui.theme.MatrixTerminalBackground
+import com.autostop.remote.ui.theme.TerminalColors
+import com.autostop.remote.ui.theme.TerminalIconKind
+import com.autostop.remote.ui.theme.TerminalTopBar
+import com.autostop.remote.ui.theme.rememberCursorBlinkAlpha
+import com.autostop.remote.ui.theme.rememberMatrixClockMs
 
 @Composable
 fun MainPlushOverlay(
@@ -36,66 +42,72 @@ fun MainPlushOverlay(
     onDifNetClick: () -> Unit,
     showDebug: Boolean = false
 ) {
+    val _unused = showDebug
+    val timeMs = rememberMatrixClockMs()
+    val cursorAlpha = rememberCursorBlinkAlpha()
+    var rootSize by remember { mutableLongStateOf(0L) }
+    val rootW = (rootSize shr 32).toInt()
+    val rootH = (rootSize and 0xFFFFFFFFL).toInt()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(
-                Brush.verticalGradient(
-                    colors = listOf(Color(0xFF0F172A), Color(0xFF1E293B))
-                )
-            )
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .background(TerminalColors.Background)
+            .onSizeChanged { sz ->
+                rootSize = (sz.width.toLong() shl 32) or (sz.height.toLong() and 0xFFFFFFFFL)
+            }
     ) {
+        MatrixTerminalBackground(timeMs = timeMs, modifier = Modifier.fillMaxSize())
+
         Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            TerminalTopBar(command = "./start")
+            Spacer(modifier = Modifier.height(28.dp))
+            AutoStopLogoWithGlow()
+            Spacer(modifier = Modifier.height(18.dp))
+            AutoStopWordmark(cursorAlpha = cursorAlpha)
+            Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = "AutoStop",
-                color = Color.White,
-                fontSize = 32.sp,
-                fontWeight = FontWeight.Bold
+                text = "SELECT_CONNECTION_MODE",
+                color = TerminalColors.DimGreenGray,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 11.sp,
+                letterSpacing = 3.sp
             )
-            Text(
-                text = "Choose connection mode",
-                color = Color(0xFFCBD5E1),
-                style = MaterialTheme.typography.bodyMedium
-            )
-            Spacer(modifier = Modifier.height(24.dp))
-            Button(
+            Spacer(modifier = Modifier.height(32.dp))
+
+            GlassTerminalPanel(
+                pathLabel = "~/samenet",
+                title = "SameNet",
+                subtitle = "SAME_WIFI  //  NO_ACCOUNT",
+                badgeText = "[OK]",
+                iconKind = TerminalIconKind.WIFI,
                 onClick = onSameNetClick,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-            ) {
-                Text("SameNet", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            }
-            OutlinedButton(
+                timeMs = timeMs,
+                rootWidthPx = rootW,
+                rootHeightPx = rootH,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            GlassTerminalPanel(
+                pathLabel = "~/difnet",
+                title = "DifNet",
+                subtitle = "CROSS_NETWORK  //  INTERNET",
+                badgeText = "[OK]",
+                iconKind = TerminalIconKind.GLOBE,
                 onClick = onDifNetClick,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-            ) {
-                Text("DifNet", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            }
+                timeMs = timeMs,
+                rootWidthPx = rootW,
+                rootHeightPx = rootH,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+            )
+            Spacer(modifier = Modifier.weight(1f))
         }
-    }
-}
-@Composable
-fun LocalModePlushOverlay(
-    onAuthorClick: () -> Unit,
-    onClientClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
-) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_samenet) {
-        InvisibleHitBoxPercent(0.04f, 0.478f, 0.92f, 0.155f, onAuthorClick, "Admin Mode", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.04f, 0.648f, 0.92f, 0.155f, onClientClick, "Victim Mode", showDebugBorder = showDebug)
     }
 }
 
@@ -107,136 +119,81 @@ fun AuthorPlushOverlay(
     onHomeClick: () -> Unit,
     showDebug: Boolean = false
 ) {
+    val _unused = showDebug
+    val timeMs = rememberMatrixClockMs()
+    val cursorAlpha = rememberCursorBlinkAlpha()
+
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A))
-            .statusBarsPadding()
-            .navigationBarsPadding()
-            .padding(horizontal = 24.dp, vertical = 32.dp)
+            .background(TerminalColors.Background)
     ) {
+        MatrixTerminalBackground(timeMs = timeMs, modifier = Modifier.fillMaxSize())
+
         Column(
-            modifier = Modifier.align(Alignment.Center),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
+            modifier = Modifier
+                .fillMaxSize()
+                .statusBarsPadding()
+                .navigationBarsPadding(),
+            horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (statusText.isNotBlank()) {
-                Text(text = statusText, color = Color(0xFF94A3B8), fontSize = 15.sp)
+            TerminalTopBar(command = "./session --control")
+            Spacer(modifier = Modifier.height(24.dp))
+            AutoStopWordmark(cursorAlpha = cursorAlpha)
+            Spacer(modifier = Modifier.height(18.dp))
+
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 24.dp)
+                    .background(TerminalColors.PanelTint, RoundedCornerShape(8.dp))
+                    .border(1.dp, TerminalColors.BorderGreen, RoundedCornerShape(8.dp))
+                    .padding(18.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Text(
+                    text = if (statusText.isNotBlank()) statusText else "SESSION_ACTIVE",
+                    color = TerminalColors.DimGreenGray,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp
+                )
+                if (pinText.isNotBlank()) {
+                    Text(
+                        text = "PIN: $pinText",
+                        color = TerminalColors.TerminalGreen,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 28.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
-            if (pinText.isNotBlank()) {
-                Text(text = pinText, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-            }
-            Button(
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            GlassTerminalPanel(
+                pathLabel = "~/session/kill",
+                title = "OFF",
+                subtitle = "TERMINATE_CONNECTION",
+                badgeText = "[STOP]",
+                iconKind = TerminalIconKind.POWER,
+                isDanger = true,
                 onClick = onOffClick,
-                shape = RoundedCornerShape(18.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626)),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-            ) {
-                Text("OFF", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            }
-            OutlinedButton(
+                timeMs = timeMs,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+            )
+            Spacer(modifier = Modifier.height(16.dp))
+            GlassTerminalPanel(
+                pathLabel = "~/home",
+                title = "Home",
+                subtitle = "RETURN_TO_ROOT_MENU",
+                badgeText = "[BACK]",
+                iconKind = TerminalIconKind.BACK,
                 onClick = onHomeClick,
-                shape = RoundedCornerShape(18.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(58.dp)
-            ) {
-                Text("Back to Home", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
-            }
+                timeMs = timeMs,
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 24.dp)
+            )
+            Spacer(modifier = Modifier.weight(1f))
         }
-    }
-}
-@Composable
-fun ClientPlushOverlay(
-    pin: String,
-    onPinChange: (String) -> Unit,
-    onStartClick: () -> Unit,
-    onStopClick: () -> Unit,
-    onAccessibilityClick: () -> Unit,
-    onAdminClick: () -> Unit,
-    onShizukuClick: () -> Unit,
-    onBatteryClick: () -> Unit,
-    onHomeClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
-) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_sn_victim_panel) {
-        DynamicPinField(pin, onPinChange, "Admin PIN (4 digits)", 0.05f, 0.255f, 0.90f, 0.058f)
-        InvisibleHitBoxPercent(0.05f, 0.323f, 0.90f, 0.068f, onStartClick, "Start Service", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.396f, 0.90f, 0.068f, onStopClick, "Stop Service", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.560f, 0.90f, 0.065f, onAccessibilityClick, "Accessibility Service", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.632f, 0.90f, 0.065f, onAdminClick, "Device Admin", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.704f, 0.90f, 0.065f, onShizukuClick, "Shizuku Permission", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.776f, 0.90f, 0.065f, onBatteryClick, "Disable Battery Optimization", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.883f, 0.90f, 0.072f, onHomeClick, "Back", showDebugBorder = showDebug)
-    }
-}
-
-@Composable
-fun LoginPlushOverlay(
-    onSignInClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
-) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_sign_in) {
-        InvisibleHitBoxPercent(0.05f, 0.525f, 0.90f, 0.115f, onSignInClick, "Sign in with Google", showDebugBorder = showDebug)
-    }
-}
-
-@Composable
-fun DifNetModePlushOverlay(
-    onAdminClick: () -> Unit,
-    onVictimClick: () -> Unit,
-    onSignOutClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
-) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_difnet) {
-        InvisibleHitBoxPercent(0.04f, 0.338f, 0.92f, 0.148f, onAdminClick, "Admin Mode", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.04f, 0.508f, 0.92f, 0.148f, onVictimClick, "Victim Mode", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.05f, 0.688f, 0.90f, 0.105f, onSignOutClick, "Sign Out", showDebugBorder = showDebug)
-    }
-}
-
-@Composable
-fun DeviceListPlushOverlay(
-    onPairClick: () -> Unit,
-    onCloseClick: () -> Unit,
-    onLockClick: () -> Unit,
-    onExitClick: () -> Unit,
-    onRestartClick: () -> Unit,
-    onStartClick: () -> Unit,
-    onHideClick: () -> Unit,
-    onShowClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
-) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_dn_admin_panel) {
-        InvisibleHitBoxPercent(0.05f, 0.205f, 0.90f, 0.105f, onPairClick, "Pair", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.09f, 0.632f, 0.82f, 0.080f, onCloseClick, "Close", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.10f, 0.722f, 0.19f, 0.080f, onLockClick, "Lock", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.30f, 0.722f, 0.19f, 0.080f, onExitClick, "Exit", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.50f, 0.722f, 0.19f, 0.080f, onRestartClick, "Restart", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.70f, 0.722f, 0.19f, 0.080f, onStartClick, "Start", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.10f, 0.812f, 0.39f, 0.080f, onHideClick, "Hide App", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.51f, 0.812f, 0.39f, 0.080f, onShowClick, "Show App", showDebugBorder = showDebug)
-    }
-}
-
-@Composable
-fun DifNetVictimPlushOverlay(
-    pairingCode: String = "",
-    onRefreshCodeClick: () -> Unit,
-    onAccessibilityClick: () -> Unit,
-    onAdminClick: () -> Unit,
-    onBatteryClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
-) {
-    PlushScreenBackground(backgroundResId = R.drawable.bg_dn_victim_panel) {
-        if (pairingCode.isNotBlank()) {
-            DynamicOverlayText(pairingCode, 0.18f, 0.43f, 0.64f, 0.065f, fontSizeSp = 24)
-        }
-        InvisibleHitBoxPercent(0.10f, 0.50f, 0.80f, 0.070f, onRefreshCodeClick, "Refresh QR / Code", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.10f, 0.648f, 0.80f, 0.060f, onAccessibilityClick, "Accessibility", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.10f, 0.713f, 0.80f, 0.060f, onAdminClick, "Device Admin", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.10f, 0.778f, 0.80f, 0.060f, onBatteryClick, "Battery", showDebugBorder = showDebug)
     }
 }
