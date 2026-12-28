@@ -1,4 +1,15 @@
 package com.autostop.remote.ui.components
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.material3.Text
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Button
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
@@ -23,11 +34,57 @@ import com.autostop.remote.R
 fun MainPlushOverlay(
     onSameNetClick: () -> Unit,
     onDifNetClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
+    showDebug: Boolean = false
 ) {
-    PlushScreenBackground(backgroundResId = R.drawable.home) {
-        InvisibleHitBoxPercent(0.070f, 0.478f, 0.860f, 0.172f, onSameNetClick, "SameNet", showDebugBorder = showDebug)
-        InvisibleHitBoxPercent(0.075f, 0.665f, 0.850f, 0.160f, onDifNetClick, "DifNet", showDebugBorder = showDebug)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    colors = listOf(Color(0xFF0F172A), Color(0xFF1E293B))
+                )
+            )
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 32.dp)
+    ) {
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Text(
+                text = "AutoStop",
+                color = Color.White,
+                fontSize = 32.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Choose connection mode",
+                color = Color(0xFFCBD5E1),
+                style = MaterialTheme.typography.bodyMedium
+            )
+            Spacer(modifier = Modifier.height(24.dp))
+            Button(
+                onClick = onSameNetClick,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2563EB)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+            ) {
+                Text("SameNet", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+            OutlinedButton(
+                onClick = onDifNetClick,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+            ) {
+                Text("DifNet", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+        }
     }
 }
 @Composable
@@ -48,33 +105,47 @@ fun AuthorPlushOverlay(
     statusText: String = "",
     onOffClick: () -> Unit,
     onHomeClick: () -> Unit,
-    showDebug: Boolean = PlushScreenConfig.SHOW_DEBUG_BORDERS
+    showDebug: Boolean = false
 ) {
-    PlushScreenBackground(backgroundResId = R.drawable.sn_admin_panel) {
-        if (statusText.isNotBlank()) {
-            DynamicOverlayText(statusText, 0.06f, 0.18f, 0.88f, 0.07f, fontSizeSp = 15)
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFF0F172A))
+            .statusBarsPadding()
+            .navigationBarsPadding()
+            .padding(horizontal = 24.dp, vertical = 32.dp)
+    ) {
+        Column(
+            modifier = Modifier.align(Alignment.Center),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (statusText.isNotBlank()) {
+                Text(text = statusText, color = Color(0xFF94A3B8), fontSize = 15.sp)
+            }
+            if (pinText.isNotBlank()) {
+                Text(text = pinText, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
+            }
+            Button(
+                onClick = onOffClick,
+                shape = RoundedCornerShape(18.dp),
+                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFDC2626)),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+            ) {
+                Text("OFF", fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
+            OutlinedButton(
+                onClick = onHomeClick,
+                shape = RoundedCornerShape(18.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(58.dp)
+            ) {
+                Text("Back to Home", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.SemiBold)
+            }
         }
-        if (pinText.isNotBlank()) {
-            DynamicOverlayText(pinText, 0.14f, 0.31f, 0.72f, 0.09f, fontSizeSp = 30)
-        }
-        InvisibleHitBoxPercent(
-            leftFraction = 0.072f,
-            topFraction = 0.486f,
-            widthFraction = 0.847f,
-            heightFraction = 0.163f,
-            onClick = onOffClick,
-            contentDescription = "OFF",
-            showDebugBorder = showDebug
-        )
-        InvisibleHitBoxPercent(
-            leftFraction = 0.086f,
-            topFraction = 0.663f,
-            widthFraction = 0.833f,
-            heightFraction = 0.179f,
-            onClick = onHomeClick,
-            contentDescription = "Back to Home",
-            showDebugBorder = showDebug
-        )
     }
 }
 @Composable
