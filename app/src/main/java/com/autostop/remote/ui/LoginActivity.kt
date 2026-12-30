@@ -11,9 +11,13 @@ import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.R
 import com.autostop.remote.auth.FirebaseAuthManager
 import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.GoogleAuthProvider
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 
 class LoginActivity : AppCompatActivity() {
 
@@ -34,18 +38,23 @@ class LoginActivity : AppCompatActivity() {
         try {
             val account = task.getResult(ApiException::class.java)
             val idToken = account.idToken
-            if (idToken == null) {
+            if (idToken.isNullOrBlank()) {
+                progress.visibility = View.GONE
+                btnSignIn.isEnabled = true
                 showError("Google sign-in did not return an ID token.")
                 return@registerForActivityResult
             }
             lifecycleScope.launch {
-                val res = auth.signInWithGoogleIdToken(idToken)
-                progress.visibility = View.GONE
-                btnSignIn.isEnabled = true
-                if (res.isSuccess) {
+                try {
+                    val credential = GoogleAuthProvider.getCredential(idToken, null)
+                    FirebaseAuth.getInstance().signInWithCredential(credential).await()
+                    progress.visibility = View.GONE
+                    btnSignIn.isEnabled = true
                     routeAfterAuth()
-                } else {
-                    showError(res.exceptionOrNull()?.message ?: "Firebase sign-in failed.")
+                } catch (e: Exception) {
+                    progress.visibility = View.GONE
+                    btnSignIn.isEnabled = true
+                    showError(e.message ?: "Firebase sign-in failed.")
                 }
             }
         } catch (e: ApiException) {
@@ -74,7 +83,14 @@ class LoginActivity : AppCompatActivity() {
             tvError.visibility = View.GONE
             progress.visibility = View.VISIBLE
             btnSignIn.isEnabled = false
-            val client = auth.getGoogleSignInClient()
+
+            val webClientIdRes = resources.getIdentifier("default_web_client_id", "string", packageName)
+            val gsoBuilder = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+                .requestEmail()
+            if (webClientIdRes != 0) {
+                gsoBuilder.requestIdToken(getString(webClientIdRes))
+            }
+            val client = GoogleSignIn.getClient(this, gsoBuilder.build())
             client.signOut().addOnCompleteListener {
                 googleLauncher.launch(client.signInIntent)
             }
