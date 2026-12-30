@@ -1,10 +1,14 @@
 package com.autostop.remote
 
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
+import android.content.ServiceConnection
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.IBinder
 import android.os.Looper
 import android.text.format.Formatter
 import android.widget.TextView
@@ -14,6 +18,7 @@ import com.autostop.remote.service.AuthorServerService
 import com.google.android.material.button.MaterialButton
 import java.net.Socket
 import java.util.concurrent.Executors
+import kotlin.random.Random
 
 class AuthorActivity : AppCompatActivity() {
 
@@ -25,6 +30,26 @@ class AuthorActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val defaultPort = 8989
+
+    private var boundService: AuthorServerService? = null
+    private var isBound = false
+
+    private val serviceConn = object : ServiceConnection {
+        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
+            val binder = service as? AuthorServerService.LocalBinder
+            val svc = binder?.getService()
+            boundService = svc
+            isBound = true
+            val pin = svc?.getPin()?.takeIf { it.matches(Regex("\\d{4}")) } ?: readOrCreateAuthorPin()
+            tvPin.text = pin
+            tvStatus.text = "Listening for Victim..."
+        }
+
+        override fun onServiceDisconnected(name: ComponentName?) {
+            boundService = null
+            isBound = false
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -38,7 +63,7 @@ class AuthorActivity : AppCompatActivity() {
         tvStatus.text = "Listening for Victim..."
         val ip = currentWifiIp()
         tvIp.text = if (ip.isNotEmpty()) "IP: $ip:$defaultPort" else "IP: unavailable"
-        tvPin.text = "LAN"
+        tvPin.text = readOrCreateAuthorPin()
 
         findViewById<MaterialButton>(R.id.btnOff).setOnClickListener { sendCommand("OFF") }
         findViewById<MaterialButton>(R.id.btnLock).setOnClickListener { sendCommand("LOCK") }
@@ -58,6 +83,18 @@ class AuthorActivity : AppCompatActivity() {
         } else {
             startService(serviceIntent)
         }
+        bindService(serviceIntent, serviceConn, Context.BIND_AUTO_CREATE)
+    }
+
+    private fun readOrCreateAuthorPin(): String {
+        val prefs = getSharedPreferences("autostop_author", Context.MODE_PRIVATE)
+        val existing = prefs.getString("pin", null)?.trim()
+        if (!existing.isNullOrEmpty() && existing.matches(Regex("\\d{4}"))) {
+            return existing
+        }
+        val generated = Random.nextInt(1000, 10000).toString()
+        prefs.edit().putString("pin", generated).apply()
+        return generated
     }
 
     private fun currentWifiIp(): String {
@@ -106,6 +143,10 @@ class AuthorActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        if (isBound) {
+            unbindService(serviceConn)
+            isBound = false
+        }
         executor.shutdownNow()
         super.onDestroy()
     }
