@@ -154,5 +154,7 @@
             android:name=".operator.OperatorAdminActivity"
             android:exported="false" />
 
+            <activity android:name=".ui.DeviceControlActivity" android:exported="false"/>
+
     </application>
 </manifest>
