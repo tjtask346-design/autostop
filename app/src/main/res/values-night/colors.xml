@@ -1,21 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="md_primary">#8AB4F8</color>
-    <color name="md_on_primary">#003258</color>
-    <color name="md_primary_container">#00497D</color>
-    <color name="md_on_primary_container">#D3E3FD</color>
-    <color name="md_secondary">#4DB6AC</color>
-    <color name="md_on_secondary">#003731</color>
-    <color name="md_tertiary">#FFB74D</color>
-    <color name="md_on_tertiary">#4A2800</color>
-    <color name="md_error">#EF5350</color>
-    <color name="md_on_error">#601410</color>
-    <color name="md_surface">#121212</color>
-    <color name="md_on_surface">#E6E1E5</color>
-    <color name="md_surface_variant">#49454F</color>
-    <color name="md_on_surface_variant">#CAC4D0</color>
-    <color name="md_outline">#938F99</color>
-    <color name="md_connected">#81C784</color>
-    <color name="md_waiting">#FFD54F</color>
-    <color name="md_disconnected">#EF9A9A</color>
+    <color name="autostop_bg">#000000</color>
+    <color name="autostop_primary_green">#00FF59</color>
+    <color name="autostop_secondary_green">#00D94F</color>
+    <color name="autostop_dark_surface">#001A0B</color>
+    <color name="autostop_card_bg">#001006</color>
+    <color name="autostop_border_green">#00E653</color>
+    <color name="autostop_primary_text">#00FF59</color>
+    <color name="autostop_secondary_text">#B8DCC4</color>
+    <color name="autostop_white_text">#F5FFF7</color>
+    <color name="autostop_red">#FF3030</color>
+    <color name="autostop_yellow">#FFD21F</color>
+
+    <!-- Legacy aliases mapped to Neon Terminal palette -->
+    <color name="black">#000000</color>
+    <color name="white">#F5FFF7</color>
+    <color name="purple_200">#00FF59</color>
+    <color name="purple_500">#00D94F</color>
+    <color name="purple_700">#001A0B</color>
+    <color name="teal_200">#00FF59</color>
+    <color name="teal_700">#00E653</color>
 </resources>

@@ -1,20 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <style name="Theme.AutoStop" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/md_primary</item>
-        <item name="colorOnPrimary">@color/md_on_primary</item>
-        <item name="colorPrimaryContainer">@color/md_primary_container</item>
-        <item name="colorOnPrimaryContainer">@color/md_on_primary_container</item>
-        <item name="colorSecondary">@color/md_secondary</item>
-        <item name="colorOnSecondary">@color/md_on_secondary</item>
-        <item name="colorTertiary">@color/md_tertiary</item>
-        <item name="colorOnTertiary">@color/md_on_tertiary</item>
-        <item name="colorError">@color/md_error</item>
-        <item name="colorOnError">@color/md_on_error</item>
-        <item name="colorSurface">@color/md_surface</item>
-        <item name="colorOnSurface">@color/md_on_surface</item>
-        <item name="colorSurfaceVariant">@color/md_surface_variant</item>
-        <item name="colorOnSurfaceVariant">@color/md_on_surface_variant</item>
-        <item name="colorOutline">@color/md_outline</item>
+    <style name="Theme.AutoStop" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">#00FF59</item>
+        <item name="colorOnPrimary">#000000</item>
+        <item name="colorSecondary">#00D94F</item>
+        <item name="colorOnSecondary">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:statusBarColor">#000000</item>
+        <item name="android:navigationBarColor">#000000</item>
+        <item name="android:textColorPrimary">#00FF59</item>
+        <item name="android:textColorSecondary">#B8DCC4</item>
+        <item name="colorSurface">#001006</item>
+        <item name="colorOnSurface">#F5FFF7</item>
     </style>
 </resources>
