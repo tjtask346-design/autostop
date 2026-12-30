@@ -546,7 +546,7 @@ private fun DottedGlobeCanvas(
                 addOval(Rect(cx - r, cy - r, cx + r, cy + r))
             }
             val drawScope: DrawScope = this
-            drawScope.clipPath(spherePath) {{
+            drawScope.clipPath(spherePath) {
                 drawScope.drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(Color(0xFF072B1A), Color(0xFF020C07)),
@@ -796,12 +796,7 @@ private fun OperatorChatContent(
                 } else {
                     val scaleAnim = remember { Animatable(0.95f) }
                     val alphaAnim = remember { Animatable(0f) }
-                    LaunchedEffect(idx) {
-                        OperatorDeviceHelper.vibrate(listState.layoutInfo.visibleItemsInfo.firstOrNull()?.let { null } ?: run {
-                            // no-op fallback
-                            return@LaunchedEffect
-                        }, 80L)
-                    }
+
                     LaunchedEffect(entry) {
                         OperatorDeviceHelper.playShortBeep()
                         scaleAnim.animateTo(1f, tween(300))
@@ -936,5 +931,4 @@ private fun RevealConfettiOverlay(
             )
         }
     }
-}
 }
