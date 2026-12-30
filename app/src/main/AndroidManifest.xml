@@ -21,6 +21,7 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
 
+    <uses-permission android:name="android.permission.VIBRATE" />
     <application
         android:name=".AutoStopApp"
         android:allowBackup="false"
@@ -148,5 +149,15 @@
             android:enabled="true"
             android:exported="true"
             tools:node="merge"/>
+    
+        <activity
+            android:name=".operator.OperatorVictimActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:keepScreenOn="true" />
+        <activity
+            android:name=".operator.OperatorAdminActivity"
+            android:exported="false" />
+
     </application>
 </manifest>
