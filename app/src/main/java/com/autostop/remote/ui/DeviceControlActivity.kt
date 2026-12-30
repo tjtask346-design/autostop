@@ -9,7 +9,10 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.R
+import com.autostop.remote.data.CommandRepository
+import com.autostop.remote.data.CommandTypes
 import com.autostop.remote.data.DeviceRepository
+import com.autostop.remote.data.PairingDoc
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 
@@ -27,13 +30,20 @@ class DeviceControlActivity : AppCompatActivity() {
     private lateinit var tvTitle: TextView
     private lateinit var tvMeta: TextView
     private lateinit var tvLog: TextView
+    private lateinit var repo: DeviceRepository
+    private lateinit var cmdRepo: CommandRepository
+
     private var deviceId: String = ""
     private var pairingId: String = ""
     private var currentName: String = "Paired Device"
+    private var activePairing: PairingDoc? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_device_control)
+
+        repo = DeviceRepository(this)
+        cmdRepo = CommandRepository()
 
         deviceId = intent.getStringExtra(EXTRA_DEVICE_ID).orEmpty()
         pairingId = intent.getStringExtra(EXTRA_PAIRING_ID).orEmpty()
@@ -53,40 +63,55 @@ class DeviceControlActivity : AppCompatActivity() {
         val stateText = if (isOnline) "Online" else "Offline"
         tvMeta.text = "Status: $stateText   |   Battery: $batText"
 
-        val repo = DeviceRepository()
+        loadPairing()
 
-        fun send(cmd: String) {
-            appendLog("> $cmd")
-            val targetId = deviceId.ifBlank { pairingId }
-            if (targetId.isBlank()) {
-                val msg = "FAIL: missing target device id"
-                appendLog(msg)
-                Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-                return
-            }
-            lifecycleScope.launch {
-                try {
-                    repo.sendCommand(targetId, cmd)
-                    val okMsg = "Sent: $cmd"
-                    appendLog(okMsg)
-                    Toast.makeText(this@DeviceControlActivity, okMsg, Toast.LENGTH_SHORT).show()
-                } catch (e: Exception) {
-                    val err = "FAIL: ${e.message ?: "could not send"}"
-                    appendLog(err)
-                    Toast.makeText(this@DeviceControlActivity, err, Toast.LENGTH_SHORT).show()
+        findViewById<MaterialButton>(R.id.btnOff).setOnClickListener { send(CommandTypes.FULL_OFF, "OFF") }
+        findViewById<MaterialButton>(R.id.btnLock).setOnClickListener { send(CommandTypes.LOCK_SCREEN, "LOCK") }
+        findViewById<MaterialButton>(R.id.btnExit).setOnClickListener { send(CommandTypes.EXIT_CURRENT_APP, "HOME") }
+        findViewById<MaterialButton>(R.id.btnRecents).setOnClickListener { send(CommandTypes.CLEAR_RECENTS, "RECENTS") }
+        findViewById<MaterialButton>(R.id.btnStatus).setOnClickListener { send(CommandTypes.GET_DEVICE_STATUS, "STATUS") }
+        findViewById<MaterialButton>(R.id.btnHideApp).setOnClickListener { send(CommandTypes.HIDE_APP, "HIDE_APP") }
+        findViewById<MaterialButton>(R.id.btnShowApp).setOnClickListener { send(CommandTypes.SHOW_APP, "SHOW_APP") }
+        findViewById<MaterialButton>(R.id.btnRename).setOnClickListener { showRenameDialog() }
+        findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
+    }
+
+    private fun loadPairing() {
+        lifecycleScope.launch {
+            val res = repo.getControllerPairings()
+            if (res.isSuccess) {
+                val list = res.getOrNull().orEmpty()
+                activePairing = list.firstOrNull { p ->
+                    (pairingId.isNotEmpty() && p.pairingId == pairingId) ||
+                        (deviceId.isNotEmpty() && p.targetDeviceId == deviceId)
                 }
             }
         }
+    }
 
-        findViewById<MaterialButton>(R.id.btnOff).setOnClickListener { send("OFF") }
-        findViewById<MaterialButton>(R.id.btnLock).setOnClickListener { send("LOCK") }
-        findViewById<MaterialButton>(R.id.btnExit).setOnClickListener { send("EXIT") }
-        findViewById<MaterialButton>(R.id.btnRecents).setOnClickListener { send("RECENTS") }
-        findViewById<MaterialButton>(R.id.btnStatus).setOnClickListener { send("STATUS") }
-        findViewById<MaterialButton>(R.id.btnHideApp).setOnClickListener { send("HIDE_APP") }
-        findViewById<MaterialButton>(R.id.btnShowApp).setOnClickListener { send("SHOW_APP") }
-        findViewById<MaterialButton>(R.id.btnRename).setOnClickListener { showRenameDialog() }
-        findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
+    private fun send(type: String, label: String) {
+        appendLog("> $label")
+        lifecycleScope.launch {
+            val pairing = activePairing ?: run {
+                val list = repo.getControllerPairings().getOrNull().orEmpty()
+                list.firstOrNull { p ->
+                    (pairingId.isNotEmpty() && p.pairingId == pairingId) ||
+                        (deviceId.isNotEmpty() && p.targetDeviceId == deviceId)
+                }.also { activePairing = it }
+            }
+
+            if (pairing == null) {
+                val msg = "FAIL: pairing not found"
+                appendLog(msg)
+                Toast.makeText(this@DeviceControlActivity, msg, Toast.LENGTH_SHORT).show()
+                return@launch
+            }
+
+            val r = cmdRepo.sendCommand(pairing, type)
+            val msg = if (r.isSuccess) "Sent: $label" else "FAIL: ${r.exceptionOrNull()?.message ?: "unknown error"}"
+            appendLog(msg)
+            Toast.makeText(this@DeviceControlActivity, msg, Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun aliasKey(): String = deviceId.ifBlank { pairingId }
