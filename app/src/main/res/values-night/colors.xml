@@ -20,4 +20,7 @@
     <color name="purple_700">#001A0B</color>
     <color name="teal_200">#00FF59</color>
     <color name="teal_700">#00E653</color>
+
+    <!-- Restored referenced color aliases -->
+    <color name="md_primary">#00FF59</color>
 </resources>
