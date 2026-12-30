@@ -1,14 +1,11 @@
 package com.autostop.remote
 
-import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
-import android.content.ServiceConnection
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
-import android.os.IBinder
 import android.os.Looper
 import android.text.format.Formatter
 import android.widget.TextView
@@ -30,26 +27,6 @@ class AuthorActivity : AppCompatActivity() {
     private val executor = Executors.newSingleThreadExecutor()
     private val mainHandler = Handler(Looper.getMainLooper())
     private val defaultPort = 8989
-
-    private var boundService: AuthorServerService? = null
-    private var isBound = false
-
-    private val serviceConn = object : ServiceConnection {
-        override fun onServiceConnected(name: ComponentName?, service: IBinder?) {
-            val binder = service as? AuthorServerService.LocalBinder
-            val svc = binder?.getService()
-            boundService = svc
-            isBound = true
-            val pin = svc?.getPin()?.takeIf { it.matches(Regex("\\d{4}")) } ?: readOrCreateAuthorPin()
-            tvPin.text = pin
-            tvStatus.text = "Listening for Victim..."
-        }
-
-        override fun onServiceDisconnected(name: ComponentName?) {
-            boundService = null
-            isBound = false
-        }
-    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -83,7 +60,6 @@ class AuthorActivity : AppCompatActivity() {
         } else {
             startService(serviceIntent)
         }
-        bindService(serviceIntent, serviceConn, Context.BIND_AUTO_CREATE)
     }
 
     private fun readOrCreateAuthorPin(): String {
@@ -143,10 +119,6 @@ class AuthorActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        if (isBound) {
-            unbindService(serviceConn)
-            isBound = false
-        }
         executor.shutdownNow()
         super.onDestroy()
     }
