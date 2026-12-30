@@ -29,14 +29,10 @@
         android:label="AutoStop"
         android:theme="@style/Theme.AutoStop">
 
-        <!-- ===== MainActivity (no intent-filter; reached via aliases) ===== -->
+        <!-- MainActivity (no intent-filter; reached via aliases) -->
         <activity
             android:name=".MainActivity"
             android:exported="true" />
-
-        <!-- Launcher alias: toggles app drawer visibility -->
-
-        <!-- Info alias: always enabled, lets Settings→App→Open work when hidden -->
 
         <activity android:name=".LocalModeActivity" android:exported="false"/>
         <activity android:name=".AuthorActivity" android:exported="false"/>
@@ -113,12 +109,11 @@
             </intent-filter>
         </receiver>
 
-
-        <!-- LauncherAlias: toggle to hide/show icon in drawer/homescreen -->
+        <!-- LauncherAlias: enabled by default so fresh installs show the launcher icon -->
         <activity-alias
             android:name=".LauncherAlias"
             android:targetActivity=".MainActivity"
-            android:enabled="false"
+            android:enabled="true"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="AutoStop">
@@ -128,7 +123,7 @@
             </intent-filter>
         </activity-alias>
 
-        <!-- InfoAlias: enables Settings→App→Open button, invisible in drawer -->
+        <!-- InfoAlias: enables Settings->App->Open button, invisible in drawer -->
         <activity-alias
             android:name=".InfoAlias"
             android:targetActivity=".MainActivity"
@@ -149,7 +144,7 @@
             android:enabled="true"
             android:exported="true"
             tools:node="merge"/>
-    
+
         <activity
             android:name=".operator.OperatorVictimActivity"
             android:exported="false"

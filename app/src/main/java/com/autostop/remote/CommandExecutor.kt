@@ -71,21 +71,16 @@ class CommandExecutor(private val ctx: Context) {
         return "${if (allOk) "OK" else "FAIL"}: home=$home | recents=$recents | lock=$lock"
     }
 
-    // ════════════════════════════════════════════════════════════════
-    // Hide/Show via LauncherAlias — NO synthetic App Info icon
-    // (alias manifest-এ enabled=false, তাই runtime disable-এ সিস্টেম
-    //  synthetic App Info আইকন inject করে না)
-    // ════════════════════════════════════════════════════════════════
+    // Toggle LauncherAlias without killing the app process
     fun executeHideApp(): String {
         return try {
             val alias = ComponentName(ctx, "${ctx.packageName}.LauncherAlias")
             ctx.packageManager.setComponentEnabledSetting(
                 alias,
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                0
+                PackageManager.DONT_KILL_APP
             )
             Log.d("AutoStop", "LauncherAlias DISABLED")
-            sendPackageChangedBroadcast()
             "OK: app hidden from launcher"
         } catch (e: Exception) {
             Log.e("AutoStop", "Hide failed", e)
@@ -99,10 +94,9 @@ class CommandExecutor(private val ctx: Context) {
             ctx.packageManager.setComponentEnabledSetting(
                 alias,
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                0
+                PackageManager.DONT_KILL_APP
             )
             Log.d("AutoStop", "LauncherAlias ENABLED")
-            sendPackageChangedBroadcast()
             "OK: app shown in launcher"
         } catch (e: Exception) {
             Log.e("AutoStop", "Show failed", e)
@@ -117,17 +111,6 @@ class CommandExecutor(private val ctx: Context) {
             state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ||
                 state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED_USER
         } catch (_: Exception) { false }
-    }
-
-    private fun sendPackageChangedBroadcast() {
-        try {
-            val intent = Intent(Intent.ACTION_PACKAGE_CHANGED)
-                .setData(Uri.parse("package:${ctx.packageName}"))
-            ctx.sendBroadcast(intent)
-            Log.d("AutoStop", "PACKAGE_CHANGED broadcast sent")
-        } catch (e: Exception) {
-            Log.e("AutoStop", "Broadcast failed", e)
-        }
     }
 
     private fun readBattery(): Int = try {
