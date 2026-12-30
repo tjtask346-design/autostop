@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -542,10 +543,11 @@ private fun DottedGlobeCanvas(
 
             // Clip to globe sphere
             val spherePath = Path().apply {
-                addOval(androidx.compose.ui.geometry.Rect(cx - r, cy - r, cx + r, cy + r))
+                addOval(Rect(cx - r, cy - r, cx + r, cy + r))
             }
-            clipPath(spherePath) {
-                drawCircle(
+            val drawScope: DrawScope = this
+            drawScope.clipPath(spherePath) {{
+                drawScope.drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(Color(0xFF072B1A), Color(0xFF020C07)),
                         center = Offset(cx - r * 0.35f, cy - r * 0.35f),
@@ -571,7 +573,7 @@ private fun DottedGlobeCanvas(
                         .coerceIn(0.08f, 1f)
                     val dotR = (1.1f + z.toFloat() * 1.8f)
 
-                    drawCircle(
+                    drawScope.drawCircle(
                         color = OpColors.Green.copy(alpha = alpha),
                         radius = dotR,
                         center = Offset(x, y)
@@ -579,7 +581,7 @@ private fun DottedGlobeCanvas(
                 }
 
                 // Day-night shadow on right side
-                drawCircle(
+                drawScope.drawCircle(
                     brush = Brush.radialGradient(
                         colors = listOf(Color.Transparent, Color.Black.copy(alpha = 0.72f)),
                         center = Offset(cx - r * 0.35f, cy - r * 0.25f),
@@ -590,7 +592,7 @@ private fun DottedGlobeCanvas(
                 )
 
                 // Specular highlight top-left
-                drawCircle(
+                drawScope.drawCircle(
                     color = OpColors.LightGreen.copy(alpha = 0.28f),
                     radius = r * 0.14f,
                     center = Offset(cx - r * 0.42f, cy - r * 0.42f)
