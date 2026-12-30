@@ -5,7 +5,7 @@
     android:id="@+id/swipeRefresh"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="#020804">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -21,126 +21,125 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Victim (Cloud)"
-                android:textSize="22sp"
+                android:textSize="24sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"/>
+                android:textColor="#9EFFC2"/>
 
             <TextView
                 android:id="@+id/tvEmail"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"/>
+                android:textColor="#9DB8A8"/>
 
             <TextView
                 android:id="@+id/tvDeviceName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="#9DB8A8"
                 android:layout_marginBottom="16dp"/>
 
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardCornerRadius="12dp">
+                android:orientation="vertical"
+                android:padding="16dp"
+                android:background="@drawable/bg_neon_window">
+                <TextView
+                    android:id="@+id/tvListenerStatus"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Listener not running"
+                    android:textSize="14sp"
+                    android:textStyle="bold"
+                    android:textColor="#F5FFF7"/>
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-                    <TextView
-                        android:id="@+id/tvListenerStatus"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="🔴 Listener not running"
-                        android:textSize="14sp"
-                        android:textStyle="bold"/>
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnStartListener"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginEnd="4dp"
-                            android:text="Start"/>
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnStopListener"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="4dp"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:text="Stop"/>
-                    </LinearLayout>
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStartListener"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_weight="1"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/bg_neon_button"
+                        app:backgroundTint="@null"
+                        android:textColor="#9EFFC2"
+                        android:text="Start"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnStopListener"
+                        android:layout_width="0dp"
+                        android:layout_height="46dp"
+                        android:layout_weight="1"
+                        android:layout_marginStart="6dp"
+                        android:background="@drawable/bg_neon_button"
+                        app:backgroundTint="@null"
+                        android:textColor="#9DB8A8"
+                        android:text="Stop"/>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
-            <com.google.android.material.card.MaterialCardView
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                app:cardCornerRadius="12dp"
-                app:cardBackgroundColor="?attr/colorPrimaryContainer">
-                <LinearLayout
-                    android:layout_width="match_parent"
+                android:orientation="vertical"
+                android:padding="20dp"
+                android:gravity="center"
+                android:background="@drawable/bg_neon_window">
+                <TextView
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="20dp"
-                    android:gravity="center">
-                    <TextView
+                    android:text="Your Pairing Code (tap to copy)"
+                    android:textSize="12sp"
+                    android:textColor="#9DB8A8"/>
+                <TextView
+                    android:id="@+id/tvPairingCode"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="------"
+                    android:textSize="40sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace"
+                    android:textColor="#2DFF7A"
+                    android:layout_marginTop="4dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:padding="8dp"/>
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Share with Admin · valid 15 min"
+                    android:textSize="11sp"
+                    android:textColor="#9DB8A8"/>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:layout_marginTop="10dp">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnShowQR"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Your Pairing Code (tap to copy)"
-                        android:textSize="12sp"
-                        android:textColor="?attr/colorOnPrimaryContainer"/>
-                    <TextView
-                        android:id="@+id/tvPairingCode"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_neon_button"
+                        app:backgroundTint="@null"
+                        android:textColor="#9EFFC2"
+                        android:text="QR CODE"/>
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnRefreshCode"
                         android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="------"
-                        android:textSize="40sp"
-                        android:textStyle="bold"
-                        android:fontFamily="monospace"
-                        android:textColor="?attr/colorOnPrimaryContainer"
-                        android:layout_marginTop="4dp"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:background="?attr/selectableItemBackground"
-                        android:padding="8dp"/>
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Share with Admin · valid 15 min"
-                        android:textSize="11sp"
-                        android:textColor="?attr/colorOnPrimaryContainer"
-                        android:alpha="0.75"/>
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal"
-                        android:layout_marginTop="8dp">
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnShowQR"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="QR CODE"
-                            style="@style/Widget.Material3.Button.TonalButton"/>
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/btnRefreshCode"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:text="Refresh"
-                            style="@style/Widget.Material3.Button.TonalButton"/>
-                    </LinearLayout>
+                        android:layout_height="44dp"
+                        android:layout_marginStart="8dp"
+                        android:background="@drawable/bg_neon_button"
+                        app:backgroundTint="@null"
+                        android:textColor="#9EFFC2"
+                        android:text="Refresh"/>
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
 
             <TextView
                 android:layout_width="wrap_content"
@@ -148,32 +147,38 @@
                 android:text="Required Permissions"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="#9EFFC2"
                 android:layout_marginTop="8dp"
                 android:layout_marginBottom="8dp"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAccessibility"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_height="46dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_neon_button"
+                app:backgroundTint="@null"
+                android:textColor="#F5FFF7"
                 android:text="Accessibility Service (Home + Recents)"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnAdmin"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="6dp"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_height="46dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_neon_button"
+                app:backgroundTint="@null"
+                android:textColor="#F5FFF7"
                 android:text="Device Admin (Screen Lock)"/>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnBattery"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
+                android:layout_height="46dp"
                 android:layout_marginBottom="16dp"
-                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:background="@drawable/bg_neon_button"
+                app:backgroundTint="@null"
+                android:textColor="#F5FFF7"
                 android:text="Disable Battery Optimization"/>
 
             <TextView
@@ -182,7 +187,7 @@
                 android:text="Pending Pairing Requests"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="#9EFFC2"
                 android:layout_marginBottom="8dp"/>
 
             <LinearLayout
@@ -198,7 +203,7 @@
                 android:text="Paired Controllers"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="#9EFFC2"
                 android:layout_marginBottom="8dp"/>
 
             <LinearLayout
@@ -206,7 +211,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"/>
-
         </LinearLayout>
     </ScrollView>
 </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>

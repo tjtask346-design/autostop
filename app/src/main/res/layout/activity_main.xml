@@ -1,12 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="24dp"
-    android:background="?attr/colorSurface">
+    android:padding="22dp"
+    android:background="#020804">
 
     <ImageView
         android:layout_width="96dp"
@@ -18,86 +17,66 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="AutoStop"
-        android:textSize="28sp"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"/>
+        android:textColor="#9EFFC2"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Choose connection mode"
         android:textSize="14sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#9DB8A8"
         android:layout_marginBottom="32dp"/>
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:id="@+id/cardSameNet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="3dp"
-        app:cardBackgroundColor="?attr/colorSecondaryContainer">
-        <LinearLayout
-            android:layout_width="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:background="@drawable/bg_neon_window">
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="📶  SameNet"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnSecondaryContainer"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Both phones on the SAME WiFi — no account needed"
-                android:textSize="13sp"
-                android:textColor="?attr/colorOnSecondaryContainer"
-                android:layout_marginTop="4dp"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+            android:text="SameNet"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#9EFFC2"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Both phones on the SAME WiFi — no account needed"
+            android:textSize="13sp"
+            android:textColor="#9DB8A8"
+            android:layout_marginTop="4dp"/>
+    </LinearLayout>
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:id="@+id/cardDifNet"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
-        app:cardCornerRadius="16dp"
-        app:cardElevation="3dp"
-        app:cardBackgroundColor="?attr/colorPrimaryContainer">
-        <LinearLayout
-            android:layout_width="match_parent"
+        android:orientation="vertical"
+        android:padding="20dp"
+        android:background="@drawable/bg_neon_window">
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="🌐  DifNet"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnPrimaryContainer"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Different networks — anywhere with internet"
-                android:textSize="13sp"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:layout_marginTop="4dp"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Requires Google Sign-In"
-                android:textSize="11sp"
-                android:textColor="?attr/colorOnPrimaryContainer"
-                android:alpha="0.75"
-                android:layout_marginTop="6dp"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+            android:text="DifNet"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#9EFFC2"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Different networks — anywhere with internet"
+            android:textSize="13sp"
+            android:textColor="#9DB8A8"
+            android:layout_marginTop="4dp"/>
+    </LinearLayout>
 </LinearLayout>

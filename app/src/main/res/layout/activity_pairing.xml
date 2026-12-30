@@ -4,23 +4,23 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="?attr/colorSurface">
+    android:padding="22dp"
+    android:background="#020804">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Pair a Device"
-        android:textSize="24sp"
+        android:textSize="26sp"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"/>
+        android:textColor="#9EFFC2"/>
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Enter or scan the 6-character code shown on the Target device"
         android:textSize="14sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#9DB8A8"
         android:layout_marginTop="8dp"/>
 
     <com.google.android.material.textfield.TextInputLayout
@@ -32,6 +32,8 @@
             android:id="@+id/etCode"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_neon_input"
+            android:textColor="#F5FFF7"
             android:inputType="textCapCharacters"
             android:maxLength="6"
             android:fontFamily="monospace"/>
@@ -40,22 +42,30 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnScanQR"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="50dp"
         android:layout_marginTop="12dp"
-        android:text="📷  Scan QR Code"/>
+        android:background="@drawable/bg_neon_button"
+        app:backgroundTint="@null"
+        android:textColor="#9EFFC2"
+        android:text="Scan QR Code"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnRedeem"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="52dp"
         android:layout_marginTop="16dp"
+        android:background="@drawable/bg_neon_button"
+        app:backgroundTint="@null"
+        android:textColor="#2DFF7A"
         android:text="Pair"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnBack"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
+        android:layout_height="48dp"
         android:layout_marginTop="8dp"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:background="@drawable/bg_neon_button"
+        app:backgroundTint="@null"
+        android:textColor="#9DB8A8"
         android:text="Back"/>
 </LinearLayout>

@@ -15,22 +15,22 @@ import androidx.compose.ui.unit.sp
 
 object AutoStopColors {
     val Background = Color(0xFF000000)
-    val PrimaryGreen = Color(0xFF00FF59)
-    val SecondaryGreen = Color(0xFF00D94F)
-    val DarkGreenSurface = Color(0xFF001A0B)
-    val CardBackground = Color(0xFF001006)
-    val BorderGreen = Color(0xFF00E653)
-    val PrimaryText = Color(0xFF00FF59)
-    val SecondaryText = Color(0xFFB8DCC4)
+    val PrimaryGreen = Color(0xFF2DFF7A)
+    val SecondaryGreen = Color(0xFF9EFFC2)
+    val DarkGreenSurface = Color(0xFF061E11)
+    val CardBackground = Color(0xFF04160C)
+    val BorderGreen = Color(0xFF2DFF7A)
+    val PrimaryText = Color(0xFF9EFFC2)
+    val SecondaryText = Color(0xFF9DB8A8)
     val WhiteText = Color(0xFFF5FFF7)
-    val RedIndicator = Color(0xFFFF3030)
-    val YellowIndicator = Color(0xFFFFD21F)
+    val RedIndicator = Color(0xFFFF453A)
+    val YellowIndicator = Color(0xFFFFD60A)
 }
 
 val AutoStopTypography = Typography(
     headlineLarge = TextStyle(
         fontFamily = FontFamily.SansSerif,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.ExtraBold,
         fontSize = 34.sp,
         letterSpacing = 0.5.sp,
         color = AutoStopColors.PrimaryText
@@ -65,8 +65,8 @@ val AutoStopTypography = Typography(
 )
 
 val AutoStopShapes = Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(16.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(18.dp),
     large = RoundedCornerShape(22.dp)
 )
 

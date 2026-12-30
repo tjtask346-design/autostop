@@ -1,54 +1,51 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?attr/colorSurface">
+    android:background="#020804">
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Victim (SameNet)"
-            android:textSize="22sp"
+            android:textSize="24sp"
             android:textStyle="bold"
-            android:textColor="?attr/colorOnSurface"/>
+            android:textColor="#9EFFC2"/>
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Both phones must be on the same WiFi"
             android:textSize="13sp"
-            android:textColor="?attr/colorOnSurfaceVariant"/>
+            android:textColor="#9DB8A8"/>
 
-        <com.google.android.material.card.MaterialCardView
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
-            app:cardCornerRadius="12dp">
-            <LinearLayout
-                android:layout_width="match_parent"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/bg_neon_window">
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-                <TextView
-                    android:id="@+id/tvStatus"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Service stopped"
-                    android:textSize="16sp"
-                    android:textStyle="bold"/>
-                <TextView
-                    android:id="@+id/tvConnection"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textSize="12sp"
-                    android:layout_marginTop="4dp"/>
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+                android:text="Service stopped"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:textColor="#F5FFF7"/>
+            <TextView
+                android:id="@+id/tvConnection"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                android:textColor="#9DB8A8"
+                android:layout_marginTop="4dp"/>
+        </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:layout_width="match_parent"
@@ -59,6 +56,8 @@
                 android:id="@+id/etPin"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_neon_input"
+                android:textColor="#F5FFF7"
                 android:inputType="number"
                 android:maxLength="4"/>
         </com.google.android.material.textfield.TextInputLayout>
@@ -66,16 +65,23 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStart"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="52dp"
             android:layout_marginTop="16dp"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#9EFFC2"
             android:text="Start Service"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnStop"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="48dp"
             android:layout_marginTop="8dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#9DB8A8"
             android:text="Stop Service"/>
 
         <TextView
@@ -84,47 +90,63 @@
             android:text="Permissions"
             android:textSize="16sp"
             android:textStyle="bold"
-            android:layout_marginTop="20dp"
+            android:textColor="#9EFFC2"
+            android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAccessibility"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#F5FFF7"
             android:text="Accessibility Service"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnAdmin"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#F5FFF7"
             android:text="Device Admin (Screen Lock)"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnShizuku"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#F5FFF7"
             android:text="Shizuku Permission (optional)"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBattery"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="6dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_height="48dp"
+            android:layout_marginBottom="8dp"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#F5FFF7"
             android:text="Disable Battery Optimization"/>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnHome"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_height="48dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_neon_button"
+            app:backgroundTint="@null"
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:textColor="#9EFFC2"
             android:text="Back"/>
     </LinearLayout>
 </ScrollView>

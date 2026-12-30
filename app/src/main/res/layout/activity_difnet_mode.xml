@@ -4,16 +4,16 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="24dp"
-    android:background="?attr/colorSurface">
+    android:padding="22dp"
+    android:background="#020804">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="DifNet (Cloud)"
-        android:textSize="24sp"
+        android:textSize="26sp"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"/>
+        android:textColor="#9EFFC2"/>
 
     <TextView
         android:id="@+id/tvEmail"
@@ -21,68 +21,61 @@
         android:layout_height="wrap_content"
         android:text="not signed in"
         android:textSize="12sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:fontFamily="monospace"
+        android:textColor="#9DB8A8"
         android:layout_marginTop="4dp"
         android:layout_marginBottom="24dp"/>
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:id="@+id/cardAdmin"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginBottom="16dp"
         android:clickable="true"
         android:focusable="true"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="?attr/colorPrimaryContainer">
-        <LinearLayout
-            android:layout_width="match_parent"
+        android:orientation="vertical"
+        android:padding="22dp"
+        android:background="@drawable/bg_neon_window">
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Admin Mode"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnPrimaryContainer"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Control paired devices over internet"
-                android:textSize="13sp"
-                android:textColor="?attr/colorOnPrimaryContainer"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+            android:text="Admin Mode"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#9EFFC2"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Control paired devices over internet"
+            android:textSize="13sp"
+            android:textColor="#9DB8A8"
+            android:layout_marginTop="4dp"/>
+    </LinearLayout>
 
-    <com.google.android.material.card.MaterialCardView
+    <LinearLayout
         android:id="@+id/cardVictim"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:clickable="true"
         android:focusable="true"
-        app:cardCornerRadius="16dp"
-        app:cardBackgroundColor="?attr/colorSecondaryContainer">
-        <LinearLayout
-            android:layout_width="match_parent"
+        android:orientation="vertical"
+        android:padding="22dp"
+        android:background="@drawable/bg_neon_window">
+        <TextView
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="20dp">
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Victim Mode"
-                android:textSize="20sp"
-                android:textStyle="bold"
-                android:textColor="?attr/colorOnSecondaryContainer"/>
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="This device can be controlled remotely"
-                android:textSize="13sp"
-                android:textColor="?attr/colorOnSecondaryContainer"/>
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
+            android:text="Victim Mode"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="#9EFFC2"/>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="This device can be controlled remotely"
+            android:textSize="13sp"
+            android:textColor="#9DB8A8"
+            android:layout_marginTop="4dp"/>
+    </LinearLayout>
 
     <View
         android:layout_width="match_parent"
@@ -92,7 +85,9 @@
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSignOut"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        style="@style/Widget.Material3.Button.OutlinedButton"
+        android:layout_height="50dp"
+        android:background="@drawable/bg_neon_button"
+        app:backgroundTint="@null"
+        android:textColor="#9EFFC2"
         android:text="Sign Out"/>
 </LinearLayout>

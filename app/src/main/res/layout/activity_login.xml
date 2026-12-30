@@ -5,33 +5,35 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:gravity="center"
-    android:padding="32dp"
-    android:background="?attr/colorSurface">
+    android:padding="30dp"
+    android:background="#020804">
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="AutoStop Cloud"
-        android:textSize="28sp"
+        android:textSize="30sp"
         android:textStyle="bold"
-        android:textColor="?attr/colorOnSurface"/>
+        android:textColor="#9EFFC2"/>
 
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:text="Sign in to enable cross-network control"
         android:textSize="14sp"
-        android:textColor="?attr/colorOnSurfaceVariant"
+        android:textColor="#9DB8A8"
         android:layout_marginTop="8dp"
-        android:layout_marginBottom="48dp"/>
+        android:layout_marginBottom="44dp"/>
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnGoogleSignIn"
         android:layout_width="match_parent"
         android:layout_height="56dp"
+        android:background="@drawable/bg_neon_button"
+        app:backgroundTint="@null"
+        android:textColor="#9EFFC2"
         android:text="Sign in with Google"
-        android:textSize="16sp"
-        app:cornerRadius="12dp"/>
+        android:textSize="16sp"/>
 
     <ProgressBar
         android:id="@+id/progressBar"
@@ -44,7 +46,7 @@
         android:id="@+id/tvError"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:textColor="?attr/colorError"
+        android:textColor="#FF453A"
         android:layout_marginTop="16dp"
         android:gravity="center"
         android:visibility="gone"/>
