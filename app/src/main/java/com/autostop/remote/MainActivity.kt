@@ -12,10 +12,10 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             HomeScreen(
-                onSameNetClick = {
+                onSameNet = {
                     startActivity(Intent(this, LocalModeActivity::class.java))
                 },
-                onSecondCardClick = {
+                onDifNet = {
                     startActivity(Intent(this, DifNetModeActivity::class.java))
                 }
             )
