@@ -10,55 +10,85 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.R
 import com.autostop.remote.auth.FirebaseAuthManager
-import com.autostop.remote.data.DeviceRepository
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.common.api.ApiException
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
-    private lateinit var authManager: FirebaseAuthManager
-    private lateinit var progressBar: ProgressBar
-    private lateinit var tvError: TextView
 
-    private val signInLauncher = registerForActivityResult(
+    companion object {
+        const val EXTRA_NEXT_MODE = "extra_next_mode"
+    }
+
+    private lateinit var auth: FirebaseAuthManager
+    private lateinit var progress: ProgressBar
+    private lateinit var tvError: TextView
+    private lateinit var btnSignIn: MaterialButton
+    private var openDifNetAfterLogin = false
+
+    private val googleLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        progressBar.visibility = View.VISIBLE
-        tvError.visibility = View.GONE
-        lifecycleScope.launch {
-            val r = authManager.handleSignInResult(result.data)
-            if (r.isSuccess) {
-                try { DeviceRepository(this@LoginActivity).registerDevice() } catch (_: Exception) {}
-                startActivity(Intent(this@LoginActivity, DifNetModeActivity::class.java))
-                finish()
-            } else {
-                progressBar.visibility = View.GONE
-                tvError.text = "Sign-in failed: ${r.exceptionOrNull()?.message ?: "unknown"}"
-                tvError.visibility = View.VISIBLE
+        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            val idToken = account.idToken
+            if (idToken == null) {
+                showError("Google sign-in did not return an ID token.")
+                return@registerForActivityResult
             }
+            lifecycleScope.launch {
+                val res = auth.signInWithGoogleIdToken(idToken)
+                progress.visibility = View.GONE
+                btnSignIn.isEnabled = true
+                if (res.isSuccess) {
+                    routeAfterAuth()
+                } else {
+                    showError(res.exceptionOrNull()?.message ?: "Firebase sign-in failed.")
+                }
+            }
+        } catch (e: ApiException) {
+            progress.visibility = View.GONE
+            btnSignIn.isEnabled = true
+            showError("Google sign-in cancelled or failed (code ${e.statusCode}).")
         }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        authManager = FirebaseAuthManager(this)
+        setContentView(R.layout.activity_login)
 
-        if (authManager.isSignedIn) {
-            startActivity(Intent(this, DifNetModeActivity::class.java))
-            finish()
+        openDifNetAfterLogin = intent.getBooleanExtra(EXTRA_NEXT_MODE, false)
+        auth = FirebaseAuthManager(this)
+        progress = findViewById(R.id.progressBar)
+        tvError = findViewById(R.id.tvError)
+        btnSignIn = findViewById(R.id.btnGoogleSignIn)
+
+        if (auth.isSignedIn && openDifNetAfterLogin) {
+            routeAfterAuth()
             return
         }
 
-        setContentView(R.layout.activity_login)
-        progressBar = findViewById(R.id.progressBar)
-        tvError = findViewById(R.id.tvError)
-        findViewById<MaterialButton>(R.id.btnGoogleSignIn).setOnClickListener {
+        btnSignIn.setOnClickListener {
             tvError.visibility = View.GONE
-            try {
-                signInLauncher.launch(authManager.signInIntent())
-            } catch (e: Exception) {
-                tvError.text = "Google Play Services unavailable: ${e.message}"
-                tvError.visibility = View.VISIBLE
+            progress.visibility = View.VISIBLE
+            btnSignIn.isEnabled = false
+            val client = auth.getGoogleSignInClient()
+            client.signOut().addOnCompleteListener {
+                googleLauncher.launch(client.signInIntent)
             }
         }
+    }
+
+    private fun showError(msg: String) {
+        tvError.text = msg
+        tvError.visibility = View.VISIBLE
+    }
+
+    private fun routeAfterAuth() {
+        val target = if (openDifNetAfterLogin) DifNetModeActivity::class.java else DeviceListActivity::class.java
+        startActivity(Intent(this, target))
+        finish()
     }
 }
