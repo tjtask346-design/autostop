@@ -110,7 +110,7 @@ class DeviceControlActivity : AppCompatActivity() {
                         if (doc != null) {
                             val now = System.currentTimeMillis()
                             val online = (now - doc.lastSeen) < 120_000L
-                            renderTelemetry(online, doc.battery, doc.lastSeen)
+                            renderTelemetry(online, doc.batteryPercent, doc.lastSeen)
                         }
                     }
                 }
