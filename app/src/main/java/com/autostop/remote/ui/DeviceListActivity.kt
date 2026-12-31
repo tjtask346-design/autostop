@@ -84,7 +84,7 @@ class DeviceListActivity : AppCompatActivity() {
                 val aliasKey = pairing.targetDeviceId.ifBlank { pairing.pairingId }
                 val displayName = prefs.getString(aliasKey, null)?.takeIf { it.isNotBlank() } ?: baseName
                 val online = doc != null && (now - doc.lastSeen) < 120_000L
-                val battery = doc?.battery ?: -1
+                val battery = doc?.batteryPercent ?: -1
                 val lastSeen = doc?.lastSeen ?: 0L
 
                 addCompactDeviceCard(
