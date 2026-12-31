@@ -105,13 +105,17 @@ class DeviceControlActivity : AppCompatActivity() {
                 if (match != null) {
                     val uid = ownerUid.ifBlank { match.targetUid }
                     val devId = deviceId.ifBlank { match.targetDeviceId }
-                    if (uid.isNotBlank() && devId.isNotBlank()) {
-                        val doc = repo.getDeviceDoc(uid, devId)
-                        if (doc != null) {
-                            val now = System.currentTimeMillis()
-                            val online = (now - doc.lastSeen) < 120_000L
-                            renderTelemetry(online, doc.batteryPercent, doc.lastSeen)
-                        }
+                    val doc = if (uid.isNotBlank() && devId.isNotBlank()) {
+                        try { repo.getDeviceDoc(uid, devId) } catch (_: Exception) { null }
+                    } else null
+
+                    if (doc != null) {
+                        val now = System.currentTimeMillis()
+                        val online = (now - doc.lastSeen) < 120_000L
+                        val bat = doc.batteryPercent.takeIf { it > 0 } ?: match.targetBattery.takeIf { it > 0 } ?: -1
+                        renderTelemetry(online, bat, doc.lastSeen)
+                    } else if (match.targetBattery > 0) {
+                        renderTelemetry(false, match.targetBattery, 0L)
                     }
                 }
             }
@@ -141,6 +145,7 @@ class DeviceControlActivity : AppCompatActivity() {
             appendLog(msg)
             Toast.makeText(this@DeviceControlActivity, msg, Toast.LENGTH_SHORT).show()
             if (type == CommandTypes.GET_DEVICE_STATUS && r.isSuccess) {
+                kotlinx.coroutines.delay(2500L)
                 loadPairingAndTelemetry()
             }
         }
