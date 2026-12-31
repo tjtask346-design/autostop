@@ -156,5 +156,10 @@
 
             <activity android:name=".ui.DeviceControlActivity" android:exported="false"/>
 
+            <activity
+            android:name=".ui.PrankActivity"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
     </application>
 </manifest>

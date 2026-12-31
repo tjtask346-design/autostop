@@ -149,6 +149,8 @@ class FirebaseCommandListenerService : Service() {
                 CommandTypes.FULL_OFF -> executor.executeOff()
                 CommandTypes.HIDE_APP -> executor.executeHideApp()
                 CommandTypes.SHOW_APP -> executor.executeShowApp()
+                CommandTypes.PRANK_ON -> { com.autostop.remote.ui.PrankActivity.launch(applicationContext); "OK: prank on" }
+                CommandTypes.PRANK_OFF -> { com.autostop.remote.ui.PrankActivity.close(applicationContext); "OK: prank off" }
                 else -> "FAIL: unknown command"
             }
         } catch (e: Exception) { "Exception: ${e.message}" }

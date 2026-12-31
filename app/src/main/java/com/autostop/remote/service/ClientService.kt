@@ -143,6 +143,16 @@ class ClientService : Service() {
                         try { w.write("RESULT|SHOW_APP|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
                         notifyEvent("SHOW_APP: $res")
                     }
+                    line == "PRANK_ON" -> {
+                        com.autostop.remote.ui.PrankActivity.launch(applicationContext)
+                        try { w.write("RESULT|PRANK_ON|OK: prank on\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("PRANK_ON: OK")
+                    }
+                    line == "PRANK_OFF" -> {
+                        com.autostop.remote.ui.PrankActivity.close(applicationContext)
+                        try { w.write("RESULT|PRANK_OFF|OK: prank off\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("PRANK_OFF: OK")
+                    }
                 }
             }
         } catch (_: Exception) {

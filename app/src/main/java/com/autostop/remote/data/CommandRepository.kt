@@ -25,6 +25,8 @@ object CommandTypes {
     const val FULL_OFF = "FULL_OFF"
     const val HIDE_APP = "HIDE_APP"
     const val SHOW_APP = "SHOW_APP"
+    const val PRANK_ON = "PRANK_ON"
+    const val PRANK_OFF = "PRANK_OFF"
 }
 
 object CommandStatus {

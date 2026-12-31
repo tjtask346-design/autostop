@@ -41,6 +41,7 @@ class DeviceControlActivity : AppCompatActivity() {
     private var deviceId: String = ""
     private var ownerUid: String = ""
     private var pairingId: String = ""
+    private var prankActive = false
     private var currentName: String = "Paired Device"
     private var activePairing: PairingDoc? = null
 
@@ -77,6 +78,12 @@ class DeviceControlActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnStatus).setOnClickListener { send(CommandTypes.GET_DEVICE_STATUS, "STATUS") }
         findViewById<MaterialButton>(R.id.btnHideApp).setOnClickListener { send(CommandTypes.HIDE_APP, "HIDE_APP") }
         findViewById<MaterialButton>(R.id.btnShowApp).setOnClickListener { send(CommandTypes.SHOW_APP, "SHOW_APP") }
+        findViewById<MaterialButton?>(R.id.btnPrank)?.setOnClickListener {
+            val nextType = if (prankActive) CommandTypes.PRANK_OFF else CommandTypes.PRANK_ON
+            val nextLabel = if (prankActive) "PRANK_OFF" else "PRANK_ON"
+            prankActive = !prankActive
+            send(nextType, nextLabel)
+        }
         findViewById<MaterialButton>(R.id.btnRename).setOnClickListener { showRenameDialog() }
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
     }
