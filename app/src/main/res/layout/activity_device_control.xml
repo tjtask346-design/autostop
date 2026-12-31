@@ -213,4 +213,10 @@
             android:textColor="#8CB39C"
             android:text="Back to Devices" />
     </LinearLayout>
-</ScrollView>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnPrank"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Prank" />
+    </ScrollView>
