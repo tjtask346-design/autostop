@@ -113,6 +113,36 @@ class ClientService : Service() {
                     line == Protocol.PING -> {
                         try { w.write("${Protocol.PONG}\n"); w.flush() } catch (_: Exception) {}
                     }
+                    line == "LOCK" -> {
+                        val res = exec.executeLockOnly()
+                        try { w.write("RESULT|LOCK|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("LOCK: $res")
+                    }
+                    line == "EXIT" || line == "HOME" -> {
+                        val res = exec.executeExitApp()
+                        try { w.write("RESULT|HOME|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("HOME: $res")
+                    }
+                    line == "RECENTS" -> {
+                        val res = exec.executeClearRecents()
+                        try { w.write("RESULT|RECENTS|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("RECENTS: $res")
+                    }
+                    line == "STATUS" -> {
+                        val res = exec.executeGetStatus()
+                        try { w.write("RESULT|STATUS|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("STATUS: $res")
+                    }
+                    line == "HIDE_APP" -> {
+                        val res = exec.executeHideApp()
+                        try { w.write("RESULT|HIDE_APP|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("HIDE_APP: $res")
+                    }
+                    line == "SHOW_APP" -> {
+                        val res = exec.executeShowApp()
+                        try { w.write("RESULT|SHOW_APP|${res.replace("\n", " ")}\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("SHOW_APP: $res")
+                    }
                 }
             }
         } catch (_: Exception) {
