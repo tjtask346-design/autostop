@@ -65,14 +65,14 @@ class CommandExecutor(private val ctx: Context) {
 
     suspend fun executeOff(): String {
         val home = executeExitApp()
-        kotlinx.coroutines.delay(450L)
+        kotlinx.coroutines.delay(500L)
         var recents = executeClearRecents()
         if (!recents.startsWith("OK")) {
-            kotlinx.coroutines.delay(650L)
+            kotlinx.coroutines.delay(700L)
             val retry = executeClearRecents()
             if (retry.startsWith("OK")) recents = retry
         }
-        kotlinx.coroutines.delay(350L)
+        kotlinx.coroutines.delay(400L)
         val lock = executeLockOnly()
         val allOk = home.startsWith("OK") && recents.startsWith("OK") && lock.startsWith("OK")
         return "${if (allOk) "OK" else "PARTIAL"}: home=$home | recents=$recents | lock=$lock"
