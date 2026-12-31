@@ -83,9 +83,11 @@ class DeviceListActivity : AppCompatActivity() {
                     ?: pairing.targetDeviceId.ifBlank { "Paired Device" }
                 val aliasKey = pairing.targetDeviceId.ifBlank { pairing.pairingId }
                 val displayName = prefs.getString(aliasKey, null)?.takeIf { it.isNotBlank() } ?: baseName
-                val online = doc != null && (now - doc.lastSeen) < 120_000L
+                val docTs = (doc?.lastSeen ?: 0L).let { if (it in 1L..9_999_999_999L) it * 1000L else it }
+                val pairTs = pairing.targetLastSeen.let { if (it in 1L..9_999_999_999L) it * 1000L else it }
+                val lastSeen = if (docTs > 0L) docTs else pairTs
                 val battery = doc?.batteryPercent?.takeIf { it > 0 } ?: pairing.targetBattery.takeIf { it > 0 } ?: -1
-                val lastSeen = doc?.lastSeen ?: 0L
+                val online = lastSeen > 0L && (now - lastSeen) < 120_000L
 
                 addCompactDeviceCard(
                     pairing = pairing,
@@ -172,11 +174,7 @@ class DeviceListActivity : AppCompatActivity() {
 
         val statusLabel = if (online) "ONLINE" else "OFFLINE"
         val batLabel = if (battery >= 0) "$battery%" else "?%"
-        val timeLabel = if (lastSeen > 0L) {
-            SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(lastSeen))
-        } else {
-            "--:--"
-        }
+        val timeLabel = formatRelativeAgo(lastSeen)
 
         val tvMeta = TextView(this).apply {
             text = "$statusLabel  ·  Battery: $batLabel  ·  Updated: $timeLabel"
@@ -215,4 +213,22 @@ class DeviceListActivity : AppCompatActivity() {
             .setNegativeButton("Cancel", null)
             .show()
     }
+
+private fun normalizeEpochMs(raw: Long): Long {
+    if (raw <= 0L) return 0L
+    return if (raw < 10_000_000_000L) raw * 1000L else raw
+}
+
+private fun formatRelativeAgo(rawLastSeen: Long): String {
+    val ts = normalizeEpochMs(rawLastSeen)
+    if (ts <= 0L) return "--"
+    val sec = ((System.currentTimeMillis() - ts).coerceAtLeast(0L)) / 1000L
+    return when {
+        sec < 10L -> "just now"
+        sec < 60L -> "${sec}s ago"
+        sec < 3600L -> "${sec / 60L}m ago"
+        sec < 86400L -> "${sec / 3600L}h ago"
+        else -> "${sec / 86400L}d ago"
+    }
+}
 }

@@ -84,11 +84,7 @@ class DeviceControlActivity : AppCompatActivity() {
     private fun renderTelemetry(online: Boolean, battery: Int, lastSeen: Long) {
         val state = if (online) "ONLINE" else "OFFLINE"
         val bat = if (battery >= 0) "$battery%" else "?%"
-        val updated = if (lastSeen > 0L) {
-            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(lastSeen))
-        } else {
-            "--"
-        }
+        val updated = formatRelativeAgo(lastSeen)
         tvMeta.text = "STATE: $state  |  BAT: $bat  |  UPDATED: $updated"
     }
 
@@ -111,11 +107,16 @@ class DeviceControlActivity : AppCompatActivity() {
 
                     if (doc != null) {
                         val now = System.currentTimeMillis()
-                        val online = (now - doc.lastSeen) < 120_000L
+                        val docTs = normalizeEpochMs(doc.lastSeen)
+                        val pairTs = normalizeEpochMs(match.targetLastSeen)
+                        val effectiveTs = if (docTs > 0L) docTs else pairTs
                         val bat = doc.batteryPercent.takeIf { it > 0 } ?: match.targetBattery.takeIf { it > 0 } ?: -1
-                        renderTelemetry(online, bat, doc.lastSeen)
-                    } else if (match.targetBattery > 0) {
-                        renderTelemetry(false, match.targetBattery, 0L)
+                        val online = effectiveTs > 0L && (now - effectiveTs) < 120_000L
+                        renderTelemetry(online, bat, effectiveTs)
+                    } else if (match.targetBattery > 0 || match.targetLastSeen > 0L) {
+                        val pairTs = normalizeEpochMs(match.targetLastSeen)
+                        val online = pairTs > 0L && (now - pairTs) < 120_000L
+                        renderTelemetry(online, match.targetBattery.takeIf { it > 0 } ?: -1, pairTs)
                     }
                 }
             }
@@ -183,4 +184,22 @@ class DeviceControlActivity : AppCompatActivity() {
         val next = if (cur == "Ready." || cur.isBlank()) line else "$cur\n$line"
         tvLog.text = next.lines().takeLast(8).joinToString("\n")
     }
+
+private fun normalizeEpochMs(raw: Long): Long {
+    if (raw <= 0L) return 0L
+    return if (raw < 10_000_000_000L) raw * 1000L else raw
+}
+
+private fun formatRelativeAgo(rawLastSeen: Long): String {
+    val ts = normalizeEpochMs(rawLastSeen)
+    if (ts <= 0L) return "--"
+    val sec = ((System.currentTimeMillis() - ts).coerceAtLeast(0L)) / 1000L
+    return when {
+        sec < 10L -> "just now"
+        sec < 60L -> "${sec}s ago"
+        sec < 3600L -> "${sec / 60L}m ago"
+        sec < 86400L -> "${sec / 3600L}h ago"
+        else -> "${sec / 86400L}d ago"
+    }
+}
 }
