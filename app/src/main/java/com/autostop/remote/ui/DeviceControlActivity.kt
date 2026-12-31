@@ -105,8 +105,8 @@ class DeviceControlActivity : AppCompatActivity() {
                         try { repo.getDeviceDoc(uid, devId) } catch (_: Exception) { null }
                     } else null
 
+                    val now = System.currentTimeMillis()
                     if (doc != null) {
-                        val now = System.currentTimeMillis()
                         val docTs = normalizeEpochMs(doc.lastSeen)
                         val pairTs = normalizeEpochMs(match.targetLastSeen)
                         val effectiveTs = if (docTs > 0L) docTs else pairTs
