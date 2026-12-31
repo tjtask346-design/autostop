@@ -78,7 +78,7 @@ class CommandExecutor(private val ctx: Context) {
             ctx.packageManager.setComponentEnabledSetting(
                 alias,
                 PackageManager.COMPONENT_ENABLED_STATE_DISABLED,
-                PackageManager.DONT_KILL_APP
+                0
             )
             Log.d("AutoStop", "LauncherAlias DISABLED")
             "OK: app hidden from launcher"
@@ -94,7 +94,7 @@ class CommandExecutor(private val ctx: Context) {
             ctx.packageManager.setComponentEnabledSetting(
                 alias,
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
-                PackageManager.DONT_KILL_APP
+                0
             )
             Log.d("AutoStop", "LauncherAlias ENABLED")
             "OK: app shown in launcher"
