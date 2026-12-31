@@ -39,6 +39,10 @@ class AuthorServerService : Service() {
 
     fun isConnected(): Boolean = connected
     fun getPin(): String = pin
+    suspend fun sendCommand(cmd: String): Pair<Boolean, String> {
+        val srv = server ?: return Pair(false, "AuthorServer not initialized")
+        return srv.sendCommand(cmd)
+    }
 
     override fun onCreate() {
         super.onCreate()

@@ -83,31 +83,25 @@ class AuthorActivity : AppCompatActivity() {
         }
     }
 
-    private fun sendCommand(cmd: String) {
+        private fun sendCommand(cmd: String) {
         appendLog("> $cmd")
-        val ip = currentWifiIp()
-        if (ip.isEmpty() || ip == "0.0.0.0") {
-            val msg = "FAIL: no local WiFi IP"
+        val svc = AuthorServerService.instance
+        if (svc == null || !AuthorServerService.isRunning) {
+            val msg = "FAIL: AuthorServerService not running"
             appendLog(msg)
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
             return
         }
         executor.execute {
             val reply = try {
-                Socket(ip, defaultPort).use { sock ->
-                    sock.soTimeout = 4000
-                    sock.getOutputStream().write((cmd + "\n").toByteArray(Charsets.UTF_8))
-                    sock.getOutputStream().flush()
-                    val line = sock.getInputStream().bufferedReader().readLine()
-                    line ?: "OK: sent ($cmd)"
-                }
+                val res = kotlinx.coroutines.runBlocking { svc.sendCommand(cmd) }
+                if (res.first) "OK: ${res.second}" else "FAIL: ${res.second}"
             } catch (e: Exception) {
-                "LOCAL_QUEUED($cmd): ${e.message ?: "socket busy"}"
+                "FAIL: ${e.message ?: "send error"}"
             }
             mainHandler.post {
-                val text = reply.toString()
-                appendLog(text)
-                Toast.makeText(this@AuthorActivity, text, Toast.LENGTH_SHORT).show()
+                appendLog(reply)
+                Toast.makeText(this@AuthorActivity, reply, Toast.LENGTH_SHORT).show()
             }
         }
     }

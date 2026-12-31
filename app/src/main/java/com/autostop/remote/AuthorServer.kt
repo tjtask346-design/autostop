@@ -125,6 +125,27 @@ class AuthorServer(
         try { s.close() } catch (_: Exception) {}
     }
 
+    fun isClientConnected(): Boolean = synchronized(lock) {
+        val s = socket
+        writer != null && s != null && !s.isClosed
+    }
+
+    suspend fun sendCommand(cmd: String): Pair<Boolean, String> = withContext(Dispatchers.IO) {
+        val normalized = cmd.trim()
+        if (normalized.isEmpty()) return@withContext Pair(false, "Empty command")
+        if (normalized == Protocol.CMD_OFF) return@withContext sendOff()
+        synchronized(lock) {
+            val w = writer ?: return@withContext Pair(false, "Client not connected")
+            try {
+                w.write("$normalized\n")
+                w.flush()
+                Pair(true, "$normalized sent")
+            } catch (e: Exception) {
+                Pair(false, "Send failed: ${e.message}")
+            }
+        }
+    }
+
     suspend fun sendOff(): Pair<Boolean, String> = withContext(Dispatchers.IO) {
         synchronized(lock) {
             val w = writer ?: return@withContext Pair(false, "Client not connected")
