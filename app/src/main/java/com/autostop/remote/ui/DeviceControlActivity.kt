@@ -15,15 +15,20 @@ import com.autostop.remote.data.DeviceRepository
 import com.autostop.remote.data.PairingDoc
 import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class DeviceControlActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_DEVICE_ID = "extra_device_id"
+        const val EXTRA_OWNER_UID = "extra_owner_uid"
         const val EXTRA_DEVICE_NAME = "extra_device_name"
         const val EXTRA_PAIRING_ID = "extra_pairing_id"
         const val EXTRA_ONLINE = "extra_online"
         const val EXTRA_BATTERY = "extra_battery"
+        const val EXTRA_LAST_SEEN = "extra_last_seen"
         const val PREFS_ALIASES = "autostop_device_aliases"
     }
 
@@ -34,6 +39,7 @@ class DeviceControlActivity : AppCompatActivity() {
     private lateinit var cmdRepo: CommandRepository
 
     private var deviceId: String = ""
+    private var ownerUid: String = ""
     private var pairingId: String = ""
     private var currentName: String = "Paired Device"
     private var activePairing: PairingDoc? = null
@@ -46,10 +52,12 @@ class DeviceControlActivity : AppCompatActivity() {
         cmdRepo = CommandRepository()
 
         deviceId = intent.getStringExtra(EXTRA_DEVICE_ID).orEmpty()
+        ownerUid = intent.getStringExtra(EXTRA_OWNER_UID).orEmpty()
         pairingId = intent.getStringExtra(EXTRA_PAIRING_ID).orEmpty()
         val fallbackName = intent.getStringExtra(EXTRA_DEVICE_NAME).orEmpty().ifBlank { "Paired Device" }
         val isOnline = intent.getBooleanExtra(EXTRA_ONLINE, false)
         val battery = intent.getIntExtra(EXTRA_BATTERY, -1)
+        val lastSeen = intent.getLongExtra(EXTRA_LAST_SEEN, 0L)
 
         tvTitle = findViewById(R.id.tvDeviceTitle)
         tvMeta = findViewById(R.id.tvDeviceMeta)
@@ -59,11 +67,8 @@ class DeviceControlActivity : AppCompatActivity() {
         currentName = prefs.getString(aliasKey(), null)?.takeIf { it.isNotBlank() } ?: fallbackName
         tvTitle.text = currentName
 
-        val batText = if (battery >= 0) "$battery%" else "?"
-        val stateText = if (isOnline) "Online" else "Offline"
-        tvMeta.text = "Status: $stateText   |   Battery: $batText"
-
-        loadPairing()
+        renderTelemetry(isOnline, battery, lastSeen)
+        loadPairingAndTelemetry()
 
         findViewById<MaterialButton>(R.id.btnOff).setOnClickListener { send(CommandTypes.FULL_OFF, "OFF") }
         findViewById<MaterialButton>(R.id.btnLock).setOnClickListener { send(CommandTypes.LOCK_SCREEN, "LOCK") }
@@ -76,14 +81,38 @@ class DeviceControlActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnBack).setOnClickListener { finish() }
     }
 
-    private fun loadPairing() {
+    private fun renderTelemetry(online: Boolean, battery: Int, lastSeen: Long) {
+        val state = if (online) "ONLINE" else "OFFLINE"
+        val bat = if (battery >= 0) "$battery%" else "?%"
+        val updated = if (lastSeen > 0L) {
+            SimpleDateFormat("HH:mm:ss", Locale.getDefault()).format(Date(lastSeen))
+        } else {
+            "--"
+        }
+        tvMeta.text = "STATE: $state  |  BAT: $bat  |  UPDATED: $updated"
+    }
+
+    private fun loadPairingAndTelemetry() {
         lifecycleScope.launch {
             val res = repo.getControllerPairings()
             if (res.isSuccess) {
                 val list = res.getOrNull().orEmpty()
-                activePairing = list.firstOrNull { p ->
+                val match = list.firstOrNull { p ->
                     (pairingId.isNotEmpty() && p.pairingId == pairingId) ||
                         (deviceId.isNotEmpty() && p.targetDeviceId == deviceId)
+                }
+                activePairing = match
+                if (match != null) {
+                    val uid = ownerUid.ifBlank { match.targetUid }
+                    val devId = deviceId.ifBlank { match.targetDeviceId }
+                    if (uid.isNotBlank() && devId.isNotBlank()) {
+                        val doc = repo.getDeviceDoc(uid, devId)
+                        if (doc != null) {
+                            val now = System.currentTimeMillis()
+                            val online = (now - doc.lastSeen) < 120_000L
+                            renderTelemetry(online, doc.battery, doc.lastSeen)
+                        }
+                    }
                 }
             }
         }
@@ -111,6 +140,9 @@ class DeviceControlActivity : AppCompatActivity() {
             val msg = if (r.isSuccess) "Sent: $label" else "FAIL: ${r.exceptionOrNull()?.message ?: "unknown error"}"
             appendLog(msg)
             Toast.makeText(this@DeviceControlActivity, msg, Toast.LENGTH_SHORT).show()
+            if (type == CommandTypes.GET_DEVICE_STATUS && r.isSuccess) {
+                loadPairingAndTelemetry()
+            }
         }
     }
 

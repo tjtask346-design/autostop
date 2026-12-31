@@ -18,11 +18,10 @@
             android:gravity="center_vertical">
 
             <TextView
-                android:id="@+id/tvDeviceTitle"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="Device Control"
+                android:text="DifNet Device Control"
                 android:textSize="24sp"
                 android:textStyle="bold"
                 android:textColor="#CBEFD9" />
@@ -38,6 +37,7 @@
                 android:textColor="#8FD4AD" />
         </LinearLayout>
 
+        <!-- Terminal telemetry header -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -47,11 +47,30 @@
             android:background="@drawable/bg_neon_window">
 
             <TextView
-                android:id="@+id/tvDeviceMeta"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Status: Ready"
-                android:textSize="13sp"
+                android:text="root@autostop:~$ ./telemetry"
+                android:textSize="12sp"
+                android:fontFamily="monospace"
+                android:textColor="#5EA67D" />
+
+            <TextView
+                android:id="@+id/tvDeviceTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="Paired Device"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                android:textColor="#CBEFD9" />
+
+            <TextView
+                android:id="@+id/tvDeviceMeta"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:text="STATE: OFFLINE  |  BAT: ?%  |  UPDATED: --"
+                android:textSize="12sp"
                 android:fontFamily="monospace"
                 android:textColor="#8CB39C" />
         </LinearLayout>
@@ -59,10 +78,10 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnOff"
             android:layout_width="match_parent"
-            android:layout_height="68dp"
+            android:layout_height="70dp"
             android:layout_marginTop="18dp"
             android:text="OFF"
-            android:textSize="22sp"
+            android:textSize="24sp"
             android:textStyle="bold"
             android:textColor="#FFDAD6"
             app:cornerRadius="16dp"
@@ -79,7 +98,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnLock"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_neon_button"
@@ -90,7 +109,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnExit"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_neon_button"
@@ -108,7 +127,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnRecents"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_neon_button"
@@ -119,7 +138,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnStatus"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_neon_button"
@@ -137,7 +156,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnHideApp"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginEnd="6dp"
                 android:background="@drawable/bg_neon_button"
@@ -148,7 +167,7 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnShowApp"
                 android:layout_width="0dp"
-                android:layout_height="54dp"
+                android:layout_height="56dp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
                 android:background="@drawable/bg_neon_button"
