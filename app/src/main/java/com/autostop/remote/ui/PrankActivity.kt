@@ -19,7 +19,6 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -45,10 +44,8 @@ import androidx.core.content.ContextCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 private const val W = 1536f
 private const val H = 691f
@@ -150,76 +147,68 @@ fun EncryptedSessionScreen(
     val infinite = rememberInfiniteTransition(label = "Cyber Interface")
 
     val globeRotation by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 24000, easing = LinearEasing)
-        ),
-        label = "Globe Rotation"
+        0f, 360f,
+        infiniteRepeatable(tween(24000, easing = LinearEasing)),
+        label = "Globe Y Rotation"
     )
 
     val glowPulse by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "Neon Pulse"
-    )
-
-    val radarPosition by infinite.animateFloat(
-        initialValue = -1f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 4500, easing = LinearEasing)
-        ),
-        label = "Radar Scan"
+        0f, 1f,
+        infiniteRepeatable(tween(1800), RepeatMode.Reverse),
+        label = "Neon Glow"
     )
 
     val orbitAngle by infinite.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 7000, easing = LinearEasing)
-        ),
-        label = "Orbit Light"
+        0f, 360f,
+        infiniteRepeatable(tween(7000, easing = LinearEasing)),
+        label = "Orbit"
+    )
+
+    val radarPosition by infinite.animateFloat(
+        -1f, 1f,
+        infiniteRepeatable(tween(4500, easing = LinearEasing)),
+        label = "Radar"
     )
 
     val shimmerPosition by infinite.animateFloat(
-        initialValue = -100f,
-        targetValue = 800f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1800, easing = LinearEasing)
-        ),
-        label = "Progress Shimmer"
-    )
-
-    val cursorVisible by infinite.animateFloat(
-        initialValue = 1f,
-        targetValue = 0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 550, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "Terminal Cursor"
+        -100f, 800f,
+        infiniteRepeatable(tween(1800, easing = LinearEasing)),
+        label = "Shimmer"
     )
 
     val backgroundScan by infinite.animateFloat(
-        initialValue = 45f,
-        targetValue = 648f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 9000, easing = LinearEasing)
-        ),
+        45f, 648f,
+        infiniteRepeatable(tween(9000, easing = LinearEasing)),
         label = "Background Scan"
+    )
+
+    val cursor by infinite.animateFloat(
+        1f, 0f,
+        infiniteRepeatable(tween(550), RepeatMode.Reverse),
+        label = "Terminal Cursor"
+    )
+
+    val nodePulse1 by infinite.animateFloat(
+        0.75f, 1.35f,
+        infiniteRepeatable(tween(1100), RepeatMode.Reverse),
+        label = "Node 1"
+    )
+
+    val nodePulse2 by infinite.animateFloat(
+        0.75f, 1.35f,
+        infiniteRepeatable(tween(1400), RepeatMode.Reverse),
+        label = "Node 2"
+    )
+
+    val nodePulse3 by infinite.animateFloat(
+        0.75f, 1.35f,
+        infiniteRepeatable(tween(1700), RepeatMode.Reverse),
+        label = "Node 3"
     )
 
     val progress = remember { Animatable(46f) }
     LaunchedEffect(Unit) {
-        progress.animateTo(
-            targetValue = 100f,
-            animationSpec = tween(durationMillis = 90000, easing = LinearEasing)
-        )
+        progress.animateTo(100f, tween(durationMillis = 90000, easing = LinearEasing))
     }
 
     Canvas(
@@ -237,7 +226,8 @@ fun EncryptedSessionScreen(
             val pale = android.graphics.Color.rgb(160, 255, 170)
             val dark = android.graphics.Color.rgb(0, 12, 2)
             val grid = android.graphics.Color.rgb(10, 38, 17)
-
+            val monoTypeface = Typeface.create("monospace", Typeface.NORMAL)
+            val monoBoldTypeface = Typeface.create("monospace", Typeface.BOLD)
             val pulseGlow = 3f + glowPulse * 5f
 
             fun makePaint(
@@ -252,7 +242,7 @@ fun EncryptedSessionScreen(
                 strokeWidth = stroke
                 this.style = style
                 this.textSize = textSize
-                typeface = Typeface.create("monospace", if (bold) Typeface.BOLD else Typeface.NORMAL)
+                typeface = if (bold) monoBoldTypeface else monoTypeface
                 if (glow > 0f) setShadowLayer(glow, 0f, 0f, color)
             }
 
@@ -283,8 +273,7 @@ fun EncryptedSessionScreen(
             for (x in 35..1535 step 38) line(x.toFloat(), 44f, x.toFloat(), 648f, grid, 0.7f)
             for (y in 46..648 step 38) line(0f, y.toFloat(), W, y.toFloat(), grid, 0.7f)
 
-            val scanPaint = makePaint(android.graphics.Color.argb(35, 48, 255, 45), 1.2f)
-            canvas.drawLine(0f, backgroundScan, W, backgroundScan, scanPaint)
+            line(0f, backgroundScan, W, backgroundScan, android.graphics.Color.argb(35, 48, 255, 45), 1f)
 
             circle(36f, 23f, 8f + glowPulse * 1.2f, green, glow = pulseGlow + 5f)
             circle(36f, 23f, 3.5f, pale)
@@ -296,51 +285,67 @@ fun EncryptedSessionScreen(
             val cy = 345f
             val rx = 215f
             val ry = 211f
-
             circle(cx, cy, 211f, bright, 3f, pulseGlow)
 
-            val globeSave = canvas.save()
-            canvas.rotate(globeRotation, cx, cy)
+            val angle = Math.toRadians(globeRotation.toDouble())
+            val cosA = cos(angle).toFloat()
+            val sinA = sin(angle).toFloat()
 
-            for (factor in listOf(0.25f, 0.52f, 0.76f)) {
-                val r = rx * factor
-                canvas.drawOval(RectF(cx - r, cy - ry, cx + r, cy + ry), makePaint(green, 1.8f, Paint.Style.STROKE, glow = 3f))
+            fun project(longitude: Float, latitude: Float): Triple<Float, Float, Float> {
+                val lon = Math.toRadians(longitude.toDouble())
+                val lat = Math.toRadians(latitude.toDouble())
+                val x = cos(lat).toFloat() * sin(lon).toFloat()
+                val y = sin(lat).toFloat()
+                val z = cos(lat).toFloat() * cos(lon).toFloat()
+                val rotatedX = x * cosA + z * sinA
+                val rotatedZ = -x * sinA + z * cosA
+                val perspective = 1f / (1f + rotatedZ * 0.12f)
+                return Triple(
+                    cx + rotatedX * rx * perspective,
+                    cy - y * ry * perspective,
+                    rotatedZ
+                )
             }
 
-            for (factor in listOf(-0.75f, -0.48f, -0.22f, 0.22f, 0.48f, 0.75f)) {
-                val y = cy + ry * factor
-                val halfWidth = rx * sqrt(1f - factor * factor)
-                canvas.drawOval(RectF(cx - halfWidth, y - 13f, cx + halfWidth, y + 13f), makePaint(green, 1.7f, Paint.Style.STROKE, glow = 2f))
+            val globeClip = canvas.save()
+            val globePath = Path().apply { addCircle(cx, cy, 208f, Path.Direction.CW) }
+            canvas.clipPath(globePath)
+
+            for (longitude in -180..180 step 30) {
+                val path = Path()
+                for (latitude in -89..89 step 3) {
+                    val (x, y, _) = project(longitude.toFloat(), latitude.toFloat())
+                    if (latitude == -89) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                canvas.drawPath(path, makePaint(green, 1.8f, Paint.Style.STROKE, glow = 3f))
             }
 
-            canvas.drawOval(RectF(cx - rx, cy - 35f, cx + rx, cy + 35f), makePaint(bright, 1.6f, Paint.Style.STROKE, glow = 3f))
-            line(cx, cy - ry, cx, cy + ry, green, 1.7f, 3f)
+            for (latitude in -75..75 step 25) {
+                val path = Path()
+                for (longitude in -180..180 step 3) {
+                    val (x, y, _) = project(longitude.toFloat(), latitude.toFloat())
+                    if (longitude == -180) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                canvas.drawPath(path, makePaint(green, 1.7f, Paint.Style.STROKE, glow = 2f))
+            }
 
-            val diagonal = Path().apply { moveTo(190f, 156f); cubicTo(275f, 100f, 385f, 100f, 476f, 160f) }
-            canvas.drawPath(diagonal, makePaint(green, 2f, Paint.Style.STROKE, glow = 3f))
-
-            val diagonal2 = Path().apply { moveTo(130f, 448f); cubicTo(220f, 535f, 420f, 555f, 530f, 450f) }
-            canvas.drawPath(diagonal2, makePaint(green, 2f, Paint.Style.STROKE, glow = 3f))
-
-            val radarPath = Path().apply { addCircle(cx, cy, 208f, Path.Direction.CW) }
-            val radarSave = canvas.save()
-            canvas.clipPath(radarPath)
             val radarY = cy + radarPosition * 190f
-            canvas.drawRect(cx - 220f, radarY - 2f, cx + 220f, radarY + 2f, makePaint(android.graphics.Color.argb(75, 80, 255, 90), glow = 8f))
-            line(cx - 215f, radarY, cx + 215f, radarY, bright, 1f, 5f)
-            canvas.restoreToCount(radarSave)
+            line(cx - 215f, radarY, cx + 215f, radarY, bright, 1f, 6f)
 
-            val nodes = listOf(240f to 267f, 421f to 384f, 319f to 486f)
-            nodes.forEachIndexed { index, node ->
-                val (x, y) = node
-                val nodePulse = sin(Math.toRadians((globeRotation + index * 120f).toDouble())).toFloat()
-                val radius = 21f + abs(nodePulse) * 2f
-                circle(x, y, radius, green, 2.5f, pulseGlow + 2f)
-                circle(x, y, 12f, bright, glow = 5f)
-                circle(x, y, 6f, pale)
+            val nodes = listOf(
+                Triple(-55f, 35f, nodePulse1),
+                Triple(65f, -12f, nodePulse2),
+                Triple(0f, -65f, nodePulse3)
+            )
+            nodes.forEach { (longitude, latitude, pulse) ->
+                val (x, y, z) = project(longitude, latitude)
+                val alphaScale = if (z < 0f) 0.35f else 1f
+                circle(x, y, 21f * pulse, green, 2.5f, (5f + pulse * 5f) * alphaScale)
+                circle(x, y, 12f * pulse, bright, glow = 8f * pulse * alphaScale)
+                circle(x, y, 5f * pulse, pale)
             }
 
-            canvas.restoreToCount(globeSave)
+            canvas.restoreToCount(globeClip)
 
             val orbit = Path().apply {
                 moveTo(55f, 320f)
@@ -349,9 +354,9 @@ fun EncryptedSessionScreen(
             }
             canvas.drawPath(orbit, makePaint(bright, 3f, Paint.Style.STROKE, glow = pulseGlow + 3f))
 
-            val angle = Math.toRadians(orbitAngle.toDouble())
-            val orbitX = 330f + 275f * cos(angle).toFloat()
-            val orbitY = 320f + 23f * sin(angle).toFloat()
+            val orbitRadians = Math.toRadians(orbitAngle.toDouble())
+            val orbitX = 330f + 275f * cos(orbitRadians).toFloat()
+            val orbitY = 320f + 23f * sin(orbitRadians).toFloat()
             circle(orbitX, orbitY, 5f, bright, glow = 12f)
             circle(orbitX, orbitY, 2f, pale)
 
@@ -362,7 +367,6 @@ fun EncryptedSessionScreen(
             text("NODE: BD-DHK-04", 238f, 615f, bright, 22f, true, 3f)
 
             line(625f, 68f, 625f, 623f, green, 3f, 5f)
-
             text("DEVICE IDENTIFIED", 665f, 101f, bright, 27f, true, 5f)
             line(952f, 103f, 1332f, 103f, green, 1.5f, 3f)
 
@@ -380,8 +384,7 @@ fun EncryptedSessionScreen(
                 text(pair.second, 910f, y, pale, 22f, true)
             }
 
-            rect(663f, 306f, 1507f, 523f, green, radius = 13f, stroke = 2.5f, glow = pulseGlow + 3f)
-
+            rect(663f, 306f, 1507f, 523f, green, 13f, 2.5f, pulseGlow + 3f)
             val terminal = listOf(
                 "> handshake ............ OK",
                 "> session established .. OK",
@@ -392,12 +395,12 @@ fun EncryptedSessionScreen(
             }
 
             text("> waiting operation: input", 689f, 465f, pale, 23f, true)
-            if (cursorVisible > 0.5f) {
+            if (cursor > 0.5f) {
                 text("_", 1047f, 465f, bright, 23f, true, 5f)
             }
 
             text("TRANSFER", 666f, 570f, bright, 21f, true, 3f)
-            rect(662f, 583f, 1412f, 611f, green, radius = 8f, stroke = 2.5f, glow = pulseGlow + 3f)
+            rect(662f, 583f, 1412f, 611f, green, 8f, 2.5f, pulseGlow + 3f)
 
             val currentProgress = progress.value
             val barLeft = 667f
@@ -405,17 +408,15 @@ fun EncryptedSessionScreen(
             val barWidth = barRight - barLeft
             val fillWidth = barWidth * (currentProgress / 100f)
 
-            rect(barLeft, 588f, barLeft + fillWidth, 606f, bright, radius = 6f, glow = 7f + glowPulse * 3f)
+            rect(barLeft, 588f, barLeft + fillWidth, 606f, bright, 6f, glow = 7f + glowPulse * 3f)
 
             if (fillWidth > 10f) {
                 val shimmerSave = canvas.save()
                 canvas.clipRect(barLeft, 588f, barLeft + fillWidth, 606f)
                 val shimmerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                     shader = LinearGradient(
-                        shimmerPosition + barLeft,
-                        0f,
-                        shimmerPosition + barLeft + 100f,
-                        0f,
+                        shimmerPosition + barLeft, 0f,
+                        shimmerPosition + barLeft + 100f, 0f,
                         intArrayOf(
                             android.graphics.Color.TRANSPARENT,
                             android.graphics.Color.WHITE,
