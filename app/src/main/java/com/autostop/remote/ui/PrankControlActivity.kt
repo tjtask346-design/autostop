@@ -212,7 +212,7 @@ class PrankControlActivity : AppCompatActivity() {
             ?: return@withContext "FAIL: SameNet server service is not running"
         val wire = if (type == CommandTypes.PRANK_MSG) "PRANK_MSG|$payload" else type
         return@withContext try {
-            svc.sendCommand(wire)
+            svc.sendCommand(wire).toString()
         } catch (e: Exception) {
             "FAIL: ${e.message}"
         }
