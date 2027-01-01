@@ -7,29 +7,20 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -47,62 +38,43 @@ fun AutoStopHomeScreen(
     onSameNetClick: () -> Unit = {},
     onDifNetClick: () -> Unit = {}
 ) {
-
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
             .background(Black)
     ) {
-
         val w = maxWidth
         val h = maxHeight
 
         val horizontal = w * 0.052f
 
-        val logoHeight = min(
-            w * 0.76f,
-            h * 0.275f
-        )
-
-        val cardHeight = min(
-            w * 0.31f,
-            h * 0.145f
-        ).coerceAtLeast(105.dp)
-
-        val iconSize = min(
-            w * 0.145f,
-            cardHeight * 0.55f
-        )
-
         val titleSize =
-            (w.value * 0.067f).coerceIn(23f, 42f).sp
+            (w.value * 0.067f)
+                .coerceIn(23f, 42f)
+                .sp
 
-        val cardTitleSize =
-            (w.value * 0.044f).coerceIn(17f, 27f).sp
+        val cardHeight = min(w * 0.31f, h * 0.145f)
 
-        val descriptionSize =
-            (w.value * 0.020f).coerceIn(8f, 12f).sp
+        val iconSize = min(w * 0.145f, cardHeight * 0.53f)
 
-        // Background glow
-
+        // Background ambient glow
         Canvas(Modifier.fillMaxSize()) {
-
             drawCircle(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        Color(0xFF00351B).copy(alpha = 0.28f),
+                        Color(0xFF00351B).copy(alpha = 0.24f),
                         Color.Transparent
                     ),
                     center = Offset(
-                        size.width / 2,
-                        size.height * 0.32f
+                        size.width / 2f,
+                        size.height * 0.30f
                     ),
-                    radius = size.width * 0.75f
+                    radius = size.width * 0.8f
                 ),
-                radius = size.width * 0.75f,
+                radius = size.width * 0.8f,
                 center = Offset(
-                    size.width / 2,
-                    size.height * 0.32f
+                    size.width / 2f,
+                    size.height * 0.30f
                 )
             )
         }
@@ -110,16 +82,12 @@ fun AutoStopHomeScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
                 .padding(horizontal = horizontal),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
 
-            // =====================================
             // TERMINAL HEADER
-            // =====================================
-
-            Spacer(Modifier.height(h * 0.075f))
+            Spacer(Modifier.height(h * 0.035f))
 
             Row(
                 modifier = Modifier
@@ -135,8 +103,7 @@ fun AutoStopHomeScreen(
                         .coerceIn(13f, 25f).sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = FontFamily.Monospace,
-                    maxLines = 1,
-                    softWrap = false
+                    maxLines = 1
                 )
 
                 Spacer(Modifier.width(w * 0.025f))
@@ -154,6 +121,7 @@ fun AutoStopHomeScreen(
 
             Spacer(Modifier.height(h * 0.008f))
 
+            // HEADER DIVIDER
             Box(
                 Modifier
                     .fillMaxWidth()
@@ -162,23 +130,19 @@ fun AutoStopHomeScreen(
                         Brush.horizontalGradient(
                             listOf(
                                 Neon.copy(alpha = 0.75f),
-                                Neon.copy(alpha = 0.08f),
-                                Color.Transparent
+                                Neon.copy(alpha = 0.08f)
                             )
                         )
                     )
             )
 
-            // =====================================
-            // LOGO
-            // =====================================
+            Spacer(Modifier.height(h * 0.025f))
 
-            Spacer(Modifier.height(h * 0.045f))
-
+            // HERO LOGO
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(logoHeight),
+                    .height(h * 0.25f),
                 contentAlignment = Alignment.Center
             ) {
 
@@ -194,18 +158,15 @@ fun AutoStopHomeScreen(
                 )
             }
 
-            // =====================================
+            Spacer(Modifier.height(h * 0.012f))
+
             // AUTOSTOP TITLE ANIMATION
-            // =====================================
-
-            Spacer(Modifier.height(h * 0.018f))
-
             val infinite = rememberInfiniteTransition(
                 label = "AutoStopTitle"
             )
 
             val underscoreAlpha by infinite.animateFloat(
-                initialValue = 0.18f,
+                initialValue = 0.15f,
                 targetValue = 1f,
                 animationSpec = infiniteRepeatable(
                     animation = tween(
@@ -226,35 +187,20 @@ fun AutoStopHomeScreen(
                     color = Neon,
                     fontSize = titleSize,
                     fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = (-0.8).sp,
-                    style = TextStyle(
-                        shadow = Shadow(
-                            color = Neon.copy(alpha = 0.55f),
-                            offset = Offset.Zero,
-                            blurRadius = 22f
-                        )
-                    )
+                    letterSpacing = (-0.8).sp
                 )
 
                 Text(
                     text = "_",
                     color = Neon.copy(alpha = underscoreAlpha),
                     fontSize = titleSize,
-                    fontWeight = FontWeight.ExtraBold,
-                    style = TextStyle(
-                        shadow = Shadow(
-                            color = Neon.copy(
-                                alpha = underscoreAlpha * 0.7f
-                            ),
-                            offset = Offset.Zero,
-                            blurRadius = 22f
-                        )
-                    )
+                    fontWeight = FontWeight.ExtraBold
                 )
             }
 
-            Spacer(Modifier.height(h * 0.017f))
+            Spacer(Modifier.height(h * 0.010f))
 
+            // SUBTITLE
             Text(
                 text = "SELECT_CONNECTION_MODE",
                 color = Muted,
@@ -266,12 +212,9 @@ fun AutoStopHomeScreen(
                 maxLines = 1
             )
 
-            // =====================================
-            // CONNECTION CARDS
-            // =====================================
+            Spacer(Modifier.height(h * 0.035f))
 
-            Spacer(Modifier.height(h * 0.052f))
-
+            // SAMENET CARD
             TerminalCard(
                 title = "SameNet",
                 directory = "~/samenet",
@@ -279,13 +222,16 @@ fun AutoStopHomeScreen(
                 icon = TerminalIcon.WIFI,
                 height = cardHeight,
                 iconSize = iconSize,
-                titleSize = cardTitleSize,
-                descriptionSize = descriptionSize,
+                titleSize = (w.value * 0.044f)
+                    .coerceIn(17f, 27f).sp,
+                descriptionSize = (w.value * 0.020f)
+                    .coerceIn(8f, 12f).sp,
                 onClick = onSameNetClick
             )
 
-            Spacer(Modifier.height(h * 0.030f))
+            Spacer(Modifier.height(h * 0.022f))
 
+            // DIFNET CARD
             TerminalCard(
                 title = "DifNet",
                 directory = "~/difnet",
@@ -293,19 +239,17 @@ fun AutoStopHomeScreen(
                 icon = TerminalIcon.GLOBE,
                 height = cardHeight,
                 iconSize = iconSize,
-                titleSize = cardTitleSize,
-                descriptionSize = descriptionSize,
+                titleSize = (w.value * 0.044f)
+                    .coerceIn(17f, 27f).sp,
+                descriptionSize = (w.value * 0.020f)
+                    .coerceIn(8f, 12f).sp,
                 onClick = onDifNetClick
             )
 
-            Spacer(Modifier.height(h * 0.075f))
+            Spacer(Modifier.weight(1f))
         }
     }
 }
-
-// =============================================
-// TERMINAL CARD
-// =============================================
 
 private enum class TerminalIcon {
     WIFI,
@@ -325,34 +269,12 @@ private fun TerminalCard(
     onClick: () -> Unit
 ) {
 
-    val interaction = remember {
-        MutableInteractionSource()
-    }
-
-    val pressed by interaction.collectIsPressedAsState()
-
     val shape = RoundedCornerShape(16.dp)
-
-    val cardScale by animateFloatAsState(
-        targetValue = if (pressed) 0.985f else 1f,
-        animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
-        ),
-        label = "cardPress"
-    )
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-            .scale(cardScale)
-            .shadow(
-                elevation = if (pressed) 7.dp else 14.dp,
-                shape = shape,
-                ambientColor = Neon.copy(alpha = 0.30f),
-                spotColor = Neon.copy(alpha = 0.38f)
-            )
             .clip(shape)
             .background(
                 Brush.linearGradient(
@@ -365,95 +287,62 @@ private fun TerminalCard(
             )
             .drawBehind {
 
-                val cw = size.width
-                val ch = size.height
-
-                // Main diagonal reflection
-
                 val shine = Path().apply {
-
-                    moveTo(cw * 0.29f, 0f)
-                    lineTo(cw * 0.57f, 0f)
-                    lineTo(cw * 0.32f, ch)
-                    lineTo(cw * 0.05f, ch)
-
+                    moveTo(size.width * 0.29f, 0f)
+                    lineTo(size.width * 0.57f, 0f)
+                    lineTo(size.width * 0.32f, size.height)
+                    lineTo(size.width * 0.05f, size.height)
                     close()
                 }
 
                 drawPath(
                     shine,
                     Brush.linearGradient(
-                        colors = listOf(
-                            Color.White.copy(alpha = 0.12f),
-                            Color.White.copy(alpha = 0.035f),
+                        listOf(
+                            Color.White.copy(alpha = 0.09f),
+                            Color.White.copy(alpha = 0.025f),
                             Color.Transparent
                         )
                     )
                 )
 
-                // Secondary reflection
-
                 val shine2 = Path().apply {
-
-                    moveTo(cw * 0.64f, 0f)
-                    lineTo(cw * 0.72f, 0f)
-                    lineTo(cw * 0.47f, ch)
-                    lineTo(cw * 0.39f, ch)
-
+                    moveTo(size.width * 0.64f, 0f)
+                    lineTo(size.width * 0.72f, 0f)
+                    lineTo(size.width * 0.47f, size.height)
+                    lineTo(size.width * 0.39f, size.height)
                     close()
                 }
 
                 drawPath(
                     shine2,
-                    Color.White.copy(alpha = 0.045f)
+                    Color.White.copy(alpha = 0.035f)
                 )
-
-                // Top glass reflection
-
-                drawRoundRect(
-                    brush = Brush.verticalGradient(
-                        listOf(
-                            Color.White.copy(alpha = 0.13f),
-                            Color.White.copy(alpha = 0.025f),
-                            Color.Transparent
-                        )
-                    ),
-                    cornerRadius = CornerRadius(16.dp.toPx())
-                )
-
-                // Bottom green reflection
 
                 drawRect(
-                    brush = Brush.horizontalGradient(
+                    Brush.horizontalGradient(
                         listOf(
-                            Neon.copy(alpha = 0.07f),
+                            Neon.copy(alpha = 0.08f),
                             Color.Transparent
                         )
                     )
                 )
             }
             .border(
-                width = 1.4.dp,
-                brush = Brush.linearGradient(
+                1.3.dp,
+                Brush.linearGradient(
                     listOf(
                         Neon,
                         Color(0xFF078D4C),
                         Neon.copy(alpha = 0.85f)
                     )
                 ),
-                shape = shape
+                shape
             )
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                onClick = onClick
-            )
+            .clickable(onClick = onClick)
     ) {
 
-        // =====================================
-        // CARD TERMINAL HEADER
-        // =====================================
-
+        // CARD HEADER
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -479,26 +368,19 @@ private fun TerminalCard(
                 color = Muted,
                 fontSize = 12.sp,
                 fontFamily = FontFamily.Monospace,
-                maxLines = 1,
-                softWrap = false
+                maxLines = 1
             )
         }
 
-        // Header separator
-
+        // HEADER DIVIDER
         Box(
             Modifier
                 .fillMaxWidth()
                 .height(1.dp)
-                .background(
-                    Neon.copy(alpha = 0.30f)
-                )
+                .background(Neon.copy(alpha = 0.30f))
         )
 
-        // =====================================
         // CARD CONTENT
-        // =====================================
-
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -511,20 +393,11 @@ private fun TerminalCard(
         ) {
 
             // ICON CONTAINER
-
             Box(
                 modifier = Modifier
                     .size(iconSize)
                     .clip(RoundedCornerShape(11.dp))
-                    .background(
-                        Brush.linearGradient(
-                            listOf(
-                                Color(0xFF0A472A),
-                                Color(0xFF06331F),
-                                Color(0xFF021B10)
-                            )
-                        )
-                    )
+                    .background(Color(0xFF06331F))
                     .border(
                         1.3.dp,
                         Neon.copy(alpha = 0.75f),
@@ -551,8 +424,7 @@ private fun TerminalCard(
 
             Spacer(Modifier.width(13.dp))
 
-            // TEXT CONTENT
-
+            // CARD TEXT
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
@@ -560,18 +432,10 @@ private fun TerminalCard(
 
                 Text(
                     text = title,
-                    color = NeonLight,
+                    color = Neon,
                     fontSize = titleSize,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    style = TextStyle(
-                        shadow = Shadow(
-                            color = Neon.copy(alpha = 0.35f),
-                            offset = Offset.Zero,
-                            blurRadius = 13f
-                        )
-                    )
+                    maxLines = 1
                 )
 
                 Spacer(Modifier.height(5.dp))
@@ -583,30 +447,20 @@ private fun TerminalCard(
                     fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
-                    softWrap = false,
                     overflow = TextOverflow.Ellipsis
                 )
             }
 
             Spacer(Modifier.width(5.dp))
 
-            // OK STATUS
-
+            // STATUS
             Text(
                 text = "[OK]",
-                color = NeonLight,
+                color = Neon,
                 fontSize = (titleSize.value * 0.82f).sp,
                 fontFamily = FontFamily.Monospace,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                softWrap = false,
-                style = TextStyle(
-                    shadow = Shadow(
-                        color = Neon.copy(alpha = 0.45f),
-                        offset = Offset.Zero,
-                        blurRadius = 12f
-                    )
-                )
+                maxLines = 1
             )
 
             Spacer(Modifier.width(5.dp))
@@ -614,25 +468,18 @@ private fun TerminalCard(
     }
 }
 
-// =============================================
-// TERMINAL DOTS
-// =============================================
-
 @Composable
 private fun TerminalDot(color: Color) {
 
     Box(
         Modifier
             .size(10.dp)
-            .clip(CircleShape)
+            .clip(RoundedCornerShape(50))
             .background(color)
     )
 }
 
-// =============================================
-// WIFI VECTOR ICON
-// =============================================
-
+// CORRECTED WIFI ICON
 @Composable
 private fun WifiArtwork(
     modifier: Modifier = Modifier
@@ -641,58 +488,54 @@ private fun WifiArtwork(
     Canvas(modifier) {
 
         val cx = size.width / 2f
-        val cy = size.height / 2f
 
-        val strokeWidth = size.width * 0.065f
+        // Common vertical axis for all waves
+        val waveCenterY = size.height * 0.48f
 
-        // Three WiFi arcs
+        val waves = listOf(
+            0.88f,
+            0.60f,
+            0.32f
+        )
 
-        listOf(
-            0.94f,
-            0.65f,
-            0.36f
-        ).forEach { factor ->
+        waves.forEach { factor ->
 
             val arcWidth = size.width * factor
-            val arcHeight = size.height * factor
+            val arcHeight = size.height * factor * 0.85f
 
             drawArc(
                 color = Neon,
-                startAngle = 220f,
-                sweepAngle = 100f,
+                startAngle = 225f,
+                sweepAngle = 90f,
                 useCenter = false,
                 topLeft = Offset(
                     cx - arcWidth / 2f,
-                    cy - arcHeight / 2f
+                    waveCenterY - arcHeight / 2f
                 ),
                 size = Size(
                     arcWidth,
                     arcHeight
                 ),
                 style = Stroke(
-                    width = strokeWidth,
+                    width = size.width * 0.065f,
                     cap = StrokeCap.Round
                 )
             )
         }
 
-        // WiFi center dot
-
+        // Centered signal dot
         drawCircle(
             color = Neon,
             radius = size.width * 0.055f,
             center = Offset(
                 cx,
-                cy + size.height * 0.31f
+                size.height * 0.86f
             )
         )
     }
 }
 
-// =============================================
-// GLOBE VECTOR ICON
-// =============================================
-
+// GLOBE ICON
 @Composable
 private fun GlobeArtwork(
     modifier: Modifier = Modifier
@@ -707,18 +550,12 @@ private fun GlobeArtwork(
 
         val r = size.minDimension * 0.46f
 
-        val strokeWidth = size.width * 0.045f
-
-        // Outer circle
-
         drawCircle(
             color = Neon,
             radius = r,
             center = center,
-            style = Stroke(strokeWidth)
+            style = Stroke(size.width * 0.045f)
         )
-
-        // Vertical longitude
 
         drawOval(
             color = Neon,
@@ -730,10 +567,8 @@ private fun GlobeArtwork(
                 r * 0.92f,
                 r * 2f
             ),
-            style = Stroke(strokeWidth)
+            style = Stroke(size.width * 0.04f)
         )
-
-        // Horizontal equator
 
         drawLine(
             color = Neon,
@@ -745,10 +580,8 @@ private fun GlobeArtwork(
                 center.x + r,
                 center.y
             ),
-            strokeWidth = strokeWidth
+            strokeWidth = size.width * 0.04f
         )
-
-        // Upper latitude
 
         drawArc(
             color = Neon,
@@ -760,13 +593,11 @@ private fun GlobeArtwork(
                 center.y - r * 0.48f
             ),
             size = Size(
-                r * 2f,
+                r * 2,
                 r * 0.96f
             ),
-            style = Stroke(strokeWidth)
+            style = Stroke(size.width * 0.04f)
         )
-
-        // Lower latitude
 
         drawArc(
             color = Neon,
@@ -778,10 +609,10 @@ private fun GlobeArtwork(
                 center.y - r * 0.48f
             ),
             size = Size(
-                r * 2f,
+                r * 2,
                 r * 0.96f
             ),
-            style = Stroke(strokeWidth)
+            style = Stroke(size.width * 0.04f)
         )
     }
 }
