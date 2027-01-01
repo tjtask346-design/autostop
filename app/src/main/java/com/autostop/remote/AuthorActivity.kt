@@ -49,6 +49,7 @@ class AuthorActivity : AppCompatActivity() {
         findViewById<MaterialButton>(R.id.btnStatus).setOnClickListener { sendCommand("STATUS") }
         findViewById<MaterialButton>(R.id.btnHideApp).setOnClickListener { sendCommand("HIDE_APP") }
         findViewById<MaterialButton>(R.id.btnShowApp).setOnClickListener { sendCommand("SHOW_APP") }
+        findViewById<MaterialButton?>(R.id.btnPrank)?.setOnClickListener { com.autostop.remote.ui.PrankControlActivity.launchSameNet(this) }
         findViewById<MaterialButton>(R.id.btnHome).setOnClickListener {
             startActivity(Intent(this, MainActivity::class.java))
             finish()

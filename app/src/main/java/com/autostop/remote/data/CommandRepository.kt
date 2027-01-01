@@ -10,6 +10,7 @@ data class CommandDoc(
     val controllerUid: String = "",
     val targetUid: String = "",
     val commandType: String = "",
+    val payload: String = "",
     val status: String = "PENDING",
     val createdAt: Long = 0L,
     val expiresAt: Long = 0L,
@@ -42,7 +43,7 @@ object CommandStatus {
 class CommandRepository {
     private val firestore = FirebaseFirestore.getInstance()
 
-    suspend fun sendCommand(pairing: PairingDoc, commandType: String): Result<String> = try {
+    suspend fun sendCommand(pairing: PairingDoc, commandType: String, payload: String = ""): Result<String> = try {
         if (pairing.status != "APPROVED") {
             throw IllegalStateException("Pairing is not approved")
         }
@@ -54,6 +55,7 @@ class CommandRepository {
             controllerUid = pairing.controllerUid,
             targetUid = pairing.targetUid,
             commandType = commandType,
+            payload = payload,
             status = CommandStatus.PENDING,
             createdAt = now,
             expiresAt = now + 300_000L   // 5 min — offline victim-এর জন্য

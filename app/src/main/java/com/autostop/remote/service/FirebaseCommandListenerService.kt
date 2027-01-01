@@ -152,7 +152,7 @@ class FirebaseCommandListenerService : Service() {
                 CommandTypes.PRANK_ON -> { com.autostop.remote.ui.PrankActivity.launch(applicationContext); "OK: prank on" }
                 CommandTypes.PRANK_OFF -> { com.autostop.remote.ui.PrankActivity.close(applicationContext); "OK: prank off" }
                 CommandTypes.PRANK_MSG -> {
-                    val msgText = try { cmd.javaClass.getMethod("getPayload").invoke(cmd)?.toString()?.trim().orEmpty() } catch (_: Exception) { "" }
+                    val msgText = cmd.payload.trim()
                     com.autostop.remote.ui.PrankActivity.sendMessage(applicationContext, msgText)
                     "OK: prank msg"
                 }

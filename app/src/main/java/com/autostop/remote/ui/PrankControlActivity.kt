@@ -2,186 +2,228 @@ package com.autostop.remote.ui
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.ColorStateList
+import android.graphics.Color
+import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.widget.Button
+import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.setPadding
 import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.data.CommandRepository
 import com.autostop.remote.data.CommandTypes
+import com.autostop.remote.data.PairingDoc
+import com.autostop.remote.data.PairingRepository
+import com.autostop.remote.service.AuthorServerService
+import com.google.android.material.button.MaterialButton
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.BufferedWriter
-import java.io.OutputStreamWriter
-import java.net.Socket
 
 class PrankControlActivity : AppCompatActivity() {
 
     private lateinit var tvTarget: TextView
     private lateinit var tvStatus: TextView
     private lateinit var etMessage: EditText
-    private lateinit var btnOn: Button
-    private lateinit var btnOff: Button
-    private lateinit var btnSend: Button
+    private lateinit var btnOn: MaterialButton
+    private lateinit var btnOff: MaterialButton
+    private lateinit var btnSend: MaterialButton
 
     private val cmdRepo by lazy { CommandRepository() }
+    private val pairingRepo by lazy { PairingRepository() }
 
     private var mode: String = MODE_DIFNET
     private var pairingId: String = ""
-    private var host: String = ""
-    private var port: Int = 0
+    private var pairingLabel: String = ""
+    private var cachedPairing: PairingDoc? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_DIFNET
         pairingId = intent.getStringExtra(EXTRA_PAIRING_ID).orEmpty()
-        host = intent.getStringExtra(EXTRA_HOST).orEmpty()
-        port = intent.getIntExtra(EXTRA_PORT, 0)
+        pairingLabel = intent.getStringExtra(EXTRA_PAIRING_LABEL).orEmpty().trim()
 
-        val root = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.VERTICAL
-            setPadding(48, 48, 48, 48)
-            setBackgroundColor(android.graphics.Color.parseColor("#050D07"))
+        val bgDark = Color.parseColor("#061109")
+        val cardDark = Color.parseColor("#0C1C12")
+        val cardStroke = Color.parseColor("#1D4D2B")
+        val neonGreen = Color.parseColor("#30FF2D")
+        val brightGreen = Color.parseColor("#64FF69")
+        val paleGreen = Color.parseColor("#B8F5BE")
+        val mutedGreen = Color.parseColor("#6B9972")
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(bgDark)
+            setPadding(dp(20))
         }
 
         val tvTitle = TextView(this).apply {
-            text = "PRANK CONSOLE ($mode)"
+            text = "PRANK CONSOLE"
             textSize = 22f
-            setTextColor(android.graphics.Color.parseColor("#64FF69"))
+            setTextColor(brightGreen)
+            typeface = Typeface.create(Typeface.MONOSPACE, Typeface.BOLD)
         }
         root.addView(tvTitle)
 
+        val modeLabel = if (mode == MODE_SAMENET) "SameNet · Local Session" else {
+            if (pairingLabel.isNotBlank()) "DifNet · $pairingLabel" else "DifNet · ${pairingId.take(8)}…"
+        }
+
         tvTarget = TextView(this).apply {
-            text = if (mode == MODE_SAMENET) "Target: $host:$port" else "Pairing: $pairingId"
+            text = modeLabel
             textSize = 14f
-            setTextColor(android.graphics.Color.parseColor("#A0FFAA"))
-            setPadding(0, 12, 0, 24)
+            setTextColor(paleGreen)
+            setPadding(0, dp(4), 0, dp(18))
         }
         root.addView(tvTarget)
 
-        val btnRow = android.widget.LinearLayout(this).apply {
-            orientation = android.widget.LinearLayout.HORIZONTAL
+        val cardBg = GradientDrawable().apply {
+            setColor(cardDark)
+            cornerRadius = dp(16).toFloat()
+            setStroke(dp(1), cardStroke)
         }
 
-        btnOn = Button(this).apply {
+        val card = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = cardBg
+            setPadding(dp(16))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        val btnRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            )
+        }
+
+        btnOn = MaterialButton(this).apply {
             text = "PRANK ON"
-            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginEnd = 16
-            }
-            setOnClickListener { sendCommand(CommandTypes.PRANK_ON, "") }
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#134A21"))
+            setTextColor(brightGreen)
+            strokeColor = ColorStateList.valueOf(neonGreen)
+            strokeWidth = dp(1)
+            cornerRadius = dp(12)
+            layoutParams = LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginEnd = dp(6) }
+            setOnClickListener { dispatchCommand(CommandTypes.PRANK_ON, "") }
         }
 
-        btnOff = Button(this).apply {
+        btnOff = MaterialButton(this).apply {
             text = "PRANK OFF"
-            layoutParams = android.widget.LinearLayout.LayoutParams(0, android.widget.LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
-                marginStart = 16
-            }
-            setOnClickListener { sendCommand(CommandTypes.PRANK_OFF, "") }
+            backgroundTintList = ColorStateList.valueOf(Color.parseColor("#2A1418"))
+            setTextColor(Color.parseColor("#FF8A9B"))
+            strokeColor = ColorStateList.valueOf(Color.parseColor("#C94A5D"))
+            strokeWidth = dp(1)
+            cornerRadius = dp(12)
+            layoutParams = LinearLayout.LayoutParams(0, dp(50), 1f).apply { marginStart = dp(6) }
+            setOnClickListener { dispatchCommand(CommandTypes.PRANK_OFF, "") }
         }
 
         btnRow.addView(btnOn)
         btnRow.addView(btnOff)
-        root.addView(btnRow)
+        card.addView(btnRow)
+
+        val inputBg = GradientDrawable().apply {
+            setColor(Color.parseColor("#08140C"))
+            cornerRadius = dp(10).toFloat()
+            setStroke(dp(1), Color.parseColor("#245E34"))
+        }
 
         etMessage = EditText(this).apply {
             hint = "কিরে? বা যেকোনো মেসেজ লিখুন..."
-            setTextColor(android.graphics.Color.WHITE)
-            setHintTextColor(android.graphics.Color.parseColor("#6E9E74"))
-            setPadding(24, 24, 24, 24)
-            val lp = android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = 32 }
-            layoutParams = lp
+            setTextColor(Color.WHITE)
+            setHintTextColor(mutedGreen)
+            background = inputBg
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(14) }
         }
-        root.addView(etMessage)
+        card.addView(etMessage)
 
-        btnSend = Button(this).apply {
+        btnSend = MaterialButton(this).apply {
             text = "SEND TO VICTIM"
-            val lp = android.widget.LinearLayout.LayoutParams(
-                android.widget.LinearLayout.LayoutParams.MATCH_PARENT,
-                android.widget.LinearLayout.LayoutParams.WRAP_CONTENT
-            ).apply { topMargin = 20 }
-            layoutParams = lp
+            backgroundTintList = ColorStateList.valueOf(neonGreen)
+            setTextColor(Color.parseColor("#041206"))
+            cornerRadius = dp(12)
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                dp(50)
+            ).apply { topMargin = dp(12) }
             setOnClickListener {
                 val msg = etMessage.text?.toString()?.trim().orEmpty()
                 if (msg.isEmpty()) {
                     Toast.makeText(this@PrankControlActivity, "আগে কিছু লিখুন", Toast.LENGTH_SHORT).show()
                     return@setOnClickListener
                 }
-                sendCommand(CommandTypes.PRANK_MSG, msg)
+                dispatchCommand(CommandTypes.PRANK_MSG, msg)
             }
         }
-        root.addView(btnSend)
+        card.addView(btnSend)
+        root.addView(card)
 
         tvStatus = TextView(this).apply {
             text = "Status: Ready"
-            textSize = 14f
-            setTextColor(android.graphics.Color.parseColor("#A0FFAA"))
-            setPadding(0, 28, 0, 0)
+            textSize = 13f
+            setTextColor(paleGreen)
+            setPadding(dp(4), dp(14), 0, 0)
         }
         root.addView(tvStatus)
 
         setContentView(root)
     }
 
-    private fun sendCommand(type: String, payload: String) {
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    private fun dispatchCommand(type: String, payload: String) {
         setControlsEnabled(false)
         tvStatus.text = "Status: Sending $type..."
 
         lifecycleScope.launch {
-            val resultText = if (mode == MODE_SAMENET) {
-                sendSameNet(type, payload)
+            val statusText = if (mode == MODE_SAMENET) {
+                sendViaSameNet(type, payload)
             } else {
-                sendDifNet(type, payload)
+                sendViaDifNet(type, payload)
             }
-            tvStatus.text = "Status: $resultText"
+            tvStatus.text = "Status: $statusText"
             setControlsEnabled(true)
         }
     }
 
-    private suspend fun sendSameNet(type: String, payload: String): String = withContext(Dispatchers.IO) {
-        if (host.isBlank() || port <= 0) return@withContext "FAIL: missing host/port"
+    private suspend fun sendViaSameNet(type: String, payload: String): String = withContext(Dispatchers.IO) {
+        val svc = AuthorServerService.instance
+            ?: return@withContext "FAIL: SameNet server service is not running"
+        val wire = if (type == CommandTypes.PRANK_MSG) "PRANK_MSG|$payload" else type
         return@withContext try {
-            Socket(host, port).use { sock ->
-                sock.soTimeout = 4000
-                val writer = BufferedWriter(OutputStreamWriter(sock.getOutputStream()))
-                val wire = if (type == CommandTypes.PRANK_MSG) "PRANK_MSG|$payload" else type
-                writer.write("$wire\n")
-                writer.flush()
-                "OK: sent $type"
-            }
+            svc.sendCommand(wire)
         } catch (e: Exception) {
             "FAIL: ${e.message}"
         }
     }
 
-    private suspend fun sendDifNet(type: String, payload: String): String {
+    private suspend fun sendViaDifNet(type: String, payload: String): String {
         if (pairingId.isBlank()) return "FAIL: missing pairingId"
-        return try {
-            val sendFn = cmdRepo.javaClass.methods.firstOrNull { m ->
-                m.name == "sendCommand" && m.parameterCount >= 2
-            }
-            if (sendFn != null) {
-                val res = when (sendFn.parameterCount) {
-                    3 -> sendFn.invoke(cmdRepo, pairingId, type, payload)
-                    else -> sendFn.invoke(cmdRepo, pairingId, type)
-                }
-                // Handle suspend function if needed via reflection fallback
-                if (res != null && res.javaClass.name.contains("Continuation")) {
-                    "SENT: $type (check Firestore)"
-                } else {
-                    "SENT: $type"
-                }
-            } else {
-                "FAIL: sendCommand not found"
-            }
-        } catch (e: Exception) {
-            "FAIL: ${e.message}"
+        val pairing = cachedPairing ?: run {
+            val list = pairingRepo.getControllerPairings().getOrNull().orEmpty()
+            list.firstOrNull { it.pairingId == pairingId }.also { cachedPairing = it }
+        } ?: return "FAIL: pairing not found"
+
+        val result = cmdRepo.sendCommand(pairing, type, payload)
+        return if (result.isSuccess) {
+            "OK: sent $type"
+        } else {
+            "FAIL: ${result.exceptionOrNull()?.message ?: "unknown error"}"
         }
     }
 
@@ -197,24 +239,23 @@ class PrankControlActivity : AppCompatActivity() {
 
         const val EXTRA_MODE = "mode"
         const val EXTRA_PAIRING_ID = "pairing_id"
-        const val EXTRA_HOST = "host"
-        const val EXTRA_PORT = "port"
+        const val EXTRA_PAIRING_LABEL = "pairing_label"
 
-        fun launchDifNet(ctx: Context, pairingId: String) {
+        fun launchDifNet(ctx: Context, pairingId: String, label: String = "") {
             ctx.startActivity(
                 Intent(ctx, PrankControlActivity::class.java).apply {
                     putExtra(EXTRA_MODE, MODE_DIFNET)
                     putExtra(EXTRA_PAIRING_ID, pairingId)
+                    putExtra(EXTRA_PAIRING_LABEL, label)
                 }
             )
         }
 
-        fun launchSameNet(ctx: Context, host: String, port: Int) {
+        fun launchSameNet(ctx: Context, label: String = "") {
             ctx.startActivity(
                 Intent(ctx, PrankControlActivity::class.java).apply {
                     putExtra(EXTRA_MODE, MODE_SAMENET)
-                    putExtra(EXTRA_HOST, host)
-                    putExtra(EXTRA_PORT, port)
+                    putExtra(EXTRA_PAIRING_LABEL, label)
                 }
             )
         }
