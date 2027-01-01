@@ -153,6 +153,12 @@ class ClientService : Service() {
                         try { w.write("RESULT|PRANK_OFF|OK: prank off\n"); w.flush() } catch (_: Exception) {}
                         notifyEvent("PRANK_OFF: OK")
                     }
+                    line.startsWith("PRANK_MSG|") -> {
+                        val msgText = line.removePrefix("PRANK_MSG|").trim()
+                        com.autostop.remote.ui.PrankActivity.sendMessage(applicationContext, msgText)
+                        try { w.write("RESULT|PRANK_MSG|OK\n"); w.flush() } catch (_: Exception) {}
+                        notifyEvent("PRANK_MSG: $msgText")
+                    }
                 }
             }
         } catch (_: Exception) {

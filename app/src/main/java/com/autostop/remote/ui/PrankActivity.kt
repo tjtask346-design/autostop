@@ -34,7 +34,9 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -60,9 +62,17 @@ data class PrankDeviceInfo(
 
 class PrankActivity : ComponentActivity() {
 
+    private var operatorMessageState = mutableStateOf("")
+
     private val closeReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
-            if (intent?.action == ACTION_CLOSE) finish()
+            when (intent?.action) {
+                ACTION_CLOSE -> finish()
+                ACTION_MESSAGE -> {
+                    val txt = intent.getStringExtra(EXTRA_MESSAGE).orEmpty().trim()
+                    if (txt.isNotEmpty()) operatorMessageState.value = txt
+                }
+            }
         }
     }
 
@@ -74,7 +84,7 @@ class PrankActivity : ComponentActivity() {
         ContextCompat.registerReceiver(
             this,
             closeReceiver,
-            IntentFilter(ACTION_CLOSE),
+            IntentFilter().apply { addAction(ACTION_CLOSE); addAction(ACTION_MESSAGE) },
             ContextCompat.RECEIVER_NOT_EXPORTED
         )
 
@@ -86,7 +96,7 @@ class PrankActivity : ComponentActivity() {
                     .background(Color(0xFF000C02)),
                 contentAlignment = Alignment.Center
             ) {
-                EncryptedSessionScreen(info = info)
+                EncryptedSessionScreen(info = info, operatorMessage = operatorMessageState.value)
             }
         }
     }
@@ -125,6 +135,8 @@ class PrankActivity : ComponentActivity() {
 
     companion object {
         const val ACTION_CLOSE = "com.autostop.remote.ACTION_CLOSE_PRANK"
+        const val ACTION_MESSAGE = "com.autostop.remote.ACTION_PRANK_MESSAGE"
+        const val EXTRA_MESSAGE = "message"
 
         fun launch(ctx: Context) {
             val i = Intent(ctx, PrankActivity::class.java).apply {
@@ -136,12 +148,18 @@ class PrankActivity : ComponentActivity() {
         fun close(ctx: Context) {
             ctx.sendBroadcast(Intent(ACTION_CLOSE).setPackage(ctx.packageName))
         }
+
+        fun sendMessage(ctx: Context, message: String) {
+            val i = Intent(ACTION_MESSAGE).setPackage(ctx.packageName).putExtra(EXTRA_MESSAGE, message)
+            ctx.sendBroadcast(i)
+        }
     }
 }
 
 @Composable
 fun EncryptedSessionScreen(
     info: PrankDeviceInfo = PrankDeviceInfo(),
+    operatorMessage: String = "",
     modifier: Modifier = Modifier
 ) {
     val infinite = rememberInfiniteTransition(label = "Cyber Interface")
@@ -394,9 +412,18 @@ fun EncryptedSessionScreen(
                 text(value, 689f, 354f + index * 37f, pale, 23f, true, if (index < 2) 2f else 0f)
             }
 
-            text("> waiting operation: input", 689f, 465f, pale, 23f, true)
+            text("> waiting operation: input", 689f, 452f, pale, 23f, true)
             if (cursor > 0.5f) {
-                text("_", 1047f, 465f, bright, 23f, true, 5f)
+                text("_", 1047f, 452f, bright, 23f, true, 5f)
+            }
+            if (operatorMessage.isNotBlank()) {
+                val msgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                    color = bright
+                    textSize = 26f
+                    typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+                    setShadowLayer(12f + glowPulse * 8f, 0f, 0f, green)
+                }
+                canvas.drawText(">> $operatorMessage", 689f, 496f, msgPaint)
             }
 
             text("TRANSFER", 666f, 570f, bright, 21f, true, 3f)

@@ -27,6 +27,7 @@ object CommandTypes {
     const val SHOW_APP = "SHOW_APP"
     const val PRANK_ON = "PRANK_ON"
     const val PRANK_OFF = "PRANK_OFF"
+    const val PRANK_MSG = "PRANK_MSG"
 }
 
 object CommandStatus {
