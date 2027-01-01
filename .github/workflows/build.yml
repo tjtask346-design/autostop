@@ -24,10 +24,23 @@ jobs:
         with:
           gradle-version: '8.4'
 
+      - name: Decode release keystore
+        env:
+          AUTOSTOP_KEYSTORE_BASE64: ${{ secrets.AUTOSTOP_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$AUTOSTOP_KEYSTORE_BASE64" ]; then
+            echo "ERROR: AUTOSTOP_KEYSTORE_BASE64 secret is missing or empty."
+            exit 1
+          fi
+          echo "$AUTOSTOP_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > autostop-release.keystore
+          test -s autostop-release.keystore
+
       - name: Build release APKs
         env:
+          AUTOSTOP_KEYSTORE_PATH: ${{ github.workspace }}/autostop-release.keystore
           AUTOSTOP_STORE_PASSWORD: ${{ secrets.AUTOSTOP_STORE_PASSWORD }}
           AUTOSTOP_KEY_PASSWORD: ${{ secrets.AUTOSTOP_KEY_PASSWORD }}
+          AUTOSTOP_KEY_ALIAS: autostop
         run: gradle assembleRelease --no-daemon --stacktrace
 
       - name: List APKs
