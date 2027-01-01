@@ -16,15 +16,17 @@ android {
         versionName = "3.0"
     }
 
+    val keystoreEnvPath = System.getenv("AUTOSTOP_KEYSTORE_PATH")?.takeIf { it.isNotBlank() }
+    val releaseKeystoreFile = keystoreEnvPath?.let { file(it) } ?: file("../autostop-release.keystore")
+
     signingConfigs {
         create("release") {
-            storeFile = file("../autostop-release.keystore")
+            storeFile = releaseKeystoreFile
             // Read from env vars (GitHub Actions secrets) with local fallback.
-            // takeIf { isNotBlank() } — karon GitHub Actions empty string পাঠায়
-            // যখন secret সেট করা না থাকে (null নয়), তাই elvis কাজ করে না।
             storePassword = System.getenv("AUTOSTOP_STORE_PASSWORD")
                 ?.takeIf { it.isNotBlank() } ?: "autostop123"
-            keyAlias = "autostop"
+            keyAlias = System.getenv("AUTOSTOP_KEY_ALIAS")
+                ?.takeIf { it.isNotBlank() } ?: "autostop"
             keyPassword = System.getenv("AUTOSTOP_KEY_PASSWORD")
                 ?.takeIf { it.isNotBlank() } ?: "autostop123"
         }
@@ -33,7 +35,9 @@ android {
     buildTypes {
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.getByName("release")
+            if (releaseKeystoreFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
     buildFeatures {
