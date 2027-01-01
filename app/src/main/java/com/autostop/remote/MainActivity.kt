@@ -8,6 +8,8 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.autostop.remote.auth.FirebaseAuthManager
 import com.autostop.remote.ui.DifNetModeActivity
 import com.autostop.remote.ui.LoginActivity
@@ -32,8 +34,9 @@ class MainActivity : ComponentActivity() {
                 prefs.edit().putBoolean("launcher_alias_enabled_once", true).apply()
             } catch (_: Exception) {}
         }
+
         enableEdgeToEdge()
-        WindowCompat.setDecorFitsSystemWindows(window, false)
+        applyImmersiveBars()
 
         val auth = FirebaseAuthManager(this)
 
@@ -52,10 +55,25 @@ class MainActivity : ComponentActivity() {
                             }
                             startActivity(intent)
                         }
-                    },
-                    logoResId = R.drawable.home_logo
+                    }
                 )
             }
+        }
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) {
+            applyImmersiveBars()
+        }
+    }
+
+    private fun applyImmersiveBars() {
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
     }
 }
