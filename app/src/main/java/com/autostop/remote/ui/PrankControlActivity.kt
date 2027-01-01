@@ -6,6 +6,7 @@ import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Bundle
 import android.view.ViewGroup
 import android.widget.EditText
@@ -18,11 +19,13 @@ import androidx.lifecycle.lifecycleScope
 import com.autostop.remote.data.CommandRepository
 import com.autostop.remote.data.CommandTypes
 import com.autostop.remote.data.PairingDoc
-import com.autostop.remote.data.PairingRepository
 import com.autostop.remote.service.AuthorServerService
 import com.google.android.material.button.MaterialButton
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 
 class PrankControlActivity : AppCompatActivity() {
@@ -35,7 +38,8 @@ class PrankControlActivity : AppCompatActivity() {
     private lateinit var btnSend: MaterialButton
 
     private val cmdRepo by lazy { CommandRepository() }
-    private val pairingRepo by lazy { PairingRepository() }
+    private val firestore by lazy { FirebaseFirestore.getInstance() }
+    private val auth by lazy { FirebaseAuth.getInstance() }
 
     private var mode: String = MODE_DIFNET
     private var pairingId: String = ""
@@ -71,7 +75,9 @@ class PrankControlActivity : AppCompatActivity() {
         }
         root.addView(tvTitle)
 
-        val modeLabel = if (mode == MODE_SAMENET) "SameNet · Local Session" else {
+        val modeLabel = if (mode == MODE_SAMENET) {
+            if (pairingLabel.isNotBlank()) "SameNet · $pairingLabel" else "SameNet · Local Session"
+        } else {
             if (pairingLabel.isNotBlank()) "DifNet · $pairingLabel" else "DifNet · ${pairingId.take(8)}…"
         }
 
@@ -214,16 +220,39 @@ class PrankControlActivity : AppCompatActivity() {
 
     private suspend fun sendViaDifNet(type: String, payload: String): String {
         if (pairingId.isBlank()) return "FAIL: missing pairingId"
-        val pairing = cachedPairing ?: run {
-            val list = pairingRepo.getControllerPairings().getOrNull().orEmpty()
-            list.firstOrNull { it.pairingId == pairingId }.also { cachedPairing = it }
-        } ?: return "FAIL: pairing not found"
+        val pairing = cachedPairing ?: fetchPairingById(pairingId)?.also { cachedPairing = it }
+            ?: return "FAIL: pairing not found"
 
         val result = cmdRepo.sendCommand(pairing, type, payload)
         return if (result.isSuccess) {
             "OK: sent $type"
         } else {
             "FAIL: ${result.exceptionOrNull()?.message ?: "unknown error"}"
+        }
+    }
+
+    private suspend fun fetchPairingById(id: String): PairingDoc? {
+        return try {
+            val uid = auth.currentUser?.uid
+            val snap = if (!uid.isNullOrBlank()) {
+                firestore.collection("pairings")
+                    .whereEqualTo("controllerUid", uid)
+                    .get()
+                    .await()
+            } else {
+                firestore.collection("pairings")
+                    .whereEqualTo("pairingId", id)
+                    .limit(1)
+                    .get()
+                    .await()
+            }
+            snap.documents.mapNotNull { doc ->
+                doc.toObject(PairingDoc::class.java)?.copy(
+                    pairingId = doc.getString("pairingId").orEmpty().ifBlank { doc.id }
+                )
+            }.firstOrNull { it.pairingId == id }
+        } catch (_: Exception) {
+            null
         }
     }
 
