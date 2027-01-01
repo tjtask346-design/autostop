@@ -596,7 +596,7 @@ private fun WifiArtwork(
             radius = size.width * 0.065f,
             center = Offset(
                 cx,
-                size.height * 0.76f
+                size.height * 0.73f
             )
         )
     }
