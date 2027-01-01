@@ -1,9 +1,7 @@
 package com.autostop.remote
 
 import com.autostop.remote.R
-
 import androidx.annotation.DrawableRes
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -56,7 +54,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.cos
@@ -93,10 +90,15 @@ fun AutoStopHomeScreen(
         val compact = screenHeight < 680.dp
 
         val horizontalPadding = screenWidth * 0.052f
-        val logoSize = (screenWidth * 0.61f).coerceAtMost(screenHeight * if (compact) 0.29f else 0.265f)
+        val logoSize = (screenWidth * 0.61f).coerceAtMost(
+            screenHeight * if (compact) 0.29f else 0.265f
         )
-        val cardIconSize = minOf(screenWidth * 0.145f, 58.dp)
-        val titleSize = if (screenWidth < (40f / 0.074f).dp) (screenWidth.value * 0.074f).sp else 40.sp
+        val cardHeight = (screenWidth * 0.31f).coerceAtMost(
+            if (compact) 114.dp else 124.dp
+        )
+        val cardIconSize = (screenWidth * 0.145f).coerceAtMost(58.dp)
+        val titleSize = if (screenWidth < 540.dp) (screenWidth.value * 0.074f).sp else 40.sp
+        val subtitleSize = if (screenWidth < 387.dp) (screenWidth.value * 0.031f).sp else 12.sp
 
         val scrollState = rememberScrollState()
 
@@ -234,7 +236,7 @@ fun AutoStopHomeScreen(
             Text(
                 text = "SELECT_CONNECTION_MODE",
                 color = ASMuted,
-                fontSize = if (screenWidth < 387.dp) (screenWidth.value * 0.031f).sp else 12.sp,
+                fontSize = subtitleSize,
                 fontWeight = FontWeight.Medium,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 0.6.sp,
