@@ -93,11 +93,7 @@ fun AutoStopHomeScreen(
         val compact = screenHeight < 680.dp
 
         val horizontalPadding = screenWidth * 0.052f
-        val logoSize = (screenWidth * 0.61f).coerceAtMost(screenHeight * if (compact) 0.29f else 0.265f) 0.29f else 0.265f
-        )
-        val cardHeight = minOf(
-            screenWidth * 0.31f,
-            if (compact) 114.dp else 124.dp
+        val logoSize = (screenWidth * 0.61f).coerceAtMost(screenHeight * if (compact) 0.29f else 0.265f)
         )
         val cardIconSize = minOf(screenWidth * 0.145f, 58.dp)
         val titleSize = if (screenWidth < (40f / 0.074f).dp) (screenWidth.value * 0.074f).sp else 40.sp
