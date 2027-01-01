@@ -1,5 +1,7 @@
 package com.autostop.remote
 
+import com.autostop.remote.R
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -79,7 +81,7 @@ private val ASMuted = Color(0xFF9BB5A4)
 fun AutoStopHomeScreen(
     onSameNetClick: () -> Unit = {},
     onDifNetClick: () -> Unit = {},
-    @DrawableRes logoResId: Int? = null
+    @DrawableRes logoResId: Int? = R.drawable.home_logo
 ) {
     BoxWithConstraints(
         modifier = Modifier
@@ -91,16 +93,14 @@ fun AutoStopHomeScreen(
         val compact = screenHeight < 680.dp
 
         val horizontalPadding = screenWidth * 0.052f
-        val logoSize = minOf(
-            screenWidth * 0.61f,
-            screenHeight * if (compact) 0.29f else 0.265f
+        val logoSize = (screenWidth * 0.61f).coerceAtMost(screenHeight * if (compact) 0.29f else 0.265f) 0.29f else 0.265f
         )
         val cardHeight = minOf(
             screenWidth * 0.31f,
             if (compact) 114.dp else 124.dp
         )
         val cardIconSize = minOf(screenWidth * 0.145f, 58.dp)
-        val titleSize = minOf(screenWidth * 0.074f, 40.sp)
+        val titleSize = if (screenWidth < (40f / 0.074f).dp) (screenWidth.value * 0.074f).sp else 40.sp
 
         val scrollState = rememberScrollState()
 
@@ -238,7 +238,7 @@ fun AutoStopHomeScreen(
             Text(
                 text = "SELECT_CONNECTION_MODE",
                 color = ASMuted,
-                fontSize = minOf(screenWidth * 0.031f, 12.sp),
+                fontSize = if (screenWidth < 387.dp) (screenWidth.value * 0.031f).sp else 12.sp,
                 fontWeight = FontWeight.Medium,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = 0.6.sp,
