@@ -12,6 +12,7 @@ import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Job
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import com.autostop.remote.R
 import com.autostop.remote.data.DeviceRepository
@@ -24,6 +25,7 @@ import java.util.Date
 import java.util.Locale
 
 class DeviceListActivity : AppCompatActivity() {
+    private var loadJob: Job? = null
 
     private lateinit var repo: DeviceRepository
     private lateinit var container: LinearLayout
@@ -42,7 +44,6 @@ class DeviceListActivity : AppCompatActivity() {
         }
 
         swipeRefresh.setOnRefreshListener { loadDevices() }
-        loadDevices()
     }
 
     override fun onResume() {
@@ -51,10 +52,11 @@ class DeviceListActivity : AppCompatActivity() {
     }
 
     private fun loadDevices() {
+        loadJob?.cancel()
         swipeRefresh.isRefreshing = true
-        lifecycleScope.launch {
+        loadJob = lifecycleScope.launch {
             val res = repo.getControllerPairings()
-            val pairings = res.getOrNull().orEmpty()
+            val pairings = res.getOrNull().orEmpty().distinctBy { it.pairingId.ifBlank { "${it.controllerUid}_${it.targetDeviceId}" } }
 
             container.removeAllViews()
             if (pairings.isEmpty()) {
