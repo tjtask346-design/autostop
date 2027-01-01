@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.*
@@ -128,7 +127,7 @@ fun AutoStopHomeScreen(
 
             Spacer(Modifier.height(h * 0.008f))
 
-            // Reference-like long underline
+            // Terminal underline
             Box(
                 modifier = Modifier
                     .offset(x = -w * 0.015f)
@@ -292,18 +291,13 @@ private fun TerminalCard(
         modifier = Modifier
             .fillMaxWidth()
             .height(height)
-
-            // Neon outer glow
             .shadow(
                 elevation = 16.dp,
                 shape = shape,
                 ambientColor = Neon.copy(alpha = 0.28f),
                 spotColor = Neon.copy(alpha = 0.38f)
             )
-
             .clip(shape)
-
-            // Glass base
             .background(
                 Brush.linearGradient(
                     colors = listOf(
@@ -314,8 +308,6 @@ private fun TerminalCard(
                     )
                 )
             )
-
-            // Glass reflections
             .drawBehind {
 
                 val w = size.width
@@ -382,8 +374,6 @@ private fun TerminalCard(
                     )
                 )
             }
-
-            // Neon border
             .border(
                 width = 1.6.dp,
                 brush = Brush.linearGradient(
@@ -396,9 +386,7 @@ private fun TerminalCard(
                 ),
                 shape = shape
             )
-
             .clickable(onClick = onClick)
-
     ) {
 
         // ==================================
@@ -483,6 +471,7 @@ private fun TerminalCard(
             ) {
 
                 when (icon) {
+
                     TerminalIcon.WIFI -> {
                         WifiArtwork(
                             Modifier.size(40.dp)
@@ -569,8 +558,6 @@ private fun WifiArtwork(
     Canvas(modifier) {
 
         val cx = size.width / 2f
-
-        // Common arc center
         val cy = size.height * 0.72f
 
         val strokeWidth = size.width * 0.085f
@@ -670,10 +657,16 @@ private fun GlobeArtwork(
 
         // Upper latitude
         val upper = Path().apply {
-            moveTo(center.x - r * 0.83f, center.y - r * 0.48f)
-            quadraticTo(
-                center.x,
-                center.y - r * 0.85f,
+            moveTo(
+                center.x - r * 0.83f,
+                center.y - r * 0.48f
+            )
+
+            cubicTo(
+                center.x - r * 0.2767f,
+                center.y - r * 0.7267f,
+                center.x + r * 0.2767f,
+                center.y - r * 0.7267f,
                 center.x + r * 0.83f,
                 center.y - r * 0.48f
             )
@@ -687,10 +680,16 @@ private fun GlobeArtwork(
 
         // Lower latitude
         val lower = Path().apply {
-            moveTo(center.x - r * 0.83f, center.y + r * 0.48f)
-            quadraticTo(
-                center.x,
-                center.y + r * 0.85f,
+            moveTo(
+                center.x - r * 0.83f,
+                center.y + r * 0.48f
+            )
+
+            cubicTo(
+                center.x - r * 0.2767f,
+                center.y + r * 0.7267f,
+                center.x + r * 0.2767f,
+                center.y + r * 0.7267f,
                 center.x + r * 0.83f,
                 center.y + r * 0.48f
             )
