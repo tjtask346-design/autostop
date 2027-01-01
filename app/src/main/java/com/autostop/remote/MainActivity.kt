@@ -1,10 +1,8 @@
 package com.autostop.remote
 
-import android.content.pm.PackageManager
-
 import android.content.ComponentName
-
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,7 +10,6 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.view.WindowCompat
 import com.autostop.remote.auth.FirebaseAuthManager
 import com.autostop.remote.ui.DifNetModeActivity
-import com.autostop.remote.ui.HomeScreen
 import com.autostop.remote.ui.LoginActivity
 import com.autostop.remote.ui.theme.AutoStopTheme
 
@@ -42,20 +39,21 @@ class MainActivity : ComponentActivity() {
 
         setContent {
             AutoStopTheme {
-                HomeScreen(
-                    onSameNet = {
-                        startActivity(Intent(this, LocalModeActivity::class.java))
+                AutoStopHomeScreen(
+                    onSameNetClick = {
+                        startActivity(Intent(this@MainActivity, LocalModeActivity::class.java))
                     },
-                    onDifNet = {
+                    onDifNetClick = {
                         if (auth.isSignedIn) {
-                            startActivity(Intent(this, DifNetModeActivity::class.java))
+                            startActivity(Intent(this@MainActivity, DifNetModeActivity::class.java))
                         } else {
-                            val intent = Intent(this, LoginActivity::class.java).apply {
+                            val intent = Intent(this@MainActivity, LoginActivity::class.java).apply {
                                 putExtra(LoginActivity.EXTRA_NEXT_MODE, true)
                             }
                             startActivity(intent)
                         }
-                    }
+                    },
+                    logoResId = R.drawable.home_logo
                 )
             }
         }
