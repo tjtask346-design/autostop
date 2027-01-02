@@ -37,7 +37,7 @@ class AuthorActivity : AppCompatActivity() {
         tvPin = findViewById(R.id.tvPin)
         tvLog = findViewById(R.id.tvLog)
 
-        tvStatus.text = "Connecting... (Pairing)"
+        tvStatus.text = "Connection..."
         val ip = currentWifiIp()
         tvIp.text = if (ip.isNotEmpty()) "IP: $ip:$defaultPort" else "IP: unavailable"
         tvPin.text = readOrCreateAuthorPin()
@@ -91,7 +91,6 @@ class AuthorActivity : AppCompatActivity() {
             val msg = "FAIL: AuthorServerService not running"
             appendLog(msg)
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
-                setVictimStatus(findViewById(R.id.tvStatus), true)
             return
         }
         executor.execute {
@@ -113,21 +112,30 @@ class AuthorActivity : AppCompatActivity() {
         val updated = if (current == "Ready." || current.isBlank()) line else "$current\n$line"
         tvLog.text = updated.lines().takeLast(8).joinToString("\n")
     }
+    override fun onResume() {
+        super.onResume()
+        val svc = com.autostop.remote.service.AuthorServerService.instance
+        setVictimStatus(tvStatus, svc?.isConnected() == true)
+    }
+
 
     override fun onDestroy() {
         executor.shutdownNow()
         super.onDestroy()
     }
-    private fun setVictimStatus(tvStatus: android.widget.TextView?, connected: Boolean, detail: String = "") {
+    private fun setVictimStatus(tvStatus: android.widget.TextView?, connected: Boolean) {
         tvStatus ?: return
         runOnUiThread {
             if (connected) {
-                tvStatus.text = if (detail.isNotBlank()) "✓ Connected · $detail" else "✓ Connected"
+                tvStatus.text = "✓ Connected"
                 tvStatus.setTextColor(android.graphics.Color.parseColor("#32FF91"))
             } else {
-                tvStatus.text = if (detail.isNotBlank()) "Connecting... ($detail)" else "Connecting... (Pairing)"
+                tvStatus.text = "Connection..."
                 tvStatus.setTextColor(android.graphics.Color.parseColor("#FFC928"))
             }
+        }
+    }
+
         }
     }
 
