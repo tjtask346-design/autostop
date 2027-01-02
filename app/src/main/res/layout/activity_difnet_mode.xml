@@ -7,13 +7,13 @@
     android:background="#000500"
     android:paddingStart="22dp"
     android:paddingEnd="22dp"
-    android:paddingTop="30dp"
+    android:paddingTop="12dp"
     android:paddingBottom="22dp">
 
     <!-- TERMINAL HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="38dp"
+        android:layout_height="34dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -38,12 +38,12 @@
             android:fontFamily="monospace"/>
     </LinearLayout>
 
-    <!-- TERMINAL UNDERLINE -->
+    <!-- SOLID TERMINAL DIVIDER -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="2dp"
-        android:layout_marginTop="9dp"
-        android:background="@drawable/bg_terminal_line"/>
+        android:layout_height="1dp"
+        android:layout_marginTop="5dp"
+        android:background="#25F56B"/>
 
     <!-- MAIN CONTENT -->
     <LinearLayout
@@ -57,7 +57,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="65dp"
+            android:layout_marginTop="42dp"
             android:text="DifNet_"
             android:textColor="#25F56B"
             android:textSize="36sp"
@@ -69,7 +69,7 @@
             android:id="@+id/tvEmail"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="13dp"
+            android:layout_marginTop="11dp"
             android:text="not signed in"
             android:textColor="#A5B9AA"
             android:textSize="12sp"
@@ -81,8 +81,8 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="55dp"
-            android:layout_marginBottom="20dp"
+            android:layout_marginTop="39dp"
+            android:layout_marginBottom="17dp"
             android:text="SELECT_OPERATION_MODE"
             android:textColor="#A5B9AA"
             android:textSize="12sp"
@@ -93,7 +93,7 @@
         <LinearLayout
             android:id="@+id/cardAdmin"
             android:layout_width="match_parent"
-            android:layout_height="145dp"
+            android:layout_height="136dp"
             android:orientation="vertical"
             android:background="@drawable/bg_terminal_window"
             android:clickable="true"
@@ -103,7 +103,7 @@
             <!-- CARD HEADER -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="43dp"
+                android:layout_height="40dp"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="14dp"
                 android:orientation="horizontal">
@@ -113,7 +113,7 @@
                     android:layout_height="wrap_content"
                     android:text="●"
                     android:textColor="#FF4545"
-                    android:textSize="17sp"/>
+                    android:textSize="16sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -121,7 +121,7 @@
                     android:layout_marginStart="9dp"
                     android:text="●"
                     android:textColor="#FFC928"
-                    android:textSize="17sp"/>
+                    android:textSize="16sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -129,7 +129,7 @@
                     android:layout_marginStart="9dp"
                     android:text="●"
                     android:textColor="#28F48A"
-                    android:textSize="17sp"/>
+                    android:textSize="16sp"/>
 
                 <View
                     android:layout_width="0dp"
@@ -145,6 +145,7 @@
                     android:fontFamily="monospace"/>
             </LinearLayout>
 
+            <!-- HEADER DIVIDER -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
@@ -157,9 +158,10 @@
                 android:layout_weight="1"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="13dp"
-                android:paddingVertical="8dp">
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
 
+                <!-- ICON -->
                 <FrameLayout
                     android:layout_width="58dp"
                     android:layout_height="58dp"
@@ -173,6 +175,7 @@
                         android:contentDescription="Admin network"/>
                 </FrameLayout>
 
+                <!-- TEXT CONTENT -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -185,14 +188,14 @@
                         android:layout_height="wrap_content"
                         android:text="Admin Mode"
                         android:textColor="#32FF91"
-                        android:textSize="21sp"
+                        android:textSize="20sp"
                         android:textStyle="bold"
                         android:singleLine="true"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="5dp"
                         android:text="CONTROL_DEVICES // CLOUD"
                         android:textColor="#A5B9AA"
                         android:textSize="9sp"
@@ -201,12 +204,13 @@
                         android:ellipsize="end"/>
                 </LinearLayout>
 
+                <!-- OPEN -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="[OPEN]"
                     android:textColor="#32FF91"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:fontFamily="monospace"/>
             </LinearLayout>
@@ -215,13 +219,13 @@
         <!-- CARD SPACING -->
         <View
             android:layout_width="match_parent"
-            android:layout_height="22dp"/>
+            android:layout_height="19dp"/>
 
         <!-- VICTIM CARD -->
         <LinearLayout
             android:id="@+id/cardVictim"
             android:layout_width="match_parent"
-            android:layout_height="145dp"
+            android:layout_height="136dp"
             android:orientation="vertical"
             android:background="@drawable/bg_terminal_window"
             android:clickable="true"
@@ -231,7 +235,7 @@
             <!-- CARD HEADER -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="43dp"
+                android:layout_height="40dp"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="14dp"
                 android:orientation="horizontal">
@@ -241,7 +245,7 @@
                     android:layout_height="wrap_content"
                     android:text="●"
                     android:textColor="#FF4545"
-                    android:textSize="17sp"/>
+                    android:textSize="16sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -249,7 +253,7 @@
                     android:layout_marginStart="9dp"
                     android:text="●"
                     android:textColor="#FFC928"
-                    android:textSize="17sp"/>
+                    android:textSize="16sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -257,7 +261,7 @@
                     android:layout_marginStart="9dp"
                     android:text="●"
                     android:textColor="#28F48A"
-                    android:textSize="17sp"/>
+                    android:textSize="16sp"/>
 
                 <View
                     android:layout_width="0dp"
@@ -273,6 +277,7 @@
                     android:fontFamily="monospace"/>
             </LinearLayout>
 
+            <!-- HEADER DIVIDER -->
             <View
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
@@ -285,9 +290,10 @@
                 android:layout_weight="1"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="13dp"
-                android:paddingVertical="8dp">
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
 
+                <!-- ICON -->
                 <FrameLayout
                     android:layout_width="58dp"
                     android:layout_height="58dp"
@@ -301,6 +307,7 @@
                         android:contentDescription="Victim device"/>
                 </FrameLayout>
 
+                <!-- TEXT CONTENT -->
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
@@ -313,14 +320,14 @@
                         android:layout_height="wrap_content"
                         android:text="Victim Mode"
                         android:textColor="#32FF91"
-                        android:textSize="21sp"
+                        android:textSize="20sp"
                         android:textStyle="bold"
                         android:singleLine="true"/>
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
+                        android:layout_marginTop="5dp"
                         android:text="REMOTE_DEVICE // CLIENT"
                         android:textColor="#A5B9AA"
                         android:textSize="9sp"
@@ -329,12 +336,13 @@
                         android:ellipsize="end"/>
                 </LinearLayout>
 
+                <!-- OPEN -->
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="[OPEN]"
                     android:textColor="#32FF91"
-                    android:textSize="13sp"
+                    android:textSize="12sp"
                     android:textStyle="bold"
                     android:fontFamily="monospace"/>
             </LinearLayout>
