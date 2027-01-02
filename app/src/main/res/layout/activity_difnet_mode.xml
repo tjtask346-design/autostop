@@ -5,15 +5,15 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:background="#000500"
-    android:paddingStart="22dp"
-    android:paddingEnd="22dp"
-    android:paddingTop="12dp"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="18dp"
     android:paddingBottom="22dp">
 
     <!-- TERMINAL HEADER -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="34dp"
+        android:layout_height="28dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -22,7 +22,7 @@
             android:layout_height="wrap_content"
             android:text="root@autostop:~$"
             android:textColor="#25F56B"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:fontFamily="monospace"
             android:singleLine="true"/>
@@ -30,10 +30,10 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
+            android:layout_marginStart="14dp"
             android:text="./difnet"
             android:textColor="#E7F1E9"
-            android:textSize="17sp"
+            android:textSize="15sp"
             android:textStyle="bold"
             android:fontFamily="monospace"/>
     </LinearLayout>
@@ -42,8 +42,8 @@
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-        android:layout_marginTop="5dp"
-        android:background="#25F56B"/>
+        android:layout_marginTop="8dp"
+        android:background="#234434"/>
 
     <!-- MAIN CONTENT -->
     <LinearLayout
