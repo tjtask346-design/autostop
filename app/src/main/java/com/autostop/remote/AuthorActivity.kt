@@ -37,7 +37,7 @@ class AuthorActivity : AppCompatActivity() {
         tvPin = findViewById(R.id.tvPin)
         tvLog = findViewById(R.id.tvLog)
 
-        tvStatus.text = "Listening for Victim..."
+        tvStatus.text = "Connecting... (Pairing)"
         val ip = currentWifiIp()
         tvIp.text = if (ip.isNotEmpty()) "IP: $ip:$defaultPort" else "IP: unavailable"
         tvPin.text = readOrCreateAuthorPin()
@@ -91,6 +91,7 @@ class AuthorActivity : AppCompatActivity() {
             val msg = "FAIL: AuthorServerService not running"
             appendLog(msg)
             Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
+                setVictimStatus(findViewById(R.id.tvStatus), true)
             return
         }
         executor.execute {
@@ -117,4 +118,17 @@ class AuthorActivity : AppCompatActivity() {
         executor.shutdownNow()
         super.onDestroy()
     }
+    private fun setVictimStatus(tvStatus: android.widget.TextView?, connected: Boolean, detail: String = "") {
+        tvStatus ?: return
+        runOnUiThread {
+            if (connected) {
+                tvStatus.text = if (detail.isNotBlank()) "✓ Connected · $detail" else "✓ Connected"
+                tvStatus.setTextColor(android.graphics.Color.parseColor("#32FF91"))
+            } else {
+                tvStatus.text = if (detail.isNotBlank()) "Connecting... ($detail)" else "Connecting... (Pairing)"
+                tvStatus.setTextColor(android.graphics.Color.parseColor("#FFC928"))
+            }
+        }
+    }
+
 }
