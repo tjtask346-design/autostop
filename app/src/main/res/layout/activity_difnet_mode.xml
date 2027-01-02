@@ -1,93 +1,363 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="22dp"
-    android:background="#020804">
+    android:background="#000500"
+    android:paddingStart="22dp"
+    android:paddingEnd="22dp"
+    android:paddingTop="30dp"
+    android:paddingBottom="22dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="DifNet (Cloud)"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#9EFFC2"/>
-
-    <TextView
-        android:id="@+id/tvEmail"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="not signed in"
-        android:textSize="12sp"
-        android:fontFamily="monospace"
-        android:textColor="#9DB8A8"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="24dp"/>
-
+    <!-- TERMINAL HEADER -->
     <LinearLayout
-        android:id="@+id/cardAdmin"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:padding="22dp"
-        android:background="@drawable/bg_neon_window">
+        android:layout_height="38dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Admin Mode"
-            android:textSize="22sp"
+            android:text="root@autostop:~$"
+            android:textColor="#25F56B"
+            android:textSize="17sp"
             android:textStyle="bold"
-            android:textColor="#9EFFC2"/>
+            android:fontFamily="monospace"
+            android:singleLine="true"/>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Control paired devices over internet"
-            android:textSize="13sp"
-            android:textColor="#9DB8A8"
-            android:layout_marginTop="4dp"/>
+            android:layout_marginStart="12dp"
+            android:text="./difnet"
+            android:textColor="#E7F1E9"
+            android:textSize="17sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"/>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/cardVictim"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:padding="22dp"
-        android:background="@drawable/bg_neon_window">
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Victim Mode"
-            android:textSize="22sp"
-            android:textStyle="bold"
-            android:textColor="#9EFFC2"/>
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="This device can be controlled remotely"
-            android:textSize="13sp"
-            android:textColor="#9DB8A8"
-            android:layout_marginTop="4dp"/>
-    </LinearLayout>
-
+    <!-- TERMINAL UNDERLINE -->
     <View
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
+        android:layout_height="2dp"
+        android:layout_marginTop="9dp"
+        android:background="@drawable/bg_terminal_line"/>
 
+    <!-- MAIN CONTENT -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:orientation="vertical"
+        android:gravity="center_horizontal">
+
+        <!-- TITLE -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="65dp"
+            android:text="DifNet_"
+            android:textColor="#25F56B"
+            android:textSize="36sp"
+            android:textStyle="bold"
+            android:letterSpacing="-0.035"/>
+
+        <!-- SUBTITLE -->
+        <TextView
+            android:id="@+id/tvEmail"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="13dp"
+            android:text="not signed in"
+            android:textColor="#A5B9AA"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:singleLine="true"
+            android:ellipsize="middle"/>
+
+        <!-- SECTION LABEL -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="55dp"
+            android:layout_marginBottom="20dp"
+            android:text="SELECT_OPERATION_MODE"
+            android:textColor="#A5B9AA"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.04"/>
+
+        <!-- ADMIN CARD -->
+        <LinearLayout
+            android:id="@+id/cardAdmin"
+            android:layout_width="match_parent"
+            android:layout_height="145dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_terminal_window"
+            android:clickable="true"
+            android:focusable="true"
+            android:clipToOutline="true">
+
+            <!-- CARD HEADER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="●"
+                    android:textColor="#FF4545"
+                    android:textSize="17sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:text="●"
+                    android:textColor="#FFC928"
+                    android:textSize="17sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:text="●"
+                    android:textColor="#28F48A"
+                    android:textSize="17sp"/>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="~/admin"
+                    android:textColor="#A5B9AA"
+                    android:textSize="12sp"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#3820E879"/>
+
+            <!-- CARD BODY -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp">
+
+                <FrameLayout
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_terminal_icon">
+
+                    <ImageView
+                        android:layout_width="43dp"
+                        android:layout_height="43dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_admin_globe"
+                        android:contentDescription="Admin network"/>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="13dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Admin Mode"
+                        android:textColor="#32FF91"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:singleLine="true"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="CONTROL_DEVICES // CLOUD"
+                        android:textColor="#A5B9AA"
+                        android:textSize="9sp"
+                        android:fontFamily="monospace"
+                        android:singleLine="true"
+                        android:ellipsize="end"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="[OPEN]"
+                    android:textColor="#32FF91"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- CARD SPACING -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="22dp"/>
+
+        <!-- VICTIM CARD -->
+        <LinearLayout
+            android:id="@+id/cardVictim"
+            android:layout_width="match_parent"
+            android:layout_height="145dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_terminal_window"
+            android:clickable="true"
+            android:focusable="true"
+            android:clipToOutline="true">
+
+            <!-- CARD HEADER -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="43dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="●"
+                    android:textColor="#FF4545"
+                    android:textSize="17sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:text="●"
+                    android:textColor="#FFC928"
+                    android:textSize="17sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="9dp"
+                    android:text="●"
+                    android:textColor="#28F48A"
+                    android:textSize="17sp"/>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="~/victim"
+                    android:textColor="#A5B9AA"
+                    android:textSize="12sp"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#3820E879"/>
+
+            <!-- CARD BODY -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="13dp"
+                android:paddingVertical="8dp">
+
+                <FrameLayout
+                    android:layout_width="58dp"
+                    android:layout_height="58dp"
+                    android:background="@drawable/bg_terminal_icon">
+
+                    <ImageView
+                        android:layout_width="34dp"
+                        android:layout_height="43dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_victim_device"
+                        android:contentDescription="Victim device"/>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="13dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Victim Mode"
+                        android:textColor="#32FF91"
+                        android:textSize="21sp"
+                        android:textStyle="bold"
+                        android:singleLine="true"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:text="REMOTE_DEVICE // CLIENT"
+                        android:textColor="#A5B9AA"
+                        android:textSize="9sp"
+                        android:fontFamily="monospace"
+                        android:singleLine="true"
+                        android:ellipsize="end"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="[OPEN]"
+                    android:textColor="#32FF91"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- SIGN OUT BUTTON -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSignOut"
         android:layout_width="match_parent"
-        android:layout_height="50dp"
-        android:background="@drawable/bg_neon_button"
+        android:layout_height="54dp"
+        android:text="SIGN OUT"
+        android:textColor="#32FF91"
+        android:textSize="15sp"
+        android:textStyle="bold"
+        android:fontFamily="monospace"
+        android:background="@drawable/bg_terminal_button"
+        android:backgroundTint="@null"
         app:backgroundTint="@null"
-        android:textColor="#9EFFC2"
-        android:text="Sign Out"/>
+        app:cornerRadius="15dp"
+        app:insetTop="0dp"
+        app:insetBottom="0dp"/>
+
 </LinearLayout>
