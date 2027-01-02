@@ -3,74 +3,339 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:gravity="center"
-    android:padding="22dp"
-    android:background="#020804">
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="SameNet (Local WiFi)"
-        android:textSize="26sp"
-        android:textStyle="bold"
-        android:textColor="#9EFFC2"/>
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Both phones must be on the same WiFi"
-        android:textSize="13sp"
-        android:textColor="#9DB8A8"
-        android:layout_marginBottom="32dp"/>
+    android:background="#000500"
+    android:paddingStart="18dp"
+    android:paddingEnd="18dp"
+    android:paddingTop="18dp"
+    android:paddingBottom="22dp">
 
     <LinearLayout
-        android:id="@+id/cardAuthor"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="16dp"
-        android:clickable="true"
-        android:focusable="true"
-        android:orientation="vertical"
-        android:padding="22dp"
-        android:background="@drawable/bg_neon_window">
+        android:layout_height="28dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Admin Mode"
-            android:textSize="22sp"
+            android:text="root@autostop:~$"
+            android:textColor="#25F56B"
+            android:textSize="15sp"
             android:textStyle="bold"
-            android:textColor="#9EFFC2"/>
+            android:fontFamily="monospace"
+            android:singleLine="true"/>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Send commands to Victim (local WiFi)"
-            android:textSize="13sp"
-            android:textColor="#9DB8A8"
-            android:layout_marginTop="4dp"/>
+            android:layout_marginStart="14dp"
+            android:text="./samenet"
+            android:textColor="#E7F1E9"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            android:fontFamily="monospace"/>
     </LinearLayout>
 
-    <LinearLayout
-        android:id="@+id/cardClient"
+    <View
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clickable="true"
-        android:focusable="true"
+        android:layout_height="1dp"
+        android:layout_marginTop="8dp"
+        android:background="#234434"/>
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
         android:orientation="vertical"
-        android:padding="22dp"
-        android:background="@drawable/bg_neon_window">
+        android:gravity="center_horizontal">
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Victim Mode"
-            android:textSize="22sp"
+            android:layout_marginTop="42dp"
+            android:text="SameNet_"
+            android:textColor="#25F56B"
+            android:textSize="36sp"
             android:textStyle="bold"
-            android:textColor="#9EFFC2"/>
+            android:fontFamily="monospace"/>
+
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="This phone will receive commands (local WiFi)"
+            android:layout_marginTop="11dp"
+            android:text="both phones must be on the same wifi"
+            android:textColor="#A5B9AA"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:singleLine="true"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="39dp"
+            android:layout_marginBottom="17dp"
+            android:text="SELECT_OPERATION_MODE"
+            android:textColor="#A5B9AA"
+            android:textSize="12sp"
+            android:fontFamily="monospace"
+            android:letterSpacing="0.04"/>
+
+        <LinearLayout
+            android:id="@+id/cardAuthor"
+            android:layout_width="match_parent"
+            android:layout_height="118dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_terminal_window"
+            android:clickable="true"
+            android:focusable="true"
+            android:clipToOutline="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="●"
+                    android:textColor="#FF4545"
+                    android:textSize="12sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:text="●"
+                    android:textColor="#FFC928"
+                    android:textSize="12sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:text="●"
+                    android:textColor="#28F48A"
+                    android:textSize="12sp"/>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="~/admin"
+                    android:textColor="#A5B9AA"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#3820E879"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
+
+                <FrameLayout
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_terminal_icon">
+
+                    <ImageView
+                        android:layout_width="38dp"
+                        android:layout_height="38dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_admin_globe"
+                        android:contentDescription="Admin"/>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="13dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Admin Mode"
+                        android:fontFamily="monospace"
+                        android:textColor="#32FF91"
+                        android:textSize="19sp"
+                        android:textStyle="bold"
+                        android:singleLine="true"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="SEND_COMMANDS // LOCAL_WIFI"
+                        android:textColor="#A5B9AA"
+                        android:textSize="9sp"
+                        android:fontFamily="monospace"
+                        android:singleLine="true"
+                        android:ellipsize="end"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:text="[OPEN]"
+                    android:textColor="#32FF91"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="16dp"/>
+
+        <LinearLayout
+            android:id="@+id/cardClient"
+            android:layout_width="match_parent"
+            android:layout_height="118dp"
+            android:orientation="vertical"
+            android:background="@drawable/bg_terminal_window"
+            android:clickable="true"
+            android:focusable="true"
+            android:clipToOutline="true">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="30dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="14dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="●"
+                    android:textColor="#FF4545"
+                    android:textSize="12sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:text="●"
+                    android:textColor="#FFC928"
+                    android:textSize="12sp"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="7dp"
+                    android:text="●"
+                    android:textColor="#28F48A"
+                    android:textSize="12sp"/>
+
+                <View
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_weight="1"/>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="~/victim"
+                    android:textColor="#A5B9AA"
+                    android:textSize="11sp"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:background="#3820E879"/>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="13dp"
+                android:paddingEnd="13dp">
+
+                <FrameLayout
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
+                    android:background="@drawable/bg_terminal_icon">
+
+                    <ImageView
+                        android:layout_width="30dp"
+                        android:layout_height="38dp"
+                        android:layout_gravity="center"
+                        android:src="@drawable/ic_victim_device"
+                        android:contentDescription="Victim"/>
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="13dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Victim Mode"
+                        android:fontFamily="monospace"
+                        android:textColor="#32FF91"
+                        android:textSize="19sp"
+                        android:textStyle="bold"
+                        android:singleLine="true"/>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="5dp"
+                        android:text="RECEIVE_COMMANDS // LOCAL_WIFI"
+                        android:textColor="#A5B9AA"
+                        android:textSize="9sp"
+                        android:fontFamily="monospace"
+                        android:singleLine="true"
+                        android:ellipsize="end"/>
+                </LinearLayout>
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
+                    android:text="[OPEN]"
+                    android:textColor="#32FF91"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:fontFamily="monospace"/>
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="&gt; status: ready\n&gt; awaiting command_"
+            android:textColor="#5A7A66"
             android:textSize="13sp"
-            android:textColor="#9DB8A8"
-            android:layout_marginTop="4dp"/>
+            android:fontFamily="monospace"
+            android:lineSpacingMultiplier="1.4"/>
     </LinearLayout>
 </LinearLayout>
