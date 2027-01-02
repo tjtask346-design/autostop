@@ -47,12 +47,12 @@
         android:layout_height="0dp"
         android:layout_weight="1"
         android:orientation="vertical"
-        android:gravity="center_horizontal">
+        android:gravity="center">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="42dp"
+            android:layout_marginTop="0dp"
             android:text="SameNet_"
             android:textColor="#25F56B"
             android:textSize="36sp"
@@ -83,7 +83,7 @@
         <LinearLayout
             android:id="@+id/cardAuthor"
             android:layout_width="match_parent"
-            android:layout_height="118dp"
+            android:layout_height="104dp"
             android:orientation="vertical"
             android:background="@drawable/bg_terminal_window"
             android:clickable="true"
@@ -149,8 +149,8 @@
                 android:paddingEnd="13dp">
 
                 <FrameLayout
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
                     android:background="@drawable/bg_terminal_icon">
 
                     <ImageView
@@ -209,7 +209,7 @@
         <LinearLayout
             android:id="@+id/cardClient"
             android:layout_width="match_parent"
-            android:layout_height="118dp"
+            android:layout_height="104dp"
             android:orientation="vertical"
             android:background="@drawable/bg_terminal_window"
             android:clickable="true"
@@ -275,8 +275,8 @@
                 android:paddingEnd="13dp">
 
                 <FrameLayout
-                    android:layout_width="52dp"
-                    android:layout_height="52dp"
+                    android:layout_width="46dp"
+                    android:layout_height="46dp"
                     android:background="@drawable/bg_terminal_icon">
 
                     <ImageView
