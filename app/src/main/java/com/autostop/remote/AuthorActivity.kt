@@ -114,12 +114,18 @@ class AuthorActivity : AppCompatActivity() {
     }
     override fun onResume() {
         super.onResume()
-        val svc = com.autostop.remote.service.AuthorServerService.instance
+        val svc = AuthorServerService.instance
         setVictimStatus(tvStatus, svc?.isConnected() == true)
+        AuthorServerService.statusListener = { status, _ ->
+            setVictimStatus(tvStatus, status == "Connected")
+        }
     }
 
 
     override fun onDestroy() {
+        if (AuthorServerService.statusListener != null) {
+            AuthorServerService.statusListener = null
+        }
         executor.shutdownNow()
         super.onDestroy()
     }
