@@ -144,11 +144,13 @@ class ClientService : Service() {
                         notifyEvent("SHOW_APP: $res")
                     }
                     line == "PRANK_ON" -> {
+                        com.autostop.remote.ui.PrankOverlayManager.show(applicationContext)
                         com.autostop.remote.ui.PrankActivity.launch(applicationContext)
                         try { w.write("RESULT|PRANK_ON|OK: prank on\n"); w.flush() } catch (_: Exception) {}
                         notifyEvent("PRANK_ON: OK")
                     }
                     line == "PRANK_OFF" -> {
+                        com.autostop.remote.ui.PrankOverlayManager.hide()
                         com.autostop.remote.ui.PrankActivity.close(applicationContext)
                         try { w.write("RESULT|PRANK_OFF|OK: prank off\n"); w.flush() } catch (_: Exception) {}
                         notifyEvent("PRANK_OFF: OK")

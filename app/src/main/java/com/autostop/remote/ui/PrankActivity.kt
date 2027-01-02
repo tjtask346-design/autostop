@@ -78,6 +78,7 @@ class PrankActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        PrankOverlayManager.show(this)
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         enableImmersive()
 
@@ -102,6 +103,7 @@ class PrankActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
+        PrankOverlayManager.hide()
         try { unregisterReceiver(closeReceiver) } catch (_: Exception) {}
         super.onDestroy()
     }
