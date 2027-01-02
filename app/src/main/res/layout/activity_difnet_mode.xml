@@ -59,6 +59,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="42dp"
             android:text="DifNet_"
+                        android:fontFamily="monospace"
             android:textColor="#25F56B"
             android:textSize="36sp"
             android:textStyle="bold"
@@ -93,7 +94,7 @@
         <LinearLayout
             android:id="@+id/cardAdmin"
             android:layout_width="match_parent"
-            android:layout_height="136dp"
+            android:layout_height="118dp"
             android:orientation="vertical"
             android:background="@drawable/bg_terminal_window"
             android:clickable="true"
@@ -103,7 +104,7 @@
             <!-- CARD HEADER -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="30dp"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="14dp"
                 android:orientation="horizontal">
@@ -113,23 +114,23 @@
                     android:layout_height="wrap_content"
                     android:text="●"
                     android:textColor="#FF4545"
-                    android:textSize="16sp"/>
+                    android:textSize="12sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
+                    android:layout_marginStart="7dp"
                     android:text="●"
                     android:textColor="#FFC928"
-                    android:textSize="16sp"/>
+                    android:textSize="12sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
+                    android:layout_marginStart="7dp"
                     android:text="●"
                     android:textColor="#28F48A"
-                    android:textSize="16sp"/>
+                    android:textSize="12sp"/>
 
                 <View
                     android:layout_width="0dp"
@@ -163,8 +164,8 @@
 
                 <!-- ICON -->
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:background="@drawable/bg_terminal_icon">
 
                     <ImageView
@@ -187,8 +188,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Admin Mode"
+                        android:fontFamily="monospace"
                         android:textColor="#32FF91"
-                        android:textSize="20sp"
+                        android:textSize="19sp"
                         android:textStyle="bold"
                         android:singleLine="true"/>
 
@@ -208,6 +210,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:text="[OPEN]"
                     android:textColor="#32FF91"
                     android:textSize="12sp"
@@ -225,7 +228,7 @@
         <LinearLayout
             android:id="@+id/cardVictim"
             android:layout_width="match_parent"
-            android:layout_height="136dp"
+            android:layout_height="118dp"
             android:orientation="vertical"
             android:background="@drawable/bg_terminal_window"
             android:clickable="true"
@@ -235,7 +238,7 @@
             <!-- CARD HEADER -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="40dp"
+                android:layout_height="30dp"
                 android:gravity="center_vertical"
                 android:paddingHorizontal="14dp"
                 android:orientation="horizontal">
@@ -245,23 +248,23 @@
                     android:layout_height="wrap_content"
                     android:text="●"
                     android:textColor="#FF4545"
-                    android:textSize="16sp"/>
+                    android:textSize="12sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
+                    android:layout_marginStart="7dp"
                     android:text="●"
                     android:textColor="#FFC928"
-                    android:textSize="16sp"/>
+                    android:textSize="12sp"/>
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="9dp"
+                    android:layout_marginStart="7dp"
                     android:text="●"
                     android:textColor="#28F48A"
-                    android:textSize="16sp"/>
+                    android:textSize="12sp"/>
 
                 <View
                     android:layout_width="0dp"
@@ -295,8 +298,8 @@
 
                 <!-- ICON -->
                 <FrameLayout
-                    android:layout_width="58dp"
-                    android:layout_height="58dp"
+                    android:layout_width="52dp"
+                    android:layout_height="52dp"
                     android:background="@drawable/bg_terminal_icon">
 
                     <ImageView
@@ -319,8 +322,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Victim Mode"
+                        android:fontFamily="monospace"
                         android:textColor="#32FF91"
-                        android:textSize="20sp"
+                        android:textSize="19sp"
                         android:textStyle="bold"
                         android:singleLine="true"/>
 
@@ -340,6 +344,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:layout_gravity="center_vertical"
                     android:text="[OPEN]"
                     android:textColor="#32FF91"
                     android:textSize="12sp"
@@ -348,22 +353,32 @@
             </LinearLayout>
         </LinearLayout>
 
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="&gt; status: ready\n&gt; awaiting command_"
+            android:textColor="#5A7A66"
+            android:textSize="13sp"
+            android:fontFamily="monospace"
+            android:lineSpacingMultiplier="1.4"/>
     </LinearLayout>
 
     <!-- SIGN OUT BUTTON -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnSignOut"
         android:layout_width="match_parent"
-        android:layout_height="54dp"
+        android:layout_height="46dp"
         android:text="SIGN OUT"
-        android:textColor="#32FF91"
+        android:textColor="#5A7A66"
         android:textSize="15sp"
         android:textStyle="bold"
         android:fontFamily="monospace"
         android:background="@drawable/bg_terminal_button"
         android:backgroundTint="@null"
         app:backgroundTint="@null"
-        app:cornerRadius="15dp"
+        app:cornerRadius="8dp"
         android:insetTop="0dp"
         android:insetBottom="0dp"/>
 
