@@ -3,28 +3,24 @@ package com.autostop.remote.ui
 import android.content.Context
 import android.graphics.Color
 import android.graphics.PixelFormat
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.view.Gravity
 import android.view.KeyEvent
-import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.TextView
 
 object PrankOverlayManager {
     private val mainHandler = Handler(Looper.getMainLooper())
     private var wm: WindowManager? = null
     private var overlayView: View? = null
-    private var messageView: TextView? = null
 
     fun isShowing(): Boolean = overlayView != null
 
-    fun show(context: Context, message: String = "SYSTEM LOCKED // NEON OVERRIDE") {
+    fun show(context: Context, message: String = "") {
         mainHandler.post {
             val appCtx = context.applicationContext
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(appCtx)) {
@@ -34,7 +30,6 @@ object PrankOverlayManager {
             val manager = wm ?: (appCtx.getSystemService(Context.WINDOW_SERVICE) as WindowManager).also { wm = it }
 
             if (overlayView != null) {
-                messageView?.text = message
                 return@post
             }
 
@@ -43,40 +38,11 @@ object PrankOverlayManager {
                 isClickable = true
                 isFocusable = true
                 isFocusableInTouchMode = true
-                setOnTouchListener { _, event ->
-                    if (event.action == MotionEvent.ACTION_DOWN) {
-                        messageView?.alpha = 0.75f
-                        postDelayed({ messageView?.alpha = 1f }, 120L)
-                    }
-                    true
-                }
+                setOnTouchListener { _, _ -> true }
                 setOnKeyListener { _, keyCode, event ->
                     keyCode == KeyEvent.KEYCODE_BACK && event.action == KeyEvent.ACTION_DOWN
                 }
             }
-
-            val card = TextView(appCtx).apply {
-                text = message
-                setTextColor(Color.parseColor("#32FF91"))
-                textSize = 20f
-                gravity = Gravity.CENTER
-                setPadding(48, 36, 48, 36)
-                background = GradientDrawable().apply {
-                    setColor(Color.parseColor("#092415"))
-                    setStroke(4, Color.parseColor("#32FF91"))
-                    cornerRadius = 24f
-                }
-            }
-            messageView = card
-
-            root.addView(
-                card,
-                FrameLayout.LayoutParams(
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.CENTER
-                )
-            )
 
             val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
@@ -108,9 +74,12 @@ object PrankOverlayManager {
                 overlayView = root
             } catch (_: Exception) {
                 overlayView = null
-                messageView = null
             }
         }
+    }
+
+    fun updateMessage(message: String) {
+        // Intentionally no-op: keep overlay clean without text
     }
 
     fun hide() {
@@ -123,7 +92,6 @@ object PrankOverlayManager {
                 try { manager.removeView(view) } catch (_: Exception) {}
             } finally {
                 overlayView = null
-                messageView = null
             }
         }
     }
