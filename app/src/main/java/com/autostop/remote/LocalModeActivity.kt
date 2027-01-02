@@ -2,19 +2,29 @@ package com.autostop.remote
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import com.autostop.remote.ui.theme.AutoStopTheme
 
-class LocalModeActivity : AppCompatActivity() {
+class LocalModeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_local_mode)
 
-        findViewById<View>(R.id.cardAuthor).setOnClickListener {
-            startActivity(Intent(this, AuthorActivity::class.java))
-        }
-        findViewById<View>(R.id.cardClient).setOnClickListener {
-            startActivity(Intent(this, ClientActivity::class.java))
+        setContent {
+            AutoStopTheme {
+                SameNetModeScreen(
+                    onAdminClick = {
+                        startActivity(
+                            Intent(this@LocalModeActivity, AuthorActivity::class.java)
+                        )
+                    },
+                    onVictimClick = {
+                        startActivity(
+                            Intent(this@LocalModeActivity, ClientActivity::class.java)
+                        )
+                    }
+                )
+            }
         }
     }
 }

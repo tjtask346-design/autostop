@@ -2,36 +2,45 @@ package com.autostop.remote.ui
 
 import android.content.Intent
 import android.os.Bundle
-import android.view.View
-import android.widget.TextView
-import androidx.appcompat.app.AppCompatActivity
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
 import androidx.lifecycle.lifecycleScope
+import com.autostop.remote.DifNetModeScreen
 import com.autostop.remote.MainActivity
-import com.autostop.remote.R
 import com.autostop.remote.auth.FirebaseAuthManager
-import com.google.android.material.button.MaterialButton
+import com.autostop.remote.ui.theme.AutoStopTheme
 import kotlinx.coroutines.launch
 
-class DifNetModeActivity : AppCompatActivity() {
+class DifNetModeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_difnet_mode)
 
         val auth = FirebaseAuthManager(this)
-        val tvEmail = findViewById<TextView>(R.id.tvEmail)
-        tvEmail.text = auth.email.ifEmpty { "not signed in" }
 
-        findViewById<View>(R.id.cardAdmin).setOnClickListener {
-            startActivity(Intent(this, DeviceListActivity::class.java))
-        }
-        findViewById<View>(R.id.cardVictim).setOnClickListener {
-            startActivity(Intent(this, DifNetVictimActivity::class.java))
-        }
-        findViewById<MaterialButton>(R.id.btnSignOut).setOnClickListener {
-            lifecycleScope.launch {
-                auth.signOut()
-                startActivity(Intent(this@DifNetModeActivity, MainActivity::class.java))
-                finish()
+        setContent {
+            AutoStopTheme {
+                DifNetModeScreen(
+                    email = auth.email.ifEmpty { "not signed in" },
+                    onAdminClick = {
+                        startActivity(
+                            Intent(this@DifNetModeActivity, DeviceListActivity::class.java)
+                        )
+                    },
+                    onVictimClick = {
+                        startActivity(
+                            Intent(this@DifNetModeActivity, DifNetVictimActivity::class.java)
+                        )
+                    },
+                    onSignOutClick = {
+                        lifecycleScope.launch {
+                            auth.signOut()
+                            startActivity(
+                                Intent(this@DifNetModeActivity, MainActivity::class.java)
+                            )
+                            finish()
+                        }
+                    }
+                )
             }
         }
     }
