@@ -201,7 +201,7 @@ class PrankControlActivity : AppCompatActivity() {
                     var statusText by remember { mutableStateOf("Ready") }
                     var sending by remember { mutableStateOf(false) }
                     PrankConsoleScreen(
-                        target = if (mode == "difnet") "DifNet ($pairingId)" else "SameNet (Local WiFi)",
+                        target = if (mode.equals(MODE_DIFNET, ignoreCase = true)) "DifNet ($pairingId)" else "SameNet (Local WiFi)",
                         status = statusText,
                         enabled = !sending,
                         onBack = { finish() },
@@ -209,7 +209,7 @@ class PrankControlActivity : AppCompatActivity() {
                             sending = true
                             statusText = "Sending PRANK_ON..."
                             lifecycleScope.launch {
-                                val reply = if (mode == "difnet") sendViaDifNet("PRANK_ON", "") else sendViaSameNet("PRANK_ON", "")
+                                val reply = if (mode.equals(MODE_DIFNET, ignoreCase = true)) sendViaDifNet("PRANK_ON", "") else sendViaSameNet("PRANK_ON", "")
                                 statusText = reply
                                 sending = false
                             }
@@ -218,7 +218,7 @@ class PrankControlActivity : AppCompatActivity() {
                             sending = true
                             statusText = "Sending PRANK_OFF..."
                             lifecycleScope.launch {
-                                val reply = if (mode == "difnet") sendViaDifNet("PRANK_OFF", "") else sendViaSameNet("PRANK_OFF", "")
+                                val reply = if (mode.equals(MODE_DIFNET, ignoreCase = true)) sendViaDifNet("PRANK_OFF", "") else sendViaSameNet("PRANK_OFF", "")
                                 statusText = reply
                                 sending = false
                             }
@@ -231,7 +231,7 @@ class PrankControlActivity : AppCompatActivity() {
                                 sending = true
                                 statusText = "Sending message..."
                                 lifecycleScope.launch {
-                                    val reply = if (mode == "difnet") sendViaDifNet("PRANK_MSG", trimmed) else sendViaSameNet("PRANK_MSG", trimmed)
+                                    val reply = if (mode.equals(MODE_DIFNET, ignoreCase = true)) sendViaDifNet("PRANK_MSG", trimmed) else sendViaSameNet("PRANK_MSG", trimmed)
                                     statusText = reply
                                     sending = false
                                 }
