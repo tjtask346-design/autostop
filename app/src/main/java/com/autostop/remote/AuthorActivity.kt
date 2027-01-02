@@ -136,7 +136,4 @@ class AuthorActivity : AppCompatActivity() {
         }
     }
 
-        }
-    }
-
 }
