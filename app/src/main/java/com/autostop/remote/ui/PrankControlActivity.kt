@@ -1,4 +1,12 @@
 package com.autostop.remote.ui
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.Modifier
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 
 import android.content.Context
 import android.content.Intent
@@ -187,7 +195,52 @@ class PrankControlActivity : AppCompatActivity() {
         }
         root.addView(tvStatus)
 
-        setContentView(root)
+        setContentView(
+            ComposeView(this).apply {
+                setContent {
+                    var statusText by remember { mutableStateOf("Ready") }
+                    var sending by remember { mutableStateOf(false) }
+                    PrankConsoleScreen(
+                        target = if (mode == "difnet") "DifNet ($pairingId)" else "SameNet (Local WiFi)",
+                        status = statusText,
+                        enabled = !sending,
+                        onBack = { finish() },
+                        onPrankOn = {
+                            sending = true
+                            statusText = "Sending PRANK_ON..."
+                            lifecycleScope.launch {
+                                val reply = if (mode == "difnet") sendViaDifNet("PRANK_ON", "") else sendViaSameNet("PRANK_ON", "")
+                                statusText = reply
+                                sending = false
+                            }
+                        },
+                        onPrankOff = {
+                            sending = true
+                            statusText = "Sending PRANK_OFF..."
+                            lifecycleScope.launch {
+                                val reply = if (mode == "difnet") sendViaDifNet("PRANK_OFF", "") else sendViaSameNet("PRANK_OFF", "")
+                                statusText = reply
+                                sending = false
+                            }
+                        },
+                        onSend = { msg ->
+                            val trimmed = msg.trim()
+                            if (trimmed.isEmpty()) {
+                                Toast.makeText(this@PrankControlActivity, "আগে কিছু লিখুন", Toast.LENGTH_SHORT).show()
+                            } else {
+                                sending = true
+                                statusText = "Sending message..."
+                                lifecycleScope.launch {
+                                    val reply = if (mode == "difnet") sendViaDifNet("PRANK_MSG", trimmed) else sendViaSameNet("PRANK_MSG", trimmed)
+                                    statusText = reply
+                                    sending = false
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+        )
     }
 
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
